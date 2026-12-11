@@ -30,6 +30,8 @@ export type DayItem =
       done: boolean;
       task: ProjectStep;
       project: Project;
+      /** Назви батьківських кроків від кореня — щоб у списку дня було видно, до чого належить підкрок. */
+      path: string[];
       /** Дата з розкладу, якої стосується пункт; null — для кроку, запланованого вручну (plannedDate). */
       occurrence: ISODate | null;
     };
@@ -120,10 +122,16 @@ export function buildDayView(args: {
 
   // Кроки проєктів: лише з активних (не архівних) проєктів.
   const activeProjects = new Map(projects.filter((p) => !p.archivedAt).map((p) => [p.id, p]));
+  const byId = new Map(steps.map((s) => [s.id, s]));
+  const pathOf = (s: ProjectStep): string[] => {
+    const out: string[] = [];
+    for (let p = s.parentId ? byId.get(s.parentId) : undefined; p; p = p.parentId ? byId.get(p.parentId) : undefined) out.unshift(p.title);
+    return out;
+  };
   const stepItem = (s: ProjectStep): DayItem | null => {
     const project = activeProjects.get(s.projectId);
     return project
-      ? { kind: 'step', id: s.id, title: s.title, time: null, done: isStepDone(s.id, steps, stepCompletions), task: s, project, occurrence: null }
+      ? { kind: 'step', id: s.id, title: s.title, time: null, done: isStepDone(s.id, steps, stepCompletions), task: s, project, path: pathOf(s), occurrence: null }
       : null;
   };
   const isItem = (x: DayItem | null): x is DayItem => x !== null;
@@ -141,6 +149,7 @@ export function buildDayView(args: {
     done,
     task: s,
     project: activeProjects.get(s.projectId)!,
+    path: pathOf(s),
     occurrence: d,
   });
   for (const { s, series } of scheduled) {

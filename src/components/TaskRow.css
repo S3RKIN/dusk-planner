@@ -103,3 +103,35 @@
   color: var(--text);
   background: var(--surface-hover);
 }
+
+/* ── пункт з проєкту: смужка й легкий фон кольору проєкту ── */
+.task-row--accent {
+  position: relative;
+  background: color-mix(in srgb, var(--accent-row) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent-row);
+  margin: 2px 0;
+}
+.task-row--accent:hover {
+  background: color-mix(in srgb, var(--accent-row) 16%, transparent);
+}
+.task-row--accent .task-row__check {
+  border-color: color-mix(in srgb, var(--accent-row) 70%, var(--border-strong));
+}
+.task-row--accent .task-row__check[aria-checked='true'] {
+  background: var(--accent-row);
+  border-color: var(--accent-row);
+}
+.task-row--accent.task-row--done {
+  background: color-mix(in srgb, var(--accent-row) 4%, transparent);
+}
+.task-row__context {
+  display: block;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: color-mix(in srgb, var(--accent-row, var(--text-faint)) 60%, var(--text-muted));
+  margin-bottom: 1px;
+}
+/* яскраві кольори (жовтий, зелений) під білою галочкою — трохи притемнюємо */
+.task-row--accent .task-row__check[aria-checked='true'] {
+  background: color-mix(in srgb, var(--accent-row) 72%, #12112a);
+}

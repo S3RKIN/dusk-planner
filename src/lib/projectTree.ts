@@ -102,3 +102,38 @@ export function projectProgress(steps: ProjectStep[], completions: StepCompletio
   const parents = new Set(steps.map((s) => s.parentId).filter(Boolean));
   return progressOfLeaves(steps.filter((s) => !parents.has(s.id)), completions);
 }
+
+/** Брати й сестри кроку (ті самі parentId і проєкт), впорядковані за sort. */
+function siblingsOf(step: ProjectStep, steps: ProjectStep[]): ProjectStep[] {
+  return steps.filter((s) => s.projectId === step.projectId && s.parentId === step.parentId).sort((a, b) => a.sort - b.sort);
+}
+
+/**
+ * "Зробити підкроком попереднього" (як Tab у списках): крок стає останнім дитям
+ * кроку, що стоїть над ним на тому ж рівні. Повертає змінені кроки або null,
+ * якщо так не можна (немає попереднього, або в попереднього розклад — такий крок
+ * мусить лишатися листком).
+ */
+export function indentStep(id: string, steps: ProjectStep[]): ProjectStep[] | null {
+  const step = steps.find((s) => s.id === id);
+  if (!step) return null;
+  const sibs = siblingsOf(step, steps);
+  const prev = sibs[sibs.indexOf(step) - 1];
+  if (!prev || prev.schedule) return null;
+  const lastSort = Math.max(-1, ...steps.filter((s) => s.parentId === prev.id).map((s) => s.sort));
+  return [{ ...step, parentId: prev.id, sort: lastSort + 1 }];
+}
+
+/**
+ * "На рівень вище" (як Shift+Tab): крок стає сусідом свого батька й стоїть одразу після нього.
+ * Порядок кроків на новому рівні перераховується, тож у відповіді можуть бути й інші кроки.
+ */
+export function outdentStep(id: string, steps: ProjectStep[]): ProjectStep[] | null {
+  const step = steps.find((s) => s.id === id);
+  const parent = step?.parentId ? steps.find((s) => s.id === step.parentId) : undefined;
+  if (!step || !parent) return null;
+  const level = siblingsOf(parent, steps);
+  const moved = { ...step, parentId: parent.parentId };
+  level.splice(level.indexOf(parent) + 1, 0, moved);
+  return level.map((s, i) => ({ ...s, sort: i })).filter((s) => s.id === id || s.sort !== steps.find((x) => x.id === s.id)!.sort);
+}

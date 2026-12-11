@@ -189,3 +189,26 @@
     max-width: none;
   }
 }
+
+/* ── чернетка разової задачі ── */
+.task-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.task-edit__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.input.date-input {
+  flex: none;
+  width: 160px;
+  color-scheme: dark;
+}

@@ -4,13 +4,13 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
-import { IconArrowToday, IconClose, IconLeft, IconRight, IconSun, IconTrash } from '../components/icons';
+import { IconArrowToday, IconClose, IconLeft, IconPencil, IconRight, IconSun, IconTrash } from '../components/icons';
 import { InlineText } from '../components/InlineText';
 import { PixelSunset } from '../components/PixelSunset';
 import { ProgressBar } from '../components/ProgressBar';
 import { TaskRow } from '../components/TaskRow';
 import { newId } from '../data';
-import type { DayTemplate, ISODate } from '../data/types';
+import type { DayTemplate, ISODate, Task } from '../data/types';
 import {
   useDayView,
   useDeleteTask,
@@ -20,7 +20,7 @@ import {
   useToggleItem,
 } from '../hooks/usePlanner';
 import { itemDate, resolveTemplate, type DayItem } from '../lib/dayList';
-import { describeDays, formatLong, fromISODate, shiftDate, toISODate, todayISO, WEEKDAYS, weekdayOf } from '../lib/dates';
+import { describeDays, formatLong, fromISODate, isPlanDate, shiftDate, toISODate, todayISO, WEEKDAYS, weekdayOf } from '../lib/dates';
 import { seedExample } from '../lib/seed';
 import './TodayPage.css';
 
@@ -125,7 +125,9 @@ export function TodayPage() {
                 time={item.time}
                 meta={`${item.kind === 'step' ? item.project.title + ' · ' : ''}${formatLong(itemDate(item)!).split(', ')[1]}`}
                 metaColor={item.kind === 'step' ? item.project.color : undefined}
-                metaHref={item.kind === 'step' ? `/projects/${item.project.id}#step-${item.id}` : undefined}
+                metaHref={item.kind === 'step' ? `/projects/${item.project.id}#step-${item.task.id}` : undefined}
+                accent={item.kind === 'step' ? item.project.color : undefined}
+                context={stepContext(item)}
                 onToggle={() => toggle.mutate({ item, done: true })}
                 actions={
                   // дати з розкладу фіксовані — їх можна лише відмітити (виконання запишеться на ту дату)
@@ -152,20 +154,13 @@ export function TodayPage() {
           </div>
         )}
         {view.items.map((item) => (
-          <TaskRow
+          <DayRow
             key={item.id}
-            title={item.title}
-            done={item.done}
-            time={item.time}
+            item={item}
             onToggle={() => toggle.mutate({ item, done: !item.done })}
-            meta={item.kind === 'recurring' ? describeDays(item.task.days) : item.kind === 'step' ? item.project.title : 'разова'}
-            metaColor={item.kind === 'step' ? item.project.color : undefined}
-                metaHref={item.kind === 'step' ? `/projects/${item.project.id}#step-${item.id}` : undefined}
-            actions={
-              item.kind !== 'recurring' && !isOccurrence(item) && (
-                <ItemSecondaryAction item={item} onDelete={() => deleteTask.mutate(item.id)} onUnplan={() => moveTo(item, null)} />
-              )
-            }
+            onSaveTask={(task) => saveTask.mutate(task)}
+            onDelete={() => deleteTask.mutate(item.id)}
+            onUnplan={() => moveTo(item, null)}
           />
         ))}
         <Expander label="Разова задача на цей день">
@@ -195,6 +190,78 @@ export function TodayPage() {
 }
 
 const isOccurrence = (i: DayItem) => i.kind === 'step' && i.occurrence !== null;
+
+/** Для підкроку — шлях батьківських кроків над назвою ("додати шаблони ›"). */
+const stepContext = (i: DayItem) => (i.kind === 'step' && i.path.length ? `${i.path.join(' › ')} ›` : undefined);
+
+/**
+ * Рядок списку дня. Разову задачу можна змінити (олівець → чернетка: назва, час, дата);
+ * повторювану — лише в шаблоні (інакше зміна зачепила б усі дні), тож олівець веде туди.
+ */
+function DayRow(props: { item: DayItem; onToggle: () => void; onSaveTask: (t: Task) => void; onDelete: () => void; onUnplan: () => void }) {
+  const { item } = props;
+  const [editing, setEditing] = useState(false);
+
+  if (editing && item.kind === 'oneoff')
+    return <TaskEditForm task={item.task} onSave={(t) => { props.onSaveTask(t); setEditing(false); }} onCancel={() => setEditing(false)} />;
+
+  return (
+    <TaskRow
+      title={item.title}
+      done={item.done}
+      time={item.time}
+      onToggle={props.onToggle}
+      meta={item.kind === 'recurring' ? describeDays(item.task.days) : item.kind === 'step' ? item.project.title : 'разова'}
+      metaColor={item.kind === 'step' ? item.project.color : undefined}
+      metaHref={item.kind === 'step' ? `/projects/${item.project.id}#step-${item.task.id}` : undefined}
+      accent={item.kind === 'step' ? item.project.color : undefined}
+      context={stepContext(item)}
+      actions={
+        item.kind === 'recurring' ? (
+          <Link className="btn btn-ghost btn-icon" to={`/templates/${item.task.templateId}`} aria-label="Змінити в шаблоні" title="Змінити в шаблоні">
+            <IconPencil />
+          </Link>
+        ) : item.kind === 'oneoff' ? (
+          <>
+            <button className="btn btn-ghost btn-icon" aria-label="Змінити" title="Змінити: назва, час, дата" onClick={() => setEditing(true)}><IconPencil /></button>
+            <ItemSecondaryAction item={item} onDelete={props.onDelete} onUnplan={props.onUnplan} />
+          </>
+        ) : (
+          !isOccurrence(item) && <ItemSecondaryAction item={item} onDelete={props.onDelete} onUnplan={props.onUnplan} />
+        )
+      }
+    />
+  );
+}
+
+/** Чернетка разової задачі: зміни застосовуються лише кнопкою "Зберегти" (або Enter). */
+function TaskEditForm({ task, onSave, onCancel }: { task: Task; onSave: (t: Task) => void; onCancel: () => void }) {
+  const [title, setTitle] = useState(task.title);
+  const [time, setTime] = useState(task.time ?? '');
+  const [date, setDate] = useState(task.date);
+  const valid = title.trim() !== '' && isPlanDate(date);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (valid) onSave({ ...task, title: title.trim(), time: time || null, date });
+  };
+  return (
+    <form className="task-edit" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+      <div className="add-row" style={{ marginTop: 0 }}>
+        <input className="input" autoFocus aria-label="Назва" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className="input time-input" type="time" aria-label="Час (необов'язково)" value={time} onChange={(e) => setTime(e.target.value)} />
+      </div>
+      <div className="task-edit__row">
+        <span className="label">Дата</span>
+        <input className="input date-input" type="date" aria-label="Дата" min="2000-01-01" max="2100-12-31" value={date} onChange={(e) => setDate(e.target.value)} />
+        <button type="button" className="btn btn-ghost" onClick={() => setDate(todayISO())}>Сьогодні</button>
+        <button type="button" className="btn btn-ghost" onClick={() => setDate(shiftDate(todayISO(), 1))}>Завтра</button>
+        <span style={{ flex: 1 }} />
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>Скасувати</button>
+        <button className="btn btn-primary" disabled={!valid}>Зберегти</button>
+      </div>
+    </form>
+  );
+}
 
 /** Друга дія рядка: разову задачу — видалити, крок проєкту — зняти з плану (сам крок лишається в проєкті). */
 function ItemSecondaryAction({ item, onDelete, onUnplan }: { item: DayItem; onDelete: () => void; onUnplan: () => void }) {

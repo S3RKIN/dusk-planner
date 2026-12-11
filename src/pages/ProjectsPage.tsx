@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
-import { IconArchive, IconCalendar, IconChevron, IconClose, IconLeft, IconPlus, IconRepeat, IconTrash } from '../components/icons';
+import { IconArchive, IconCalendar, IconChevron, IconClose, IconLeft, IconPlus, IconRepeat, IconRight, IconTrash } from '../components/icons';
 import { InlineText } from '../components/InlineText';
 import { ProgressBar } from '../components/ProgressBar';
 import { ScheduleForm } from '../components/ScheduleForm';
@@ -21,7 +21,7 @@ import {
 } from '../hooks/usePlanner';
 import { describeDays, formatLong, isPlanDate, shiftDate, todayISO } from '../lib/dates';
 import { scheduleStats } from '../lib/schedule';
-import { buildTree, isStepDone, projectProgress, stepProgress, type StepNode } from '../lib/projectTree';
+import { buildTree, indentStep, isStepDone, outdentStep, projectProgress, stepProgress, type StepNode } from '../lib/projectTree';
 import './ProjectsPage.css';
 
 const COLORS = ['#5b4ef0', '#8b5cf6', '#c0577f', '#f38a5a', '#ffc06e', '#4ade80', '#38bdf8'];
@@ -108,17 +108,25 @@ function ProjectView({ project, steps, completions }: { project: Project; steps:
   const deleteProject = useDeleteProject();
   const navigate = useNavigate();
   const [hideDone, setHideDone] = useState(false);
+  const { collapsed, setOpen } = useCollapsed();
   const { hash } = useLocation();
 
-  // Перехід зі списку дня (/projects/id#step-…): прокрутити до кроку й коротко підсвітити його.
+  // Перехід зі списку дня (/projects/id#step-…): розгорнути батьків, прокрутити до кроку й коротко підсвітити.
   useEffect(() => {
     if (!hash.startsWith('#step-')) return;
-    const el = document.getElementById(hash.slice(1));
-    if (!el) return;
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    el.classList.add('flash');
-    const t = setTimeout(() => el.classList.remove('flash'), 1800);
-    return () => clearTimeout(t);
+    const id = hash.slice('#step-'.length);
+    for (let s = steps.find((x) => x.id === id); s?.parentId; s = steps.find((x) => x.id === s!.parentId)) setOpen(s.parentId, true);
+    // кадр затримки: батьки мають встигнути розгорнутися
+    const raf = requestAnimationFrame(() => {
+      const el = document.getElementById(hash.slice(1));
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1800);
+    });
+    return () => cancelAnimationFrame(raf);
+    // steps навмисно не в залежностях: реагуємо лише на новий перехід
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hash]);
   const update = (patch: Partial<Project>) => saveProject.mutate({ ...project, ...patch });
 
@@ -173,7 +181,7 @@ function ProjectView({ project, steps, completions }: { project: Project; steps:
         </div>
       </section>
 
-      <div className="card">
+      <div className="card steps-card" style={{ '--proj-color': project.color } as CSSProperties}>
         <div className="card-head">
           <h3>Кроки</h3>
           <button className="btn btn-ghost" onClick={() => setHideDone(!hideDone)}>
@@ -182,7 +190,7 @@ function ProjectView({ project, steps, completions }: { project: Project; steps:
         </div>
         {tree.length === 0 && <div className="empty">Поки немає кроків. Розбий проєкт на дії — і дивись, як росте відсоток.</div>}
         {tree.map((node) => (
-          <StepTree key={node.step.id} node={node} steps={steps} completions={completions} hideDone={hideDone} />
+          <StepTree key={node.step.id} node={node} steps={steps} completions={completions} hideDone={hideDone} collapsed={collapsed} setOpen={setOpen} />
         ))}
         <Expander label="Новий крок">
           {(close) => <AddStepForm projectId={project.id} parentId={null} siblings={tree.length} placeholder="Новий крок…" onClose={close} />}
@@ -193,15 +201,25 @@ function ProjectView({ project, steps, completions }: { project: Project; steps:
 }
 
 /** Рекурсивний рендер вузла дерева: сам крок + (якщо розгорнутий) його діти. */
-function StepTree(props: { node: StepNode; steps: ProjectStep[]; completions: StepCompletion[]; hideDone: boolean }) {
-  const { node, steps, completions, hideDone } = props;
-  const [open, setOpen] = useState(true);
+function StepTree(props: {
+  node: StepNode;
+  steps: ProjectStep[];
+  completions: StepCompletion[];
+  hideDone: boolean;
+  collapsed: Set<string>;
+  setOpen: (id: string, open: boolean) => void;
+}) {
+  const { node, steps, completions, hideDone, collapsed } = props;
   const [mode, setMode] = useState<'none' | 'add' | 'plan' | 'schedule'>('none');
   const [menu, setMenu] = useState(false); // лише для телефону: показати дії кроку
   const toggle = useToggleStep();
   const save = useSaveSteps();
   const del = useDeleteStep();
-  const { step, children, depth } = node;
+  const { step, children } = node;
+  const open = !collapsed.has(step.id);
+  const setOpen = (v: boolean) => props.setOpen(step.id, v);
+  const indent = indentStep(step.id, steps);
+  const outdent = outdentStep(step.id, steps);
 
   const isParent = children.length > 0;
   const own = completions.filter((c) => c.stepId === step.id);
@@ -209,7 +227,6 @@ function StepTree(props: { node: StepNode; steps: ProjectStep[]; completions: St
   const done = isStepDone(step.id, steps, completions);
   if (hideDone && done) return null;
   const sub = isParent ? stepProgress(step.id, steps, completions) : null;
-  const depthStyle = { '--depth': depth } as CSSProperties;
   const flip = (m: typeof mode) => setMode(mode === m ? 'none' : m);
 
   const plan = (d: ISODate | null) => {
@@ -223,8 +240,8 @@ function StepTree(props: { node: StepNode; steps: ProjectStep[]; completions: St
   };
 
   return (
-    <>
-      <div id={`step-${step.id}`} className={`task-row step${isParent ? ' step--parent' : ''}${done ? ' task-row--done' : ''}${menu ? ' menu-open' : ''}`} style={depthStyle}>
+    <div className={`step-node${isParent ? ' step-node--parent' : ''}`}>
+      <div id={`step-${step.id}`} className={`task-row step${isParent ? ' step--parent' : ''}${done ? ' task-row--done' : ''}${menu ? ' menu-open' : ''}`}>
         {isParent ? (
           <button className={`step__chevron${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-label={open ? 'Згорнути' : 'Розгорнути'}>
             <IconChevron size={12} />
@@ -264,7 +281,7 @@ function StepTree(props: { node: StepNode; steps: ProjectStep[]; completions: St
             <ProgressBar value={stats.total ? stats.done / stats.total : 0} label={`Виконання «${step.title}»`} />
           </span>
         )}
-        {sub && <span className="task-row__meta">{sub.done}/{sub.total}</span>}
+        {sub && <span className="step__sub-count">{sub.done}/{sub.total}</span>}
         <button className="btn btn-ghost btn-icon step__more" aria-label="Дії" aria-expanded={menu} onClick={() => setMenu(!menu)}>⋯</button>
         <span className="task-row__actions">
           {!step.schedule && (
@@ -272,6 +289,12 @@ function StepTree(props: { node: StepNode; steps: ProjectStep[]; completions: St
           )}
           {!step.schedule && (
             <button className="btn btn-ghost btn-icon" aria-label="Запланувати на день" title="Запланувати на день" onClick={() => flip('plan')}><IconCalendar /></button>
+          )}
+          {outdent && (
+            <button className="btn btn-ghost btn-icon" aria-label="На рівень вище" title="На рівень вище" onClick={() => save.mutate(outdent)}><IconLeft /></button>
+          )}
+          {indent && (
+            <button className="btn btn-ghost btn-icon" aria-label="Зробити підкроком попереднього" title="Зробити підкроком попереднього" onClick={() => save.mutate(indent)}><IconRight /></button>
           )}
           {!isParent && (
             <button className="btn btn-ghost btn-icon" aria-label="Розклад" title="Розклад: кількість разів, дні, час" onClick={() => flip('schedule')}><IconRepeat /></button>
@@ -286,9 +309,9 @@ function StepTree(props: { node: StepNode; steps: ProjectStep[]; completions: St
         </span>
       </div>
 
-      {mode === 'plan' && <PlanEditor style={depthStyle} current={step.plannedDate} onPick={plan} onClose={() => setMode('none')} />}
+      {mode === 'plan' && <PlanEditor current={step.plannedDate} onPick={plan} onClose={() => setMode('none')} />}
       {mode === 'schedule' && (
-        <div className="step-inline step-inline--form" style={depthStyle}>
+        <div className="step-inline step-inline--form">
           <ScheduleForm
             initial={step.schedule}
             completions={own}
@@ -298,34 +321,64 @@ function StepTree(props: { node: StepNode; steps: ProjectStep[]; completions: St
           />
         </div>
       )}
-      {mode === 'add' && (
-        <div className="step-inline" style={depthStyle}>
-          <AddStepForm
-            projectId={step.projectId}
-            parentId={step.id}
-            siblings={children.length}
-            placeholder={`Підкрок для «${step.title}»…`}
-            onAdded={() => setOpen(true)}
-            onClose={() => setMode('none')}
-          />
+
+      {/* Підкроки — у власному блоці з відступом і напрямною лінією кольору проєкту */}
+      {((open && isParent) || mode === 'add') && (
+        <div className="step-children">
+          {open && children.map((c) => <StepTree key={c.step.id} {...props} node={c} />)}
+          {mode === 'add' ? (
+            <div className="step-inline">
+              <AddStepForm
+                projectId={step.projectId}
+                parentId={step.id}
+                siblings={children.length}
+                placeholder={`Підкрок для «${step.title}»…`}
+                onAdded={() => setOpen(true)}
+                onClose={() => setMode('none')}
+              />
+            </div>
+          ) : (
+            <button className="step-add-sub" onClick={() => setMode('add')}>
+              <IconPlus size={10} /> підкрок
+            </button>
+          )}
         </div>
       )}
-
-      {open && children.map((c) => <StepTree key={c.step.id} node={c} steps={steps} completions={completions} hideDone={hideDone} />)}
-    </>
+    </div>
   );
+}
+
+/** Які кроки згорнуті. Зберігається в localStorage, тож стан дерева не скидається між відкриттями. */
+function useCollapsed() {
+  const KEY = 'dusk-planner:collapsed';
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]') as string[]);
+    } catch {
+      return new Set();
+    }
+  });
+  const setOpen = (id: string, open: boolean) =>
+    setCollapsed((prev) => {
+      if (prev.has(id) === !open) return prev; // нічого не змінилось — без зайвого рендера
+      const next = new Set(prev);
+      if (open) next.delete(id);
+      else next.add(id);
+      localStorage.setItem(KEY, JSON.stringify([...next]));
+      return next;
+    });
+  return { collapsed, setOpen };
 }
 
 const shortDate = (d: ISODate) => `${d.slice(8, 10)}.${d.slice(5, 7)}`;
 
 /** Вибір дати плану. Дата зберігається лише кнопкою "Ок"/Enter і лише якщо вона повна. */
-function PlanEditor(props: { style: CSSProperties; current: ISODate | null; onPick: (d: ISODate | null) => void; onClose: () => void }) {
+function PlanEditor(props: { current: ISODate | null; onPick: (d: ISODate | null) => void; onClose: () => void }) {
   const [date, setDate] = useState(props.current ?? '');
   const valid = isPlanDate(date);
   return (
     <form
       className="step-inline"
-      style={props.style}
       onSubmit={(e) => {
         e.preventDefault();
         if (valid) props.onPick(date);

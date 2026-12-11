@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import './TaskRow.css';
 
@@ -14,6 +14,10 @@ interface Props {
   /** Якщо задано — підпис стає посиланням (напр. на проєкт кроку). */
   metaHref?: string;
   actions?: ReactNode;
+  /** Колір проєкту: рядок отримує кольорову смужку зліва й легкий фон цього кольору. */
+  accent?: string;
+  /** Дрібний рядок над назвою (напр. "Проєкт › батьківський крок"). */
+  context?: string;
 }
 
 /** Піксельна галочка. Окремий компонент, щоб використовувати і в дереві кроків. */
@@ -30,12 +34,18 @@ export function Check({ title, done, onToggle }: { title: string; done: boolean;
 }
 
 /** Один рядок списку: галочка + назва + підпис + дії (з'являються при наведенні). */
-export function TaskRow({ title, done, onToggle, time, meta, metaColor, metaHref, actions }: Props) {
+export function TaskRow({ title, done, onToggle, time, meta, metaColor, metaHref, actions, accent, context }: Props) {
   return (
-    <div className={`task-row${done ? ' task-row--done' : ''}`}>
+    <div
+      className={`task-row${done ? ' task-row--done' : ''}${accent ? ' task-row--accent' : ''}`}
+      style={accent ? ({ '--accent-row': accent } as CSSProperties) : undefined}
+    >
       <Check title={title} done={done} onToggle={onToggle} />
       {time && <span className="task-row__time">{time}</span>}
-      <span className="task-row__title">{title}</span>
+      <span className="task-row__title">
+        {context && <span className="task-row__context">{context}</span>}
+        {title}
+      </span>
       {meta &&
         (metaHref ? (
           <Link to={metaHref} className="task-row__meta task-row__meta--link" title="Відкрити проєкт">

@@ -51,8 +51,56 @@
 }
 
 /* ── дерево кроків ── */
-.step {
-  padding-left: calc(var(--depth) * 26px + 10px);
+/*
+ * Дерево будується вкладеними блоками: підкроки лежать у .step-children,
+ * який зсунутий праворуч і має вертикальну лінію кольору проєкту — від
+ * стрілки батька вниз до останнього підкроку. Так рівні видно, як відступи в коді.
+ */
+.steps-card {
+  --guide: color-mix(in srgb, var(--proj-color) 55%, transparent);
+}
+.step-children {
+  position: relative;
+  margin-left: 19px; /* під центром стрілки батька */
+  padding-left: 12px;
+  border-left: 2px solid var(--guide);
+}
+/* корінь-група: кроки верхнього рівня з підкроками відділені один від одного */
+.steps-card > .step-node--parent + .step-node,
+.steps-card > .step-node + .step-node--parent {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.step--parent .step__chevron {
+  color: var(--proj-color);
+}
+.step__sub-count {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--proj-color) 18%, transparent);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.step-add-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 6px 42px; /* вирівняно з назвами підкроків */
+  padding: 3px 8px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-faint);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.step-add-sub:hover {
+  color: var(--text);
+  background: var(--surface-hover);
 }
 .step__chevron {
   flex: none;
@@ -98,7 +146,7 @@
   gap: 8px;
   margin: 2px 0 8px;
   padding: 10px;
-  padding-left: calc(var(--depth) * 26px + 40px);
+  margin-left: 42px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -132,10 +180,17 @@
     border-top: 1px solid var(--border);
   }
   .step {
-    padding-left: calc(var(--depth) * 16px + 4px);
+    padding-left: 4px;
+  }
+  .step-children {
+    margin-left: 13px;
+    padding-left: 6px;
   }
   .step-inline {
-    padding-left: 10px;
+    margin-left: 0;
+  }
+  .step-add-sub {
+    margin-left: 32px;
   }
   .btn.back-link {
     display: inline-flex;
@@ -223,12 +278,11 @@
 .step-inline--form {
   display: block;
   padding: 0;
-  padding-left: calc(var(--depth) * 26px + 40px);
   background: transparent;
   border: none;
 }
 @media (max-width: 760px) {
   .step-inline--form {
-    padding-left: 0;
+    margin-left: 0;
   }
 }

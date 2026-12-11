@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProjectStep } from '../data/types';
-import { buildTree, isStepDone, leavesOf, projectProgress, stepProgress, subtreeIds } from './projectTree';
+import { buildTree, indentStep, isStepDone, leavesOf, outdentStep, projectProgress, stepProgress, subtreeIds } from './projectTree';
 
 const s = (id: string, parentId: string | null, done = false, sort = 0): ProjectStep => ({
   id, projectId: 'p', parentId, title: id, doneAt: done ? '2026-12-01T00:00:00Z' : null, plannedDate: null, schedule: null, sort,
@@ -58,5 +58,35 @@ describe('projectTree', () => {
     expect(leavesOf('code', steps).map((x) => x.id)).toEqual(['api', 'db']);
     expect(leavesOf('deploy', steps).map((x) => x.id)).toEqual(['deploy']);
     expect(subtreeIds('code', steps).sort()).toEqual(['api', 'backend', 'code', 'db']);
+  });
+});
+
+describe('зміна рівня кроку', () => {
+  // Випадок зі скріну: три кроки на одному рівні, два останні мають бути підкроками першого.
+  const flat = [s('templates', null, false, 0), s('day', null, true, 1), s('week', null, false, 2), s('other', null, false, 3)];
+  const apply = (all: ProjectStep[], changed: ProjectStep[] | null) => all.map((x) => changed?.find((c) => c.id === x.id) ?? x);
+
+  it('indent: крок стає останнім підкроком попереднього', () => {
+    const a = apply(flat, indentStep('day', flat));
+    const b = apply(a, indentStep('week', a)); // попередній для week тепер templates
+    expect(buildTree(b).map((n) => [n.step.id, n.children.map((c) => c.step.id)])).toEqual([
+      ['templates', ['day', 'week']],
+      ['other', []],
+    ]);
+  });
+
+  it('indent неможливий для першого кроку і під крок з розкладом', () => {
+    expect(indentStep('templates', flat)).toBeNull();
+    const sched = flat.map((x) => (x.id === 'templates' ? { ...x, schedule: { startDate: '2026-12-01', days: null, time: null, count: 3, endDate: null } } : x));
+    expect(indentStep('day', sched)).toBeNull();
+  });
+
+  it('outdent: крок стає одразу після свого батька', () => {
+    const nested = apply(apply(flat, indentStep('day', flat)), null);
+    const n2 = apply(nested, indentStep('week', nested));
+    const back = apply(n2, outdentStep('day', n2));
+    expect(buildTree(back).map((n) => n.step.id)).toEqual(['templates', 'day', 'other']);
+    expect(buildTree(back)[0].children.map((c) => c.step.id)).toEqual(['week']);
+    expect(outdentStep('templates', flat)).toBeNull();
   });
 });
