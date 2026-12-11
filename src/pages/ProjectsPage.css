@@ -261,7 +261,7 @@
   color: var(--text-faint);
 }
 .step__overdue {
-  color: var(--sun);
+  color: var(--danger);
 }
 .step__count {
   flex: none;

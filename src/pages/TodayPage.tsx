@@ -117,7 +117,7 @@ export function TodayPage() {
       {/* ── Прострочені (лише на сьогодні) ── */}
       {view.overdue.length > 0 && (
         <>
-          <div className="section-title">Прострочені</div>
+          <div className="section-title section-title--danger">Прострочені</div>
           <div className="card overdue-card">
             {view.overdue.map((item) => (
               <TaskRow

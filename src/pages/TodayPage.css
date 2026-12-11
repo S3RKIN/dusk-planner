@@ -139,10 +139,17 @@
 }
 
 .overdue-card {
-  border-color: rgba(243, 138, 90, 0.4);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: linear-gradient(var(--danger-soft), transparent 60%), var(--bg-elev);
 }
-.overdue-card .card-head h3 {
-  color: var(--sun);
+.overdue-card .task-row__check {
+  border-color: color-mix(in srgb, var(--danger) 60%, var(--border-strong));
+}
+.section-title--danger {
+  color: var(--danger);
+}
+.section-title--danger svg {
+  color: var(--danger);
 }
 
 /* ── тиждень у бічній панелі ── */

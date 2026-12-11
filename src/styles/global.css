@@ -367,7 +367,7 @@ select.input {
   color: var(--text-muted);
 }
 .hint.warn {
-  color: var(--sun);
+  color: var(--danger);
 }
 .tt-edit {
   display: flex;

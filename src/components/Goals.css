@@ -68,7 +68,7 @@
   color: #4ade80;
 }
 .goal__status--miss {
-  color: var(--sun);
+  color: var(--danger);
 }
 .goal__body .progress {
   height: 4px;
@@ -125,4 +125,14 @@
   .goal-form__grid .segmented {
     flex-wrap: wrap;
   }
+}
+
+/* тиждень минув, ціль не досягнута */
+.goal--missed .goal__auto,
+.goal--missed .task-row__check {
+  border-color: color-mix(in srgb, var(--danger) 70%, var(--border-strong));
+}
+.goal--missed .goal__auto {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
