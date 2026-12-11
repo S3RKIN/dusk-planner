@@ -23,6 +23,7 @@ import { taskGroups } from '../lib/taskGroups';
 import { IconClose, IconPencil, IconPlan, IconRepeat, IconRight, IconTrash } from './icons';
 import { InlineText } from './InlineText';
 import { ProgressBar } from './ProgressBar';
+import { DragHandle, useSortableItem } from './Sortable';
 import { Check } from './TaskRow';
 import './Goals.css';
 
@@ -86,7 +87,8 @@ const KIND_LABEL: Record<GoalKind, string> = {
 };
 
 /** Рядок цілі. compact — без дій редагування (для блоку на "Сьогодні"). */
-export function GoalRow({ goal, data, compact }: { goal: Goal; data: PeriodGoals; compact?: boolean }) {
+export function GoalRow({ goal, data, compact, sortable }: { goal: Goal; data: PeriodGoals; compact?: boolean; sortable?: boolean }) {
+  const drag = useSortableItem(goal.id);
   const save = useSaveGoal();
   const del = useDeleteGoal();
   const [editing, setEditing] = useState(false);
@@ -118,7 +120,12 @@ export function GoalRow({ goal, data, compact }: { goal: Goal; data: PeriodGoals
   const status = p.achieved ? 'досягнуто' : carried ? `перенесено на ${words.next}` : past ? 'не досягнута' : null;
 
   return (
-    <div className={`goal${p.achieved ? ' goal--done' : ''}${past && !p.achieved ? ' goal--missed' : ''}`}>
+    <div
+      ref={sortable ? drag.setNodeRef : undefined}
+      style={sortable ? drag.style : undefined}
+      className={`goal${p.achieved ? ' goal--done' : ''}${past && !p.achieved ? ' goal--missed' : ''}`}
+    >
+      {sortable && <DragHandle handle={drag.handle} label="Перетягнути ціль" />}
       <div className="goal__lead">
         {goal.kind === 'check' ? (
           <Check title={goal.title} done={p.achieved} onToggle={() => save.mutate({ ...goal, doneAt: goal.doneAt ? null : new Date().toISOString() })} />

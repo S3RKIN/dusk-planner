@@ -119,6 +119,10 @@
     flex: 1 1 0; /* лічильник лишається праворуч у тому ж рядку */
   }
   .goal__actions {
+    margin-left: auto;
+  }
+  /* у цілей з лічильником праворуч уже числа — дії переносимо на свій рядок */
+  .goal:has(.goal__count) .goal__actions {
     flex-basis: 100%;
     justify-content: flex-end;
   }
@@ -143,4 +147,7 @@
 }
 .goal__parent:hover {
   text-decoration: underline;
+}
+.goal > .drag-handle {
+  margin-right: -6px;
 }

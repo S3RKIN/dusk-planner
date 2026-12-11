@@ -10,6 +10,7 @@ import { uk } from 'date-fns/locale';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
+import { reorder, SortableGroup } from '../components/Sortable';
 import { GoalForm, GoalRow, PERIOD_WORDS, periodHref, usePeriodGoals, type PeriodGoals } from '../components/Goals';
 import { IconArrowToday, IconLeft, IconRight } from '../components/icons';
 import { ProgressBar } from '../components/ProgressBar';
@@ -131,9 +132,11 @@ export function PlansPage() {
       <div className="section-title">Цілі {words.gen}</div>
       <div className="card">
         {data.goals.length === 0 && <div className="empty">{EMPTY[period]}</div>}
-        {data.goals.map((g) => (
-          <GoalRow key={g.id} goal={g} data={data} />
-        ))}
+        <SortableGroup ids={data.goals.map((g) => g.id)} onMove={(from, to) => reorder(data.goals, from, to).forEach((g) => save.mutate(g))}>
+          {data.goals.map((g) => (
+            <GoalRow key={g.id} goal={g} data={data} sortable />
+          ))}
+        </SortableGroup>
         <Expander label="Нова ціль">
           {(close) => (
             <GoalForm

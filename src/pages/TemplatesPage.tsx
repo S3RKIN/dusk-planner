@@ -4,6 +4,7 @@ import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
 import { IconPencil, IconPlus, IconTrash } from '../components/icons';
 import { InlineText } from '../components/InlineText';
+import { DragHandle, reorder, SortableGroup, SortableSideItem, useSortableItem } from '../components/Sortable';
 import { DayChips, RecurrenceEditor } from '../components/Recurrence';
 import { newId } from '../data';
 import type { DayTemplate, TemplateTask, Weekday } from '../data/types';
@@ -36,21 +37,23 @@ export function TemplatesPage() {
         <span className="label">Шаблони дня</span>
         <button className="btn btn-icon" onClick={create} aria-label="Новий шаблон" title="Новий шаблон"><IconPlus size={14} /></button>
       </div>
+      {/* Порядок шаблонів важливий: якщо два шаблони претендують на один день тижня, діє вищий */}
       <div className="side-list">
-        {list.map((t) => {
-          const count = (tasks.data ?? []).filter((x) => x.templateId === t.id && !x.archivedAt).length;
-          return (
-            <button key={t.id} className={`side-item${t.id === selected?.id ? ' active' : ''}`} onClick={() => navigate(`/templates/${t.id}`)}>
-              <span className="side-item__swatch" style={{ background: t.color }} />
-              <span>
-                <div className="side-item__title">{t.name}</div>
-                <div className="side-item__sub">
-                  {t.weekdays.length ? describeDays(t.weekdays) : 'лише вручну'} · {count} задач
-                </div>
-              </span>
-            </button>
-          );
-        })}
+        <SortableGroup ids={list.map((t) => t.id)} onMove={(from, to) => reorder(list, from, to).forEach((t) => saveTemplate.mutate(t))}>
+          {list.map((t) => (
+            <SortableSideItem key={t.id} id={t.id}>
+              <button className={`side-item${t.id === selected?.id ? ' active' : ''}`} onClick={() => navigate(`/templates/${t.id}`)}>
+                <span className="side-item__swatch" style={{ background: t.color }} />
+                <span>
+                  <div className="side-item__title">{t.name}</div>
+                  <div className="side-item__sub">
+                    {t.weekdays.length ? describeDays(t.weekdays) : 'лише вручну'} · {(tasks.data ?? []).filter((x) => x.templateId === t.id && !x.archivedAt).length} задач
+                  </div>
+                </span>
+              </button>
+            </SortableSideItem>
+          ))}
+        </SortableGroup>
       </div>
     </>
   );
@@ -96,6 +99,7 @@ function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: 
       if (!a.time && b.time) return 1;
       return a.sort - b.sort;
     });
+  const untimed = active.filter((t) => !t.time);
 
   return (
     <div className="stack">
@@ -147,9 +151,18 @@ function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: 
           <span className="label">{active.length}</span>
         </div>
         {active.length === 0 && <div className="empty">Додай першу задачу нижче.</div>}
-        {active.map((t) => (
+        {/* Задачі з часом стоять за годиною; перетягувати можна задачі без часу */}
+        {active.filter((t) => t.time).map((t) => (
           <TemplateTaskRow key={t.id} task={t} />
         ))}
+        <SortableGroup
+          ids={untimed.map((t) => t.id)}
+          onMove={(from, to) => reorder(untimed, from, to).forEach((t) => save.mutate(t))}
+        >
+          {untimed.map((t) => (
+            <TemplateTaskRow key={t.id} task={t} sortable />
+          ))}
+        </SortableGroup>
         <Expander label="Нова повторювана задача">
           {(close) => (
             <TemplateTaskForm
@@ -165,12 +178,14 @@ function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: 
   );
 }
 
-function TemplateTaskRow({ task }: { task: TemplateTask }) {
+function TemplateTaskRow({ task, sortable }: { task: TemplateTask; sortable?: boolean }) {
   const save = useSaveTemplateTask();
   const [open, setOpen] = useState(false);
+  const s = useSortableItem(task.id);
   return (
-    <>
+    <div ref={sortable ? s.setNodeRef : undefined} style={sortable ? s.style : undefined}>
       <div className="task-row">
+        {sortable ? <DragHandle handle={s.handle} /> : <span className="drag-handle-spacer" />}
         {task.time && <span className="task-row__time">{task.time}</span>}
         <span className="task-row__title">{task.title}</span>
         <span className="task-row__meta">{describeDays(task.days)}</span>
@@ -197,7 +212,7 @@ function TemplateTaskRow({ task }: { task: TemplateTask }) {
           }}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -244,3 +259,4 @@ function TemplateTaskForm(props: {
     </form>
   );
 }
+

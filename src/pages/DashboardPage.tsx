@@ -14,6 +14,8 @@ import { Page } from '../components/AppShell';
 import { PERIOD_WORDS, periodHref } from '../components/Goals';
 import { IconLeft, IconPencil, IconPlus, IconRight, IconTrash } from '../components/icons';
 import { ProgressBar } from '../components/ProgressBar';
+import { DragHandle, SortableGroup, useSortableItem } from '../components/Sortable';
+import { arrayMove } from '@dnd-kit/sortable';
 import { newId } from '../data';
 import type { DashboardWidget, Goal, ISODate, MetricWindow, TemplateTask, WidgetConfig } from '../data/types';
 import {
@@ -159,22 +161,39 @@ export function DashboardPage() {
       )}
 
       <div className="dash-grid">
-        {widgets.map((w, i) => (
-          <div key={w.id} className={`dash-widget dash-widget--${w.config.kind}${editing ? ' dash-widget--edit' : ''}`}>
-            <Widget config={w.config} data={data} today={today} />
-            {editing && (
-              <div className="dash-widget__tools">
-                <button className="btn btn-ghost btn-icon" aria-label="Перемістити раніше" disabled={i === 0} onClick={() => move(i, -1)}><IconLeft /></button>
-                <button className="btn btn-ghost btn-icon" aria-label="Перемістити далі" disabled={i === widgets.length - 1} onClick={() => move(i, 1)}><IconRight /></button>
-                <button className="btn btn-ghost btn-icon" aria-label="Змінити показник" onClick={() => setForm({ id: w.id })}><IconPencil /></button>
-                <button className="btn btn-ghost btn-icon" aria-label="Прибрати показник" onClick={() => commit(widgets.filter((x) => x.id !== w.id), w.id)}><IconTrash /></button>
-              </div>
-            )}
-          </div>
-        ))}
+        <SortableGroup layout="grid" ids={widgets.map((w) => w.id)} onMove={(from, to) => commit(arrayMove(widgets, from, to))}>
+          {widgets.map((w, i) => (
+            <WidgetCard key={w.id} widget={w} editing={editing}>
+              <Widget config={w.config} data={data} today={today} />
+              {editing && (
+                <div className="dash-widget__tools">
+                  <button className="btn btn-ghost btn-icon" aria-label="Перемістити раніше" disabled={i === 0} onClick={() => move(i, -1)}><IconLeft /></button>
+                  <button className="btn btn-ghost btn-icon" aria-label="Перемістити далі" disabled={i === widgets.length - 1} onClick={() => move(i, 1)}><IconRight /></button>
+                  <button className="btn btn-ghost btn-icon" aria-label="Змінити показник" onClick={() => setForm({ id: w.id })}><IconPencil /></button>
+                  <button className="btn btn-ghost btn-icon" aria-label="Прибрати показник" onClick={() => commit(widgets.filter((x) => x.id !== w.id), w.id)}><IconTrash /></button>
+                </div>
+              )}
+            </WidgetCard>
+          ))}
+        </SortableGroup>
       </div>
       {widgets.length === 0 && <div className="empty">Немає показників. Натисни «Налаштувати» → «Додати показник».</div>}
     </Page>
+  );
+}
+
+/** Картка віджета. У режимі налаштування її можна перетягнути за ручку. */
+function WidgetCard({ widget, editing, children }: { widget: DashboardWidget; editing: boolean; children: ReactNode }) {
+  const s = useSortableItem(widget.id);
+  return (
+    <div ref={s.setNodeRef} style={s.style} className={`dash-widget dash-widget--${widget.config.kind}${editing ? ' dash-widget--edit' : ''}`}>
+      {editing && (
+        <span className="dash-widget__drag">
+          <DragHandle handle={s.handle} label="Перетягнути показник" />
+        </span>
+      )}
+      {children}
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
@@ -6,6 +6,7 @@ import { IconArchive, IconCalendar, IconChevron, IconClose, IconLeft, IconPlus, 
 import { InlineText } from '../components/InlineText';
 import { ProgressBar } from '../components/ProgressBar';
 import { ScheduleForm } from '../components/ScheduleForm';
+import { DragHandle, reorder, SortableGroup, SortableSideItem, useSortableItem } from '../components/Sortable';
 import { Check } from '../components/TaskRow';
 import { newId } from '../data';
 import type { ISODate, Project, ProjectStep, StepCompletion, StepSchedule } from '../data/types';
@@ -52,7 +53,7 @@ export function ProjectsPage() {
   const item = (p: Project) => {
     const prog = projectProgress(stepsOf(p.id), completions);
     return (
-      <button key={p.id} className={`side-item${p.id === selected?.id ? ' active' : ''}${p.archivedAt ? ' archived' : ''}`} onClick={() => navigate(`/projects/${p.id}`)}>
+      <button className={`side-item${p.id === selected?.id ? ' active' : ''}${p.archivedAt ? ' archived' : ''}`} onClick={() => navigate(`/projects/${p.id}`)}>
         <span className="side-item__swatch" style={{ background: p.color }} />
         <span className="side-item__body">
           <div className="side-item__title">{p.title}</div>
@@ -71,13 +72,21 @@ export function ProjectsPage() {
         <span className="label">Проєкти</span>
         <button className="btn btn-icon" onClick={create} aria-label="Новий проєкт" title="Новий проєкт"><IconPlus size={14} /></button>
       </div>
-      <div className="side-list">{active.map(item)}</div>
+      <div className="side-list">
+        <SortableGroup ids={active.map((p) => p.id)} onMove={(from, to) => reorder(active, from, to).forEach((p) => saveProject.mutate(p))}>
+          {active.map((p) => (
+            <SortableSideItem key={p.id} id={p.id}>
+              {item(p)}
+            </SortableSideItem>
+          ))}
+        </SortableGroup>
+      </div>
       {archived.length > 0 && (
         <>
           <button className="btn btn-ghost" style={{ marginTop: 12 }} onClick={() => setShowArchive(!showArchive)}>
             <IconArchive /> Архів ({archived.length})
           </button>
-          {showArchive && <div className="side-list">{archived.map(item)}</div>}
+          {showArchive && <div className="side-list">{archived.map((p) => <div key={p.id}>{item(p)}</div>)}</div>}
         </>
       )}
     </>
@@ -189,9 +198,11 @@ function ProjectView({ project, steps, completions }: { project: Project; steps:
           </button>
         </div>
         {tree.length === 0 && <div className="empty">Поки немає кроків. Розбий проєкт на дії — і дивись, як росте відсоток.</div>}
-        {tree.map((node) => (
-          <StepTree key={node.step.id} node={node} steps={steps} completions={completions} hideDone={hideDone} collapsed={collapsed} setOpen={setOpen} />
-        ))}
+        <StepGroup nodes={tree}>
+          {tree.map((node) => (
+            <StepTree key={node.step.id} node={node} steps={steps} completions={completions} hideDone={hideDone} collapsed={collapsed} setOpen={setOpen} />
+          ))}
+        </StepGroup>
         <Expander label="Новий крок">
           {(close) => <AddStepForm projectId={project.id} parentId={null} siblings={tree.length} placeholder="Новий крок…" onClose={close} />}
         </Expander>
@@ -210,6 +221,7 @@ function StepTree(props: {
   setOpen: (id: string, open: boolean) => void;
 }) {
   const { node, steps, completions, hideDone, collapsed } = props;
+  const sortable = useSortableItem(node.step.id);
   const [mode, setMode] = useState<'none' | 'add' | 'plan' | 'schedule'>('none');
   const [menu, setMenu] = useState(false); // лише для телефону: показати дії кроку
   const toggle = useToggleStep();
@@ -240,8 +252,9 @@ function StepTree(props: {
   };
 
   return (
-    <div className={`step-node${isParent ? ' step-node--parent' : ''}`}>
+    <div ref={sortable.setNodeRef} style={sortable.style} className={`step-node${isParent ? ' step-node--parent' : ''}`}>
       <div id={`step-${step.id}`} className={`task-row step${isParent ? ' step--parent' : ''}${done ? ' task-row--done' : ''}${menu ? ' menu-open' : ''}`}>
+        <DragHandle handle={sortable.handle} label="Перетягнути крок" />
         {isParent ? (
           <button className={`step__chevron${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-label={open ? 'Згорнути' : 'Розгорнути'}>
             <IconChevron size={12} />
@@ -325,7 +338,11 @@ function StepTree(props: {
       {/* Підкроки — у власному блоці з відступом і напрямною лінією кольору проєкту */}
       {((open && isParent) || mode === 'add') && (
         <div className="step-children">
-          {open && children.map((c) => <StepTree key={c.step.id} {...props} node={c} />)}
+          {open && (
+            <StepGroup nodes={children}>
+              {children.map((c) => <StepTree key={c.step.id} {...props} node={c} />)}
+            </StepGroup>
+          )}
           {mode === 'add' ? (
             <div className="step-inline">
               <AddStepForm
@@ -345,6 +362,17 @@ function StepTree(props: {
         </div>
       )}
     </div>
+  );
+}
+
+/** Сортування кроків одного рівня (між рівнями — кнопками "підкрок" / "на рівень вище"). */
+function StepGroup({ nodes, children }: { nodes: StepNode[]; children: ReactNode }) {
+  const save = useSaveSteps();
+  const list = nodes.map((n) => n.step);
+  return (
+    <SortableGroup ids={list.map((s) => s.id)} onMove={(from, to) => save.mutate(reorder(list, from, to))}>
+      {children}
+    </SortableGroup>
   );
 }
 

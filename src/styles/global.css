@@ -404,3 +404,53 @@ select.input {
   flex-direction: column;
   gap: 6px;
 }
+
+/* ── ручка перетягування ── */
+.drag-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 26px;
+  margin-left: -6px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: grab;
+  touch-action: none; /* щоб на телефоні тягнути, а не прокручувати сторінку */
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+.drag-handle:hover,
+.drag-handle:focus-visible {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+*:hover > .drag-handle,
+.drag-handle:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .drag-handle {
+    opacity: 0.6;
+  }
+}
+.drag-handle-spacer {
+  flex: none;
+  width: 12px;
+}
+/* рядок бічного списку з ручкою: ручка ліворуч, сам пункт займає решту */
+.side-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.side-row > .side-item {
+  flex: 1;
+  min-width: 0;
+}
