@@ -4,7 +4,8 @@
  * в цьому браузері, тож це режим для розробки/спроби, не для щоденного життя.
  */
 import type { DayData, Repo } from './repo';
-import type { DayEntry, DayTemplate, Task, TaskCompletion, TemplateTask } from './types';
+import { subtreeIds } from '../lib/projectTree';
+import type { DayEntry, DayTemplate, Project, ProjectStep, Task, TaskCompletion, TemplateTask } from './types';
 
 interface LocalDb {
   templates: DayTemplate[];
@@ -12,10 +13,12 @@ interface LocalDb {
   completions: TaskCompletion[];
   dayEntries: DayEntry[];
   tasks: Task[];
+  projects: Project[];
+  steps: ProjectStep[];
 }
 
 const KEY = 'dusk-planner:v1';
-const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [] });
+const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [], projects: [], steps: [] });
 
 function load(): LocalDb {
   try {
@@ -92,5 +95,33 @@ export const localRepo: Repo = {
   },
   async deleteTask(id) {
     update((db) => (db.tasks = db.tasks.filter((t) => t.id !== id)));
+  },
+
+  async listProjects() {
+    return load().projects;
+  },
+  async saveProject(p) {
+    update((db) => (db.projects = upsert(db.projects, p, (x) => x.id === p.id)));
+  },
+  async deleteProject(id) {
+    update((db) => {
+      db.projects = db.projects.filter((p) => p.id !== id);
+      db.steps = db.steps.filter((s) => s.projectId !== id);
+    });
+  },
+
+  async listSteps() {
+    return load().steps;
+  },
+  async saveSteps(steps) {
+    update((db) => {
+      for (const s of steps) db.steps = upsert(db.steps, s, (x) => x.id === s.id);
+    });
+  },
+  async deleteStep(id) {
+    update((db) => {
+      const ids = new Set(subtreeIds(id, db.steps));
+      db.steps = db.steps.filter((s) => !ids.has(s.id));
+    });
   },
 };

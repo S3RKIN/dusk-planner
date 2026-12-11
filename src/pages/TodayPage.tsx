@@ -3,7 +3,7 @@ import { addDays, startOfISOWeek } from 'date-fns';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
-import { IconArrowToday, IconLeft, IconRight, IconSun, IconTrash } from '../components/icons';
+import { IconArrowToday, IconClose, IconLeft, IconRight, IconSun, IconTrash } from '../components/icons';
 import { PixelSunset } from '../components/PixelSunset';
 import { ProgressBar } from '../components/ProgressBar';
 import { TaskRow } from '../components/TaskRow';
@@ -13,10 +13,11 @@ import {
   useDayView,
   useDeleteTask,
   useSaveDayEntry,
+  useSaveSteps,
   useSaveTask,
   useToggleItem,
 } from '../hooks/usePlanner';
-import { resolveTemplate } from '../lib/dayList';
+import { itemDate, resolveTemplate, type DayItem } from '../lib/dayList';
 import { describeDays, formatLong, fromISODate, shiftDate, toISODate, todayISO, WEEKDAYS, weekdayOf } from '../lib/dates';
 import { seedExample } from '../lib/seed';
 import './TodayPage.css';
@@ -42,6 +43,13 @@ export function TodayPage() {
   const saveTask = useSaveTask();
   const deleteTask = useDeleteTask();
   const saveEntry = useSaveDayEntry();
+  const saveSteps = useSaveSteps();
+
+  /** Перенести разову задачу або крок проєкту на іншу дату (null — зняти крок з плану). */
+  const moveTo = (item: DayItem, to: ISODate | null) => {
+    if (item.kind === 'oneoff' && to) saveTask.mutate({ ...item.task, date: to });
+    if (item.kind === 'step') saveSteps.mutate([{ ...item.task, plannedDate: to }]);
+  };
 
   if (error) return <Page><p className="error">Помилка завантаження: {String(error.message)}</p></Page>;
   if (isLoading || !view) return <Page><p className="muted">Завантаження…</p></Page>;
@@ -72,7 +80,7 @@ export function TodayPage() {
           <div className="hero__progress">
             <div className="row">
               <span className="label">Прогрес дня</span>
-              <b>{Math.round(pct * 100)}%</b>
+              <b className="big-num">{Math.round(pct * 100)}<small>%</small></b>
             </div>
             <ProgressBar value={pct} label="Прогрес дня" />
           </div>
@@ -107,17 +115,19 @@ export function TodayPage() {
         <>
           <div className="section-title">Прострочені</div>
           <div className="card overdue-card">
-            {view.overdue.map((t) => (
+            {view.overdue.map((item) => (
               <TaskRow
-                key={t.id}
-                title={t.title}
+                key={item.id}
+                title={item.title}
                 done={false}
-                meta={formatLong(t.date).split(', ')[1]}
-                onToggle={() => toggle.mutate({ item: { kind: 'oneoff', id: t.id, title: t.title, time: t.time, done: false, task: t }, done: true })}
+                time={item.time}
+                meta={`${item.kind === 'step' ? item.project.title + ' · ' : ''}${formatLong(itemDate(item)!).split(', ')[1]}`}
+                metaColor={item.kind === 'step' ? item.project.color : undefined}
+                onToggle={() => toggle.mutate({ item, done: true })}
                 actions={
                   <>
-                    <button className="btn btn-ghost" onClick={() => saveTask.mutate({ ...t, date: today })}>на сьогодні</button>
-                    <button className="btn btn-ghost btn-icon" aria-label="Видалити" onClick={() => deleteTask.mutate(t.id)}><IconTrash /></button>
+                    <button className="btn btn-ghost" onClick={() => moveTo(item, today)}>на сьогодні</button>
+                    <ItemSecondaryAction item={item} onDelete={() => deleteTask.mutate(item.id)} onUnplan={() => moveTo(item, null)} />
                   </>
                 }
               />
@@ -142,12 +152,11 @@ export function TodayPage() {
             done={item.done}
             time={item.time}
             onToggle={() => toggle.mutate({ item, done: !item.done })}
-            meta={item.kind === 'recurring' ? describeDays(item.task.days) : 'разова'}
+            meta={item.kind === 'recurring' ? describeDays(item.task.days) : item.kind === 'step' ? item.project.title : 'разова'}
+            metaColor={item.kind === 'step' ? item.project.color : undefined}
             actions={
-              item.kind === 'oneoff' && (
-                <button className="btn btn-ghost btn-icon" aria-label="Видалити" onClick={() => deleteTask.mutate(item.id)}>
-                  <IconTrash />
-                </button>
+              item.kind !== 'recurring' && (
+                <ItemSecondaryAction item={item} onDelete={() => deleteTask.mutate(item.id)} onUnplan={() => moveTo(item, null)} />
               )
             }
           />
@@ -174,6 +183,21 @@ export function TodayPage() {
         />
       </div>
     </Page>
+  );
+}
+
+/** Друга дія рядка: разову задачу — видалити, крок проєкту — зняти з плану (сам крок лишається в проєкті). */
+function ItemSecondaryAction({ item, onDelete, onUnplan }: { item: DayItem; onDelete: () => void; onUnplan: () => void }) {
+  if (item.kind === 'step')
+    return (
+      <button className="btn btn-ghost btn-icon" aria-label="Зняти з плану" title="Зняти з плану (крок лишиться в проєкті)" onClick={onUnplan}>
+        <IconClose />
+      </button>
+    );
+  return (
+    <button className="btn btn-ghost btn-icon" aria-label="Видалити" onClick={onDelete}>
+      <IconTrash />
+    </button>
   );
 }
 

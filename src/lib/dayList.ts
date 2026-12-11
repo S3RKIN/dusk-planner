@@ -9,25 +9,37 @@
  *
  * Функції тут чисті (без React і без мережі) — їх легко тестувати.
  */
-import type { DayEntry, DayTemplate, ISODate, Task, TaskCompletion, TemplateTask } from '../data/types';
+import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, Task, TaskCompletion, TemplateTask } from '../data/types';
 import { weekdayOf } from './dates';
+import { isStepDone } from './projectTree';
 
+/**
+ * Пункт списку дня. "Discriminated union": за полем kind TypeScript знає,
+ * який тип у task, тож `if (item.kind === 'step') item.project` типобезпечно.
+ */
 export type DayItem =
   | { kind: 'recurring'; id: string; title: string; time: string | null; done: boolean; task: TemplateTask }
-  | { kind: 'oneoff'; id: string; title: string; time: string | null; done: boolean; task: Task };
+  | { kind: 'oneoff'; id: string; title: string; time: string | null; done: boolean; task: Task }
+  | { kind: 'step'; id: string; title: string; time: null; done: boolean; task: ProjectStep; project: Project };
+
+const KIND_ORDER: Record<DayItem['kind'], number> = { recurring: 0, oneoff: 1, step: 2 };
+
+/** Дата, на яку пункт був запланований (для блоку "Прострочені"). */
+export const itemDate = (i: DayItem): ISODate | null =>
+  i.kind === 'oneoff' ? i.task.date : i.kind === 'step' ? i.task.plannedDate : null;
 
 /**
  * Порядок списку дня:
  *  1. задачі з часом — за годиною (повторювані й разові впереміш);
  *     при однаковому часі повторювані раніше разових;
- *  2. задачі без часу — внизу: спершу повторювані, потім разові, кожні за `sort`.
+ *  2. задачі без часу — внизу: спершу повторювані, потім разові, потім кроки проєктів, кожні за `sort`.
  * Повертає від'ємне число, якщо `a` має стояти раніше за `b` (стандарт для Array.sort).
  */
 export function compareDayItems(a: DayItem, b: DayItem): number {
   if (a.time && b.time && a.time !== b.time) return a.time.localeCompare(b.time);
   if (a.time && !b.time) return -1;
   if (!a.time && b.time) return 1;
-  if (a.kind !== b.kind) return a.kind === 'recurring' ? -1 : 1;
+  if (a.kind !== b.kind) return KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
   return a.task.sort - b.task.sort;
 }
 
@@ -37,8 +49,8 @@ export interface DayView {
   /** true, якщо шаблон обрано вручну для цього дня. */
   templateOverridden: boolean;
   items: DayItem[];
-  /** Невиконані разові задачі з минулих днів (показуємо лише на "сьогодні"). */
-  overdue: Task[];
+  /** Невиконані разові задачі й кроки проєктів з минулих днів (показуємо лише на "сьогодні"). */
+  overdue: DayItem[];
   note: string;
   done: number;
   total: number;
@@ -73,8 +85,11 @@ export function buildDayView(args: {
   completions: TaskCompletion[];
   tasks: Task[]; // разові: можна передати всі, функція сама відфільтрує
   entry?: DayEntry;
+  /** Кроки всіх проєктів і самі проєкти — для запланованих на день кроків. */
+  steps?: ProjectStep[];
+  projects?: Project[];
 }): DayView {
-  const { date, today, templates, templateTasks, completions, tasks, entry } = args;
+  const { date, today, templates, templateTasks, completions, tasks, entry, steps = [], projects = [] } = args;
   const { template, overridden } = resolveTemplate(date, templates, entry);
 
   // Set для O(1) перевірки "чи виконано"
@@ -90,11 +105,30 @@ export function buildDayView(args: {
     .filter((t) => t.date === date)
     .map((t) => ({ kind: 'oneoff', id: t.id, title: t.title, time: t.time ?? null, done: t.doneAt !== null, task: t }));
 
-  const items = [...recurring, ...oneoff].sort(compareDayItems);
-  const overdue =
-    date === today
-      ? tasks.filter((t) => t.date < today && t.doneAt === null).sort((a, b) => a.date.localeCompare(b.date))
-      : [];
+  // Кроки проєктів: лише з активних (не архівних) проєктів.
+  const activeProjects = new Map(projects.filter((p) => !p.archivedAt).map((p) => [p.id, p]));
+  const stepItem = (s: ProjectStep): DayItem | null => {
+    const project = activeProjects.get(s.projectId);
+    return project
+      ? { kind: 'step', id: s.id, title: s.title, time: null, done: isStepDone(s.id, steps), task: s, project }
+      : null;
+  };
+  const isItem = (x: DayItem | null): x is DayItem => x !== null;
+  const stepItems = steps.filter((s) => s.plannedDate === date).map(stepItem).filter(isItem);
+
+  const items = [...recurring, ...oneoff, ...stepItems].sort(compareDayItems);
+
+  let overdue: DayItem[] = [];
+  if (date === today) {
+    const lateTasks: DayItem[] = tasks
+      .filter((t) => t.date < today && t.doneAt === null)
+      .map((t) => ({ kind: 'oneoff', id: t.id, title: t.title, time: t.time ?? null, done: false, task: t }));
+    const lateSteps = steps
+      .filter((s) => s.plannedDate !== null && s.plannedDate < today)
+      .map(stepItem)
+      .filter((x): x is DayItem => x !== null && !x.done);
+    overdue = [...lateTasks, ...lateSteps].sort((a, b) => (itemDate(a) ?? '').localeCompare(itemDate(b) ?? ''));
+  }
 
   return {
     date,

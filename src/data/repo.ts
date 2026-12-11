@@ -9,7 +9,7 @@
  * тому "створити" і "оновити" — одна операція, а нові об'єкти можна
  * одразу показати в інтерфейсі, не чекаючи відповіді сервера.
  */
-import type { DayEntry, DayTemplate, ISODate, Task, TaskCompletion, TemplateTask } from './types';
+import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, Task, TaskCompletion, TemplateTask } from './types';
 
 export interface DayData {
   completions: TaskCompletion[];
@@ -35,4 +35,16 @@ export interface Repo {
 
   saveTask(t: Task): Promise<void>;
   deleteTask(id: string): Promise<void>;
+
+  listProjects(): Promise<Project[]>;
+  saveProject(p: Project): Promise<void>;
+  /** Видаляє проєкт разом з усіма кроками. */
+  deleteProject(id: string): Promise<void>;
+
+  /** Усі кроки всіх проєктів. Їх небагато, а потрібні вони і в проєктах, і в списку дня. */
+  listSteps(): Promise<ProjectStep[]>;
+  /** Upsert кількох кроків одним запитом (напр. відмітити всі листки великого кроку). */
+  saveSteps(steps: ProjectStep[]): Promise<void>;
+  /** Видаляє крок разом з усіма підкроками. */
+  deleteStep(id: string): Promise<void>;
 }

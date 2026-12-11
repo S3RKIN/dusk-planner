@@ -1,0 +1,169 @@
+/* ── шапка проєкту ── */
+.proj-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 24px;
+  overflow: hidden;
+}
+/* кольорова смужка проєкту зліва */
+.proj-head::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--proj-color);
+}
+.proj-title {
+  font-family: var(--font-pixel);
+  font-size: 28px;
+  min-height: 50px;
+}
+.proj-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+.proj-stat__pct {
+  font-size: 56px;
+}
+.proj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ── мініпрогрес у бічній панелі ── */
+.side-item__body {
+  flex: 1;
+  min-width: 0;
+}
+.side-item .progress {
+  height: 4px;
+  margin-top: 6px;
+}
+.side-item.archived {
+  opacity: 0.6;
+}
+
+/* ── дерево кроків ── */
+.step {
+  padding-left: calc(var(--depth) * 26px + 10px);
+}
+.step__chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.step__chevron.open {
+  transform: rotate(90deg);
+}
+.step__chevron-spacer {
+  flex: none;
+  width: 20px;
+}
+.step__title {
+  cursor: text;
+}
+.step--parent > .task-row__title {
+  font-weight: 600;
+}
+.plan-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 192, 110, 0.4);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--sun);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+.step-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 8px;
+  padding: 10px;
+  padding-left: calc(var(--depth) * 26px + 40px);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.step-inline .input {
+  flex: 1;
+  min-width: 160px;
+}
+.step-inline .input[type='date'] {
+  flex: none;
+  width: 160px;
+  min-width: 0;
+  color-scheme: dark;
+}
+.btn.back-link {
+  display: none; /* лише на телефоні; .btn.back-link сильніше за .btn */
+}
+.btn.step__more,
+.plan-chip__short {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .proj-head {
+    grid-template-columns: 1fr;
+  }
+  .proj-stat {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .step {
+    padding-left: calc(var(--depth) * 16px + 4px);
+  }
+  .step-inline {
+    padding-left: 10px;
+  }
+  .btn.back-link {
+    display: inline-flex;
+    margin-bottom: 12px;
+  }
+  /* На телефоні дії кроку ховаються за "⋯", щоб дерево не захаращувалось */
+  .btn.step__more {
+    display: inline-flex;
+  }
+  .plan-chip__short {
+    display: inline;
+  }
+  .plan-chip__long {
+    display: none;
+  }
+  .step > .task-row__title {
+    flex-basis: 5em;
+  }
+  .step .task-row__actions {
+    display: none;
+  }
+  .step.menu-open .task-row__actions {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}

@@ -8,7 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DayData, Repo } from './repo';
-import type { DayEntry, DayTemplate, Task, TaskCompletion, TemplateTask, Weekday } from './types';
+import type { DayEntry, DayTemplate, Project, ProjectStep, Task, TaskCompletion, TemplateTask, Weekday } from './types';
 
 // ── перетворювачі рядок БД ⇄ доменний тип ──
 type Row = Record<string, unknown>;
@@ -65,6 +65,42 @@ const taskFromRow = (r: Row): Task => ({
   sort: r.sort as number,
 });
 const taskToRow = (t: Task) => ({ id: t.id, date: t.date, title: t.title, time: t.time, done_at: t.doneAt, sort: t.sort });
+
+const projectFromRow = (r: Row): Project => ({
+  id: r.id as string,
+  title: r.title as string,
+  description: r.description as string,
+  color: r.color as string,
+  sort: r.sort as number,
+  archivedAt: r.archived_at as string | null,
+});
+const projectToRow = (p: Project) => ({
+  id: p.id,
+  title: p.title,
+  description: p.description,
+  color: p.color,
+  sort: p.sort,
+  archived_at: p.archivedAt,
+});
+
+const stepFromRow = (r: Row): ProjectStep => ({
+  id: r.id as string,
+  projectId: r.project_id as string,
+  parentId: r.parent_id as string | null,
+  title: r.title as string,
+  doneAt: r.done_at as string | null,
+  plannedDate: r.planned_date as string | null,
+  sort: r.sort as number,
+});
+const stepToRow = (s: ProjectStep) => ({
+  id: s.id,
+  project_id: s.projectId,
+  parent_id: s.parentId,
+  title: s.title,
+  done_at: s.doneAt,
+  planned_date: s.plannedDate,
+  sort: s.sort,
+});
 
 /** Supabase повертає { data, error } замість винятку — перетворюємо на виняток, щоб TanStack Query його побачив. */
 function check<T>(res: { data: T; error: { message: string } | null }): T {
@@ -128,6 +164,28 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     },
     async deleteTask(id) {
       check(await sb.from('tasks').delete().eq('id', id));
+    },
+
+    async listProjects() {
+      return (check(await sb.from('projects').select('*')) as Row[]).map(projectFromRow);
+    },
+    async saveProject(p) {
+      check(await sb.from('projects').upsert(projectToRow(p)));
+    },
+    async deleteProject(id) {
+      // кроки видаляться каскадно
+      check(await sb.from('projects').delete().eq('id', id));
+    },
+
+    async listSteps() {
+      return (check(await sb.from('project_steps').select('*')) as Row[]).map(stepFromRow);
+    },
+    async saveSteps(steps) {
+      if (steps.length) check(await sb.from('project_steps').upsert(steps.map(stepToRow)));
+    },
+    async deleteStep(id) {
+      // підкроки видаляться каскадно (parent_id ... on delete cascade)
+      check(await sb.from('project_steps').delete().eq('id', id));
     },
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DayTemplate, Task, TemplateTask } from '../data/types';
+import type { DayTemplate, Project, ProjectStep, Task, TemplateTask } from '../data/types';
 import { buildDayView, resolveTemplate } from './dayList';
 import { describeDays } from './dates';
 
@@ -87,6 +87,32 @@ describe('buildDayView', () => {
     const v = buildDayView({ ...base, templates: [weekdays], date: SAT });
     expect(v.template).toBeNull();
     expect(v.items).toEqual([]);
+  });
+});
+
+describe('кроки проєктів у списку дня', () => {
+  const project: Project = { id: 'p', title: 'Сайт', description: '', color: '#fff', sort: 0, archivedAt: null };
+  const step = (id: string, plannedDate: string | null, done = false, parentId: string | null = null): ProjectStep => ({
+    id, projectId: 'p', parentId, title: id, doneAt: done ? 'x' : null, plannedDate, sort: 0,
+  });
+
+  it("запланований крок з'являється в дні й рахується в прогресі", () => {
+    const v = buildDayView({ ...base, date: MON, steps: [step('s1', MON), step('s2', WED)], projects: [project] });
+    expect(v.items.map((i) => i.id)).toEqual(['daily', 'monWedFri', 's1']);
+    expect(v.total).toBe(3);
+  });
+
+  it('батьківський крок у дні виконаний, лише коли виконані його підкроки', () => {
+    const steps = [step('big', MON), step('a', null, true, 'big'), step('b', null, false, 'big')];
+    const v = buildDayView({ ...base, date: MON, steps, projects: [project] });
+    expect(v.items.find((i) => i.id === 'big')?.done).toBe(false);
+  });
+
+  it('прострочені невиконані кроки йдуть у "Прострочені"; кроки архівних проєктів — ні', () => {
+    const steps = [step('late', '2026-12-01'), step('lateDone', '2026-12-01', true)];
+    expect(buildDayView({ ...base, date: MON, steps, projects: [project] }).overdue.map((i) => i.id)).toEqual(['late']);
+    const archived = { ...project, archivedAt: 'x' };
+    expect(buildDayView({ ...base, date: MON, steps, projects: [archived] }).overdue).toEqual([]);
   });
 });
 

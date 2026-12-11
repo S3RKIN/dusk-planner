@@ -77,8 +77,7 @@
   margin-bottom: 6px;
 }
 .hero__progress b {
-  font-family: var(--font-pixel);
-  font-size: 22px;
+  font-size: 26px;
 }
 .hero__controls {
   margin-left: auto;

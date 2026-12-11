@@ -17,3 +17,7 @@ export const IconLeft = (p: P) => <Svg {...p} d="M4 1h1v1H4zM3 2h1v1H3zM2 3h1v2H
 export const IconRight = (p: P) => <Svg {...p} d="M3 1h1v1H3zM4 2h1v1H4zM5 3h1v2H5zM4 5h1v1H4zM3 6h1v1H3z" />;
 export const IconArrowToday = (p: P) => <Svg {...p} d="M0 3h5v2H0zM4 1h1v6H4zM5 2h1v4H5zM6 3h1v2H6z" />;
 export const IconLogout = (p: P) => <Svg {...p} d="M0 0h5v2H4V1H1v6h3V6h1v2H0zM5 3h1V2h1v1h1v2H7v1H6V5H5V4H3V3z" />;
+export const IconClose = (p: P) => <Svg {...p} d="M1 1h1v1H1zM2 2h1v1H2zM3 3h2v2H3zM5 2h1v1H5zM6 1h1v1H6zM2 5h1v1H2zM1 6h1v1H1zM5 5h1v1H5zM6 6h1v1H6z" />;
+export const IconChevron = (p: P) => <Svg {...p} d="M2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM3 5h1v1H3zM2 6h1v1H2z" />;
+export const IconCalendar = (p: P) => <Svg {...p} d="M0 1h8v7H0zM1 3v4h6V3zM2 0h1v2H2zM5 0h1v2H5zM2 4h2v2H2z" />;
+export const IconArchive = (p: P) => <Svg {...p} d="M0 0h8v3H0zM1 3h6v5H1zM3 4v1h2V4z" />;

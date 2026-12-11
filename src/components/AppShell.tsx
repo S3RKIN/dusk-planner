@@ -8,7 +8,7 @@ import { IconChart, IconLogout, IconPlan, IconProject, IconSun, IconTemplate } f
 const NAV = [
   { to: '/', label: 'Сьогодні', icon: IconSun, end: true },
   { to: '/templates', label: 'Шаблони', icon: IconTemplate },
-  { to: '/projects', label: 'Проєкти', icon: IconProject, soon: true },
+  { to: '/projects', label: 'Проєкти', icon: IconProject },
   { to: '/plans', label: 'Плани', icon: IconPlan, soon: true },
   { to: '/dashboard', label: 'Дашборд', icon: IconChart, soon: true },
 ];

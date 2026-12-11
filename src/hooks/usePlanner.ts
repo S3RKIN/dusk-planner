@@ -11,15 +11,18 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { repo } from '../data';
 import type { DayData } from '../data/repo';
-import type { DayEntry, DayTemplate, ISODate, Task, TemplateTask } from '../data/types';
+import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, Task, TemplateTask } from '../data/types';
 import { buildDayView, type DayItem } from '../lib/dayList';
 import { todayISO } from '../lib/dates';
+import { leavesOf } from '../lib/projectTree';
 
 export const keys = {
   templates: ['templates'] as const,
   templateTasks: ['templateTasks'] as const,
   day: (date: ISODate) => ['day', date] as const,
   allDays: ['day'] as const,
+  projects: ['projects'] as const,
+  steps: ['steps'] as const,
 };
 
 // ───────────── Запити ─────────────
@@ -28,6 +31,9 @@ export const useTemplates = () => useQuery({ queryKey: keys.templates, queryFn: 
 
 export const useTemplateTasks = () =>
   useQuery({ queryKey: keys.templateTasks, queryFn: () => repo.listTemplateTasks() });
+
+export const useProjects = () => useQuery({ queryKey: keys.projects, queryFn: () => repo.listProjects() });
+export const useSteps = () => useQuery({ queryKey: keys.steps, queryFn: () => repo.listSteps() });
 
 /** Дані дня. Прострочені задачі запитуємо лише для сьогоднішньої дати. */
 export function useDayData(date: ISODate) {
@@ -43,9 +49,12 @@ export function useDayView(date: ISODate) {
   const templates = useTemplates();
   const templateTasks = useTemplateTasks();
   const day = useDayData(date);
+  const projects = useProjects();
+  const steps = useSteps();
 
-  const isLoading = templates.isLoading || templateTasks.isLoading || day.isLoading;
-  const error = templates.error ?? templateTasks.error ?? day.error;
+  const all = [templates, templateTasks, day, projects, steps];
+  const isLoading = all.some((q) => q.isLoading);
+  const error = all.find((q) => q.error)?.error ?? null;
 
   const view =
     templates.data && templateTasks.data && day.data
@@ -57,6 +66,8 @@ export function useDayView(date: ISODate) {
           completions: day.data.completions,
           tasks: [...day.data.tasks, ...day.data.overdue],
           entry: day.data.entry,
+          steps: steps.data ?? [],
+          projects: projects.data ?? [],
         })
       : null;
 
@@ -102,13 +113,15 @@ const patchDay = (qc: QueryClient, date: ISODate, fn: (d: DayData) => DayData) =
 
 /** Поставити / зняти галочку на будь-якому пункті списку дня. */
 export function useToggleItem(date: ISODate) {
-  const setCompletion = useOptimistic<{ item: DayItem; done: boolean }>({
+  const qc = useQueryClient();
+  const toggleStep = useToggleStep();
+  const dayToggle = useOptimistic<{ item: DayItem; done: boolean }>({
     mutationFn: async ({ item, done }) => {
       if (item.kind === 'recurring') await repo.setCompletion(item.id, date, done);
-      else await repo.saveTask({ ...item.task, doneAt: done ? new Date().toISOString() : null });
+      else if (item.kind === 'oneoff') await repo.saveTask({ ...item.task, doneAt: done ? new Date().toISOString() : null });
     },
     affects: () => [[...keys.day(date)]],
-    optimistic: (qc, { item, done }) =>
+    optimistic: (_qc, { item, done }) =>
       patchDay(qc, date, (d) => {
         if (item.kind === 'recurring') {
           const rest = d.completions.filter((c) => c.templateTaskId !== item.id);
@@ -122,7 +135,11 @@ export function useToggleItem(date: ISODate) {
         return { ...d, tasks: d.tasks.map(patch), overdue: d.overdue.map(patch) };
       }),
   });
-  return setCompletion;
+  // Кроки проєктів живуть у кеші ['steps'], тому для них окрема мутація.
+  return {
+    mutate: (v: { item: DayItem; done: boolean }) =>
+      v.item.kind === 'step' ? toggleStep.mutate({ id: v.item.id, done: v.done }) : dayToggle.mutate(v),
+  };
 }
 
 /** Створити/змінити разову задачу (зокрема перенести на іншу дату). */
@@ -178,5 +195,63 @@ export function useSaveTemplateTask() {
     mutationFn: (t) => repo.saveTemplateTask(t),
     affects: () => [[...keys.templateTasks]],
     optimistic: (qc, t) => qc.setQueryData<TemplateTask[]>(keys.templateTasks, (l) => upsertById(l, t)),
+  });
+}
+
+// ───────────── Мутації проєктів ─────────────
+
+export function useSaveProject() {
+  return useOptimistic<Project>({
+    mutationFn: (p) => repo.saveProject(p),
+    affects: () => [[...keys.projects]],
+    optimistic: (qc, p) => qc.setQueryData<Project[]>(keys.projects, (l) => upsertById(l, p)),
+  });
+}
+
+export function useDeleteProject() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => repo.deleteProject(id),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: keys.projects });
+      qc.invalidateQueries({ queryKey: keys.steps });
+    },
+  });
+}
+
+/** Зберегти кілька кроків одразу (оптимістично). */
+export function useSaveSteps() {
+  return useOptimistic<ProjectStep[]>({
+    mutationFn: (steps) => repo.saveSteps(steps),
+    affects: () => [[...keys.steps]],
+    optimistic: (qc, steps) =>
+      qc.setQueryData<ProjectStep[]>(keys.steps, (l) => steps.reduce((acc, s) => upsertById(acc, s), l ?? [])),
+  });
+}
+
+/**
+ * Відмітити крок. Для кроку з підкроками відмічаються всі його листки —
+ * батьківський крок "виконаний", коли виконані всі листки.
+ */
+export function useToggleStep() {
+  const qc = useQueryClient();
+  const save = useSaveSteps();
+  return {
+    mutate: ({ id, done }: { id: string; done: boolean }) => {
+      const all = qc.getQueryData<ProjectStep[]>(keys.steps) ?? [];
+      const doneAt = done ? new Date().toISOString() : null;
+      const changed = leavesOf(id, all)
+        .filter((s) => (s.doneAt !== null) !== done) // не чіпаємо вже відмічені — зберігаємо їхню дату
+        .map((s) => ({ ...s, doneAt }));
+      if (changed.length) save.mutate(changed);
+    },
+  };
+}
+
+export function useDeleteStep() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => repo.deleteStep(id),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.steps }),
   });
 }

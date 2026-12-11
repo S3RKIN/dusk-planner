@@ -58,3 +58,30 @@ export interface Task {
   doneAt: string | null;
   sort: number;
 }
+
+/** Довгий проєкт: дерево кроків, прогрес рахується за виконаними кінцевими кроками. */
+export interface Project {
+  id: string;
+  title: string;
+  description: string;
+  color: string;
+  sort: number;
+  /** Завершений/відкладений проєкт ховається в архів, але не видаляється. */
+  archivedAt: string | null;
+}
+
+/**
+ * Крок проєкту. Кроки утворюють дерево через parentId (null = верхній рівень).
+ * "Виконаність" кроку з підкроками обчислюється з його листків,
+ * тому doneAt має значення лише для кроків без підкроків.
+ */
+export interface ProjectStep {
+  id: string;
+  projectId: string;
+  parentId: string | null;
+  title: string;
+  doneAt: string | null;
+  /** Якщо задано — крок з'являється у списку цього дня. */
+  plannedDate: ISODate | null;
+  sort: number;
+}
