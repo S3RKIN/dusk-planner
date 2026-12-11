@@ -125,6 +125,7 @@ export function TodayPage() {
                 time={item.time}
                 meta={`${item.kind === 'step' ? item.project.title + ' · ' : ''}${formatLong(itemDate(item)!).split(', ')[1]}`}
                 metaColor={item.kind === 'step' ? item.project.color : undefined}
+                metaHref={item.kind === 'step' ? `/projects/${item.project.id}#step-${item.id}` : undefined}
                 onToggle={() => toggle.mutate({ item, done: true })}
                 actions={
                   <>
@@ -156,6 +157,7 @@ export function TodayPage() {
             onToggle={() => toggle.mutate({ item, done: !item.done })}
             meta={item.kind === 'recurring' ? describeDays(item.task.days) : item.kind === 'step' ? item.project.title : 'разова'}
             metaColor={item.kind === 'step' ? item.project.color : undefined}
+                metaHref={item.kind === 'step' ? `/projects/${item.project.id}#step-${item.id}` : undefined}
             actions={
               item.kind !== 'recurring' && (
                 <ItemSecondaryAction item={item} onDelete={() => deleteTask.mutate(item.id)} onUnplan={() => moveTo(item, null)} />

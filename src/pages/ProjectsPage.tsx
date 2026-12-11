@@ -1,5 +1,5 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
 import { IconArchive, IconCalendar, IconChevron, IconClose, IconLeft, IconPlus, IconTrash } from '../components/icons';
@@ -103,6 +103,18 @@ function ProjectView({ project, steps }: { project: Project; steps: ProjectStep[
   const deleteProject = useDeleteProject();
   const navigate = useNavigate();
   const [hideDone, setHideDone] = useState(false);
+  const { hash } = useLocation();
+
+  // Перехід зі списку дня (/projects/id#step-…): прокрутити до кроку й коротко підсвітити його.
+  useEffect(() => {
+    if (!hash.startsWith('#step-')) return;
+    const el = document.getElementById(hash.slice(1));
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('flash');
+    const t = setTimeout(() => el.classList.remove('flash'), 1800);
+    return () => clearTimeout(t);
+  }, [hash]);
   const update = (patch: Partial<Project>) => saveProject.mutate({ ...project, ...patch });
 
   const prog = projectProgress(steps);
@@ -199,7 +211,7 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
 
   return (
     <>
-      <div className={`task-row step${isParent ? ' step--parent' : ''}${done ? ' task-row--done' : ''}${menu ? ' menu-open' : ''}`} style={depthStyle}>
+      <div id={`step-${step.id}`} className={`task-row step${isParent ? ' step--parent' : ''}${done ? ' task-row--done' : ''}${menu ? ' menu-open' : ''}`} style={depthStyle}>
         {isParent ? (
           <button className={`step__chevron${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-label={open ? 'Згорнути' : 'Розгорнути'}>
             <IconChevron size={12} />

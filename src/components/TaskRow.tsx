@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import './TaskRow.css';
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
   meta?: string;
   /** Кольорова мітка перед підписом (напр. колір проєкту). */
   metaColor?: string;
+  /** Якщо задано — підпис стає посиланням (напр. на проєкт кроку). */
+  metaHref?: string;
   actions?: ReactNode;
 }
 
@@ -27,18 +30,24 @@ export function Check({ title, done, onToggle }: { title: string; done: boolean;
 }
 
 /** Один рядок списку: галочка + назва + підпис + дії (з'являються при наведенні). */
-export function TaskRow({ title, done, onToggle, time, meta, metaColor, actions }: Props) {
+export function TaskRow({ title, done, onToggle, time, meta, metaColor, metaHref, actions }: Props) {
   return (
     <div className={`task-row${done ? ' task-row--done' : ''}`}>
       <Check title={title} done={done} onToggle={onToggle} />
       {time && <span className="task-row__time">{time}</span>}
       <span className="task-row__title">{title}</span>
-      {meta && (
-        <span className="task-row__meta">
-          {metaColor && <i className="task-row__dot" style={{ background: metaColor }} />}
-          {meta}
-        </span>
-      )}
+      {meta &&
+        (metaHref ? (
+          <Link to={metaHref} className="task-row__meta task-row__meta--link" title="Відкрити проєкт">
+            {metaColor && <i className="task-row__dot" style={{ background: metaColor }} />}
+            {meta} →
+          </Link>
+        ) : (
+          <span className="task-row__meta">
+            {metaColor && <i className="task-row__dot" style={{ background: metaColor }} />}
+            {meta}
+          </span>
+        ))}
       {actions && <span className="task-row__actions">{actions}</span>}
     </div>
   );

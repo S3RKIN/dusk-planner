@@ -92,3 +92,14 @@
   margin-right: 6px;
   vertical-align: 0;
 }
+
+.task-row__meta--link {
+  text-decoration: none;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border-radius: 3px;
+}
+.task-row__meta--link:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
