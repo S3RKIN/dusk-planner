@@ -11,7 +11,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { repo } from '../data';
 import type { DayData } from '../data/repo';
-import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, Task, TemplateTask } from '../data/types';
+import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, StepCompletion, Task, TemplateTask } from '../data/types';
 import { buildDayView, type DayItem } from '../lib/dayList';
 import { todayISO } from '../lib/dates';
 import { leavesOf } from '../lib/projectTree';
@@ -23,6 +23,7 @@ export const keys = {
   allDays: ['day'] as const,
   projects: ['projects'] as const,
   steps: ['steps'] as const,
+  stepCompletions: ['stepCompletions'] as const,
 };
 
 // ───────────── Запити ─────────────
@@ -34,6 +35,8 @@ export const useTemplateTasks = () =>
 
 export const useProjects = () => useQuery({ queryKey: keys.projects, queryFn: () => repo.listProjects() });
 export const useSteps = () => useQuery({ queryKey: keys.steps, queryFn: () => repo.listSteps() });
+export const useStepCompletions = () =>
+  useQuery({ queryKey: keys.stepCompletions, queryFn: () => repo.listStepCompletions() });
 
 /** Дані дня. Прострочені задачі запитуємо лише для сьогоднішньої дати. */
 export function useDayData(date: ISODate) {
@@ -51,8 +54,9 @@ export function useDayView(date: ISODate) {
   const day = useDayData(date);
   const projects = useProjects();
   const steps = useSteps();
+  const stepCompletions = useStepCompletions();
 
-  const all = [templates, templateTasks, day, projects, steps];
+  const all = [templates, templateTasks, day, projects, steps, stepCompletions];
   const isLoading = all.some((q) => q.isLoading);
   const error = all.find((q) => q.error)?.error ?? null;
 
@@ -68,6 +72,7 @@ export function useDayView(date: ISODate) {
           entry: day.data.entry,
           steps: steps.data ?? [],
           projects: projects.data ?? [],
+          stepCompletions: stepCompletions.data ?? [],
         })
       : null;
 
@@ -115,6 +120,7 @@ const patchDay = (qc: QueryClient, date: ISODate, fn: (d: DayData) => DayData) =
 export function useToggleItem(date: ISODate) {
   const qc = useQueryClient();
   const toggleStep = useToggleStep();
+  const setStepCompletion = useSetStepCompletion();
   const dayToggle = useOptimistic<{ item: DayItem; done: boolean }>({
     mutationFn: async ({ item, done }) => {
       if (item.kind === 'recurring') await repo.setCompletion(item.id, date, done);
@@ -138,7 +144,11 @@ export function useToggleItem(date: ISODate) {
   // Кроки проєктів живуть у кеші ['steps'], тому для них окрема мутація.
   return {
     mutate: (v: { item: DayItem; done: boolean }) =>
-      v.item.kind === 'step' ? toggleStep.mutate({ id: v.item.id, done: v.done }) : dayToggle.mutate(v),
+      v.item.kind !== 'step'
+        ? dayToggle.mutate(v)
+        : v.item.occurrence // дата з розкладу — відмічаємо саме її (навіть якщо прострочена)
+          ? setStepCompletion.mutate({ stepId: v.item.task.id, date: v.item.occurrence, done: v.done })
+          : toggleStep.mutate({ id: v.item.task.id, done: v.done }),
   };
 }
 
@@ -241,6 +251,7 @@ export function useToggleStep() {
       const all = qc.getQueryData<ProjectStep[]>(keys.steps) ?? [];
       const doneAt = done ? new Date().toISOString() : null;
       const changed = leavesOf(id, all)
+        .filter((s) => !s.schedule) // крок з розкладом відмічається по датах, а не цілком
         .filter((s) => (s.doneAt !== null) !== done) // не чіпаємо вже відмічені — зберігаємо їхню дату
         .map((s) => ({ ...s, doneAt }));
       if (changed.length) save.mutate(changed);
@@ -253,5 +264,18 @@ export function useDeleteStep() {
   return useMutation({
     mutationFn: (id: string) => repo.deleteStep(id),
     onSettled: () => qc.invalidateQueries({ queryKey: keys.steps }),
+  });
+}
+
+/** Відмітити/зняти виконання кроку з розкладом у конкретну дату (оптимістично). */
+export function useSetStepCompletion() {
+  return useOptimistic<{ stepId: string; date: ISODate; done: boolean }>({
+    mutationFn: ({ stepId, date, done }) => repo.setStepCompletion(stepId, date, done),
+    affects: () => [[...keys.stepCompletions]],
+    optimistic: (qc, { stepId, date, done }) =>
+      qc.setQueryData<StepCompletion[]>(keys.stepCompletions, (l = []) => {
+        const rest = l.filter((c) => !(c.stepId === stepId && c.date === date));
+        return done ? [...rest, { stepId, date, doneAt: new Date().toISOString() }] : rest;
+      }),
   });
 }

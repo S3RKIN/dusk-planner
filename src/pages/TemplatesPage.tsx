@@ -4,6 +4,7 @@ import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
 import { IconPencil, IconPlus, IconTrash } from '../components/icons';
 import { InlineText } from '../components/InlineText';
+import { DayChips, RecurrenceEditor } from '../components/Recurrence';
 import { newId } from '../data';
 import type { DayTemplate, TemplateTask, Weekday } from '../data/types';
 import { useDeleteTemplate, useSaveTemplate, useSaveTemplateTask, useTemplates, useTemplateTasks } from '../hooks/usePlanner';
@@ -160,36 +161,6 @@ function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: 
           )}
         </Expander>
       </div>
-    </div>
-  );
-}
-
-function DayChips({ value, onToggle }: { value: Weekday[]; onToggle: (d: Weekday) => void }) {
-  return (
-    <div className="chips">
-      {WEEKDAYS.map((w) => (
-        <button key={w.value} type="button" className="chip" aria-pressed={value.includes(w.value)} onClick={() => onToggle(w.value)}>
-          {w.short}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** Правило повторення: "щодня" (days = null) або "обрані дні". */
-function RecurrenceEditor({ days, onChange }: { days: Weekday[] | null; onChange: (d: Weekday[] | null) => void }) {
-  return (
-    <div className="stack" style={{ gap: 8 }}>
-      <div className="segmented">
-        <button type="button" aria-pressed={days === null} onClick={() => onChange(null)}>Щодня</button>
-        <button type="button" aria-pressed={days !== null} onClick={() => onChange(days ?? [])}>Обрані дні</button>
-      </div>
-      {days !== null && (
-        <DayChips
-          value={days}
-          onToggle={(d) => onChange(days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort())}
-        />
-      )}
     </div>
   );
 }

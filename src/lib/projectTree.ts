@@ -4,8 +4,11 @@
  * Прогрес = виконані листки / усі листки. Листок — крок без підкроків,
  * тобто конкретна дія. Так 1 великий крок із 10 підкроків важить у 10 разів
  * більше, ніж 1 простий крок — чесніше, ніж рахувати кроки верхнього рівня.
+ *
+ * Крок з розкладом ("12 тренувань") — листок вагою 12: кожне виконання = 1 дія.
  */
-import type { ProjectStep } from '../data/types';
+import type { ProjectStep, StepCompletion } from '../data/types';
+import { buildSeries } from './schedule';
 
 export interface StepNode {
   step: ProjectStep;
@@ -66,22 +69,36 @@ export function subtreeIds(id: string, steps: ProjectStep[]): string[] {
   return out;
 }
 
-const progressOfLeaves = (leaves: ProjectStep[]): Progress => {
-  const done = leaves.filter((s) => s.doneAt !== null).length;
-  return { done, total: leaves.length, ratio: leaves.length ? done / leaves.length : 0 };
+/** Внесок одного листка: звичайний — 0/1 або 1/1; з розкладом — виконано/усього дат. */
+function leafProgress(s: ProjectStep, completions: StepCompletion[]): { done: number; total: number } {
+  if (!s.schedule) return { done: s.doneAt !== null ? 1 : 0, total: 1 };
+  const series = buildSeries(s.schedule, completions.filter((c) => c.stepId === s.id));
+  return { done: series.done.size, total: series.dates.length };
+}
+
+const progressOfLeaves = (leaves: ProjectStep[], completions: StepCompletion[]): Progress => {
+  let done = 0;
+  let total = 0;
+  for (const l of leaves) {
+    const p = leafProgress(l, completions);
+    done += p.done;
+    total += p.total;
+  }
+  return { done, total, ratio: total ? done / total : 0 };
 };
 
-/** Прогрес одного кроку (для кроку без дітей — 0/1 або 1/1). */
-export const stepProgress = (id: string, steps: ProjectStep[]): Progress => progressOfLeaves(leavesOf(id, steps));
+/** Прогрес одного кроку (для звичайного кроку без дітей — 0/1 або 1/1). */
+export const stepProgress = (id: string, steps: ProjectStep[], completions: StepCompletion[] = []): Progress =>
+  progressOfLeaves(leavesOf(id, steps), completions);
 
-/** Крок виконаний, якщо виконані всі його листки. */
-export const isStepDone = (id: string, steps: ProjectStep[]): boolean => {
-  const p = stepProgress(id, steps);
+/** Крок виконаний, якщо виконані всі його листки (для кроку з розкладом — усі дати). */
+export const isStepDone = (id: string, steps: ProjectStep[], completions: StepCompletion[] = []): boolean => {
+  const p = stepProgress(id, steps, completions);
   return p.total > 0 && p.done === p.total;
 };
 
 /** Прогрес проєкту. `steps` — кроки саме цього проєкту. */
-export function projectProgress(steps: ProjectStep[]): Progress {
+export function projectProgress(steps: ProjectStep[], completions: StepCompletion[] = []): Progress {
   const parents = new Set(steps.map((s) => s.parentId).filter(Boolean));
-  return progressOfLeaves(steps.filter((s) => !parents.has(s.id)));
+  return progressOfLeaves(steps.filter((s) => !parents.has(s.id)), completions);
 }

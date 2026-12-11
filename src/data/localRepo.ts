@@ -5,7 +5,7 @@
  */
 import type { DayData, Repo } from './repo';
 import { subtreeIds } from '../lib/projectTree';
-import type { DayEntry, DayTemplate, Project, ProjectStep, Task, TaskCompletion, TemplateTask } from './types';
+import type { DayEntry, DayTemplate, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
 
 interface LocalDb {
   templates: DayTemplate[];
@@ -15,10 +15,11 @@ interface LocalDb {
   tasks: Task[];
   projects: Project[];
   steps: ProjectStep[];
+  stepCompletions: StepCompletion[];
 }
 
 const KEY = 'dusk-planner:v1';
-const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [], projects: [], steps: [] });
+const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [], projects: [], steps: [], stepCompletions: [] });
 
 function load(): LocalDb {
   try {
@@ -26,6 +27,7 @@ function load(): LocalDb {
     // Дані, збережені до появи поля time, його не мають — підставляємо null.
     db.templateTasks = db.templateTasks.map((t) => ({ ...t, time: t.time ?? null }));
     db.tasks = db.tasks.map((t) => ({ ...t, time: t.time ?? null }));
+    db.steps = db.steps.map((s) => ({ ...s, schedule: s.schedule ?? null }));
     return db;
   } catch {
     return empty();
@@ -105,6 +107,8 @@ export const localRepo: Repo = {
   },
   async deleteProject(id) {
     update((db) => {
+      const stepIds = new Set(db.steps.filter((s) => s.projectId === id).map((s) => s.id));
+      db.stepCompletions = db.stepCompletions.filter((c) => !stepIds.has(c.stepId));
       db.projects = db.projects.filter((p) => p.id !== id);
       db.steps = db.steps.filter((s) => s.projectId !== id);
     });
@@ -122,6 +126,17 @@ export const localRepo: Repo = {
     update((db) => {
       const ids = new Set(subtreeIds(id, db.steps));
       db.steps = db.steps.filter((s) => !ids.has(s.id));
+      db.stepCompletions = db.stepCompletions.filter((c) => !ids.has(c.stepId));
+    });
+  },
+
+  async listStepCompletions() {
+    return load().stepCompletions;
+  },
+  async setStepCompletion(stepId, date, done) {
+    update((db) => {
+      db.stepCompletions = db.stepCompletions.filter((c) => !(c.stepId === stepId && c.date === date));
+      if (done) db.stepCompletions.push({ stepId, date, doneAt: new Date().toISOString() });
     });
   },
 };

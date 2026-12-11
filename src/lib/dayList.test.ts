@@ -93,7 +93,7 @@ describe('buildDayView', () => {
 describe('кроки проєктів у списку дня', () => {
   const project: Project = { id: 'p', title: 'Сайт', description: '', color: '#fff', sort: 0, archivedAt: null };
   const step = (id: string, plannedDate: string | null, done = false, parentId: string | null = null): ProjectStep => ({
-    id, projectId: 'p', parentId, title: id, doneAt: done ? 'x' : null, plannedDate, sort: 0,
+    id, projectId: 'p', parentId, title: id, doneAt: done ? 'x' : null, plannedDate, schedule: null, sort: 0,
   });
 
   it("запланований крок з'являється в дні й рахується в прогресі", () => {
@@ -113,6 +113,28 @@ describe('кроки проєктів у списку дня', () => {
     expect(buildDayView({ ...base, date: MON, steps, projects: [project] }).overdue.map((i) => i.id)).toEqual(['late']);
     const archived = { ...project, archivedAt: 'x' };
     expect(buildDayView({ ...base, date: MON, steps, projects: [archived] }).overdue).toEqual([]);
+  });
+});
+
+describe('кроки з розкладом у списку дня', () => {
+  const project: Project = { id: 'p', title: 'Спорт', description: '', color: '#fff', sort: 0, archivedAt: null };
+  const training: ProjectStep = {
+    id: 'tr', projectId: 'p', parentId: null, title: 'Тренування', doneAt: null, plannedDate: null, sort: 0,
+    schedule: { startDate: '2026-12-01', days: [1, 3, 5], time: '19:00', count: 10, endDate: null },
+  };
+  const args = { ...base, steps: [training], projects: [project] };
+
+  it("з'являється в дні з розкладу з часом і сортується за ним", () => {
+    const v = buildDayView({ ...args, date: MON });
+    const item = v.items.find((i) => i.kind === 'step');
+    expect(item).toMatchObject({ id: `tr@${MON}`, time: '19:00', occurrence: MON, done: false });
+    expect(buildDayView({ ...args, date: '2026-12-08' }).items.some((i) => i.kind === 'step')).toBe(false); // вівторок
+  });
+
+  it('кожна пропущена дата — окремий прострочений пункт; виконана — ні', () => {
+    const v = buildDayView({ ...args, date: MON, stepCompletions: [{ stepId: 'tr', date: '2026-12-02', doneAt: '' }] });
+    // 2026-12-01 — вівторок, тож до понеділка 7-го в серії лише Ср 2 (виконано) і Пт 4 (пропущено)
+    expect(v.overdue.filter((i) => i.kind === 'step').map((i) => i.id)).toEqual(['tr@2026-12-04']);
   });
 });
 

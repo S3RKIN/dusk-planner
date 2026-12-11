@@ -348,3 +348,59 @@ select.input {
 .expander {
   margin-top: 6px;
 }
+
+/* ── форма розкладу кроку ── */
+.schedule-form__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.input.schedule-form__num {
+  width: 90px;
+}
+.input.schedule-form__date {
+  width: 160px;
+  color-scheme: dark;
+}
+.hint {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.hint.warn {
+  color: var(--sun);
+}
+.tt-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  margin: 4px 0 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.segmented button {
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

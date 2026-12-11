@@ -2,22 +2,25 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
-import { IconArchive, IconCalendar, IconChevron, IconClose, IconLeft, IconPlus, IconTrash } from '../components/icons';
+import { IconArchive, IconCalendar, IconChevron, IconClose, IconLeft, IconPlus, IconRepeat, IconTrash } from '../components/icons';
 import { InlineText } from '../components/InlineText';
 import { ProgressBar } from '../components/ProgressBar';
+import { ScheduleForm } from '../components/ScheduleForm';
 import { Check } from '../components/TaskRow';
 import { newId } from '../data';
-import type { ISODate, Project, ProjectStep } from '../data/types';
+import type { ISODate, Project, ProjectStep, StepCompletion, StepSchedule } from '../data/types';
 import {
   useDeleteProject,
   useDeleteStep,
   useProjects,
   useSaveProject,
   useSaveSteps,
+  useStepCompletions,
   useSteps,
   useToggleStep,
 } from '../hooks/usePlanner';
-import { formatLong, isPlanDate, shiftDate, todayISO } from '../lib/dates';
+import { describeDays, formatLong, isPlanDate, shiftDate, todayISO } from '../lib/dates';
+import { scheduleStats } from '../lib/schedule';
 import { buildTree, isStepDone, projectProgress, stepProgress, type StepNode } from '../lib/projectTree';
 import './ProjectsPage.css';
 
@@ -29,6 +32,8 @@ export function ProjectsPage() {
   const navigate = useNavigate();
   const projects = useProjects();
   const steps = useSteps();
+  const stepCompletions = useStepCompletions();
+  const completions = stepCompletions.data ?? [];
   const saveProject = useSaveProject();
   const [showArchive, setShowArchive] = useState(false);
 
@@ -45,7 +50,7 @@ export function ProjectsPage() {
   };
 
   const item = (p: Project) => {
-    const prog = projectProgress(stepsOf(p.id));
+    const prog = projectProgress(stepsOf(p.id), completions);
     return (
       <button key={p.id} className={`side-item${p.id === selected?.id ? ' active' : ''}${p.archivedAt ? ' archived' : ''}`} onClick={() => navigate(`/projects/${p.id}`)}>
         <span className="side-item__swatch" style={{ background: p.color }} />
@@ -78,7 +83,7 @@ export function ProjectsPage() {
     </>
   );
 
-  if (projects.isLoading || steps.isLoading) return <Page><p className="muted">Завантаження…</p></Page>;
+  if (projects.isLoading || steps.isLoading || stepCompletions.isLoading) return <Page><p className="muted">Завантаження…</p></Page>;
 
   return (
     // На телефоні: без id — список проєктів; з id — лише проєкт і кнопка "назад".
@@ -86,7 +91,7 @@ export function ProjectsPage() {
       {selected ? (
         <>
           <Link to="/projects" className="btn btn-ghost back-link"><IconLeft /> Усі проєкти</Link>
-          <ProjectView key={selected.id} project={selected} steps={stepsOf(selected.id)} />
+          <ProjectView key={selected.id} project={selected} steps={stepsOf(selected.id)} completions={completions} />
         </>
       ) : (
         <div className="empty">
@@ -98,7 +103,7 @@ export function ProjectsPage() {
   );
 }
 
-function ProjectView({ project, steps }: { project: Project; steps: ProjectStep[] }) {
+function ProjectView({ project, steps, completions }: { project: Project; steps: ProjectStep[]; completions: StepCompletion[] }) {
   const saveProject = useSaveProject();
   const deleteProject = useDeleteProject();
   const navigate = useNavigate();
@@ -117,7 +122,7 @@ function ProjectView({ project, steps }: { project: Project; steps: ProjectStep[
   }, [hash]);
   const update = (patch: Partial<Project>) => saveProject.mutate({ ...project, ...patch });
 
-  const prog = projectProgress(steps);
+  const prog = projectProgress(steps, completions);
   const tree = buildTree(steps);
 
   return (
@@ -177,7 +182,7 @@ function ProjectView({ project, steps }: { project: Project; steps: ProjectStep[
         </div>
         {tree.length === 0 && <div className="empty">Поки немає кроків. Розбий проєкт на дії — і дивись, як росте відсоток.</div>}
         {tree.map((node) => (
-          <StepTree key={node.step.id} node={node} steps={steps} hideDone={hideDone} />
+          <StepTree key={node.step.id} node={node} steps={steps} completions={completions} hideDone={hideDone} />
         ))}
         <Expander label="Новий крок">
           {(close) => <AddStepForm projectId={project.id} parentId={null} siblings={tree.length} placeholder="Новий крок…" onClose={close} />}
@@ -188,9 +193,10 @@ function ProjectView({ project, steps }: { project: Project; steps: ProjectStep[
 }
 
 /** Рекурсивний рендер вузла дерева: сам крок + (якщо розгорнутий) його діти. */
-function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectStep[]; hideDone: boolean }) {
+function StepTree(props: { node: StepNode; steps: ProjectStep[]; completions: StepCompletion[]; hideDone: boolean }) {
+  const { node, steps, completions, hideDone } = props;
   const [open, setOpen] = useState(true);
-  const [mode, setMode] = useState<'none' | 'add' | 'plan'>('none');
+  const [mode, setMode] = useState<'none' | 'add' | 'plan' | 'schedule'>('none');
   const [menu, setMenu] = useState(false); // лише для телефону: показати дії кроку
   const toggle = useToggleStep();
   const save = useSaveSteps();
@@ -198,14 +204,21 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
   const { step, children, depth } = node;
 
   const isParent = children.length > 0;
-  const done = isStepDone(step.id, steps);
+  const own = completions.filter((c) => c.stepId === step.id);
+  const stats = step.schedule ? scheduleStats(step.schedule, own, todayISO()) : null;
+  const done = isStepDone(step.id, steps, completions);
   if (hideDone && done) return null;
-  const sub = isParent ? stepProgress(step.id, steps) : null;
+  const sub = isParent ? stepProgress(step.id, steps, completions) : null;
   const depthStyle = { '--depth': depth } as CSSProperties;
   const flip = (m: typeof mode) => setMode(mode === m ? 'none' : m);
 
   const plan = (d: ISODate | null) => {
     save.mutate([{ ...step, plannedDate: d }]);
+    setMode('none');
+  };
+  const saveSchedule = (schedule: StepSchedule | null) => {
+    // розклад замінює ручний план і "цілу" галочку кроку
+    save.mutate([{ ...step, schedule, plannedDate: null, doneAt: null }]);
     setMode('none');
   };
 
@@ -219,22 +232,50 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
         ) : (
           <span className="step__chevron-spacer" />
         )}
-        <Check title={step.title} done={done} onToggle={() => toggle.mutate({ id: step.id, done: !done })} />
+        {stats ? (
+          // Крок з розкладом відмічається по датах у списку дня, тож тут — значок замість галочки
+          <button className="step__repeat" title="Крок з розкладом — змінити" aria-label="Розклад кроку" onClick={() => flip('schedule')}>
+            <IconRepeat size={14} />
+          </button>
+        ) : (
+          <Check title={step.title} done={done} onToggle={() => toggle.mutate({ id: step.id, done: !done })} />
+        )}
         <span className="task-row__title">
           <InlineText ariaLabel="Назва кроку" required pencil={false} value={step.title} onSave={(title) => save.mutate([{ ...step, title }])} />
+          {stats && step.schedule && (
+            <span className="step__schedule">
+              {describeDays(step.schedule.days)}
+              {step.schedule.time && ` · ${step.schedule.time}`}
+              {stats.next ? ` · далі ${shortDate(stats.next)}` : stats.done === stats.total ? ' · завершено' : ''}
+              {stats.overdue.length > 0 && <span className="step__overdue"> · пропущено {stats.overdue.length}</span>}
+            </span>
+          )}
         </span>
         {step.plannedDate && (
           <button className="plan-chip" onClick={() => flip('plan')} title="Заплановано на день">
             <IconCalendar size={10} />
             <span className="plan-chip__long">{formatLong(step.plannedDate).split(', ')[1]}</span>
-            <span className="plan-chip__short">{step.plannedDate.slice(8, 10)}.{step.plannedDate.slice(5, 7)}</span>
+            <span className="plan-chip__short">{shortDate(step.plannedDate)}</span>
           </button>
+        )}
+        {stats && (
+          <span className="step__count">
+            <span className="task-row__meta">{stats.done}/{stats.total}</span>
+            <ProgressBar value={stats.total ? stats.done / stats.total : 0} label={`Виконання «${step.title}»`} />
+          </span>
         )}
         {sub && <span className="task-row__meta">{sub.done}/{sub.total}</span>}
         <button className="btn btn-ghost btn-icon step__more" aria-label="Дії" aria-expanded={menu} onClick={() => setMenu(!menu)}>⋯</button>
         <span className="task-row__actions">
-          <button className="btn btn-ghost btn-icon" aria-label="Додати підкрок" title="Додати підкрок" onClick={() => flip('add')}><IconPlus size={14} /></button>
-          <button className="btn btn-ghost btn-icon" aria-label="Запланувати на день" title="Запланувати на день" onClick={() => flip('plan')}><IconCalendar /></button>
+          {!step.schedule && (
+            <button className="btn btn-ghost btn-icon" aria-label="Додати підкрок" title="Додати підкрок" onClick={() => flip('add')}><IconPlus size={14} /></button>
+          )}
+          {!step.schedule && (
+            <button className="btn btn-ghost btn-icon" aria-label="Запланувати на день" title="Запланувати на день" onClick={() => flip('plan')}><IconCalendar /></button>
+          )}
+          {!isParent && (
+            <button className="btn btn-ghost btn-icon" aria-label="Розклад" title="Розклад: кількість разів, дні, час" onClick={() => flip('schedule')}><IconRepeat /></button>
+          )}
           <button
             className="btn btn-ghost btn-icon"
             aria-label="Видалити крок"
@@ -245,13 +286,17 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
         </span>
       </div>
 
-      {mode === 'plan' && (
-        <PlanEditor
-          style={depthStyle}
-          current={step.plannedDate}
-          onPick={plan}
-          onClose={() => setMode('none')}
-        />
+      {mode === 'plan' && <PlanEditor style={depthStyle} current={step.plannedDate} onPick={plan} onClose={() => setMode('none')} />}
+      {mode === 'schedule' && (
+        <div className="step-inline step-inline--form" style={depthStyle}>
+          <ScheduleForm
+            initial={step.schedule}
+            completions={own}
+            onSave={saveSchedule}
+            onRemove={step.schedule ? () => saveSchedule(null) : undefined}
+            onCancel={() => setMode('none')}
+          />
+        </div>
       )}
       {mode === 'add' && (
         <div className="step-inline" style={depthStyle}>
@@ -266,10 +311,12 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
         </div>
       )}
 
-      {open && children.map((c) => <StepTree key={c.step.id} node={c} steps={steps} hideDone={hideDone} />)}
+      {open && children.map((c) => <StepTree key={c.step.id} node={c} steps={steps} completions={completions} hideDone={hideDone} />)}
     </>
   );
 }
+
+const shortDate = (d: ISODate) => `${d.slice(8, 10)}.${d.slice(5, 7)}`;
 
 /** Вибір дати плану. Дата зберігається лише кнопкою "Ок"/Enter і лише якщо вона повна. */
 function PlanEditor(props: { style: CSSProperties; current: ISODate | null; onPick: (d: ISODate | null) => void; onClose: () => void }) {
@@ -311,7 +358,7 @@ function AddStepForm(props: {
     e.preventDefault();
     if (!title.trim()) return;
     save.mutate([
-      { id: newId(), projectId: props.projectId, parentId: props.parentId, title: title.trim(), doneAt: null, plannedDate: null, sort: props.siblings },
+      { id: newId(), projectId: props.projectId, parentId: props.parentId, title: title.trim(), doneAt: null, plannedDate: null, schedule: null, sort: props.siblings },
     ]);
     setTitle('');
     props.onAdded?.();

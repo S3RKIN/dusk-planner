@@ -8,7 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DayData, Repo } from './repo';
-import type { DayEntry, DayTemplate, Project, ProjectStep, Task, TaskCompletion, TemplateTask, Weekday } from './types';
+import type { DayEntry, DayTemplate, Project, ProjectStep, StepSchedule, Task, TaskCompletion, TemplateTask, Weekday } from './types';
 
 // ── перетворювачі рядок БД ⇄ доменний тип ──
 type Row = Record<string, unknown>;
@@ -90,6 +90,7 @@ const stepFromRow = (r: Row): ProjectStep => ({
   title: r.title as string,
   doneAt: r.done_at as string | null,
   plannedDate: r.planned_date as string | null,
+  schedule: (r.schedule as StepSchedule | null) ?? null, // jsonb — приходить готовим об'єктом
   sort: r.sort as number,
 });
 const stepToRow = (s: ProjectStep) => ({
@@ -99,6 +100,7 @@ const stepToRow = (s: ProjectStep) => ({
   title: s.title,
   done_at: s.doneAt,
   planned_date: s.plannedDate,
+  schedule: s.schedule,
   sort: s.sort,
 });
 
@@ -186,6 +188,15 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     async deleteStep(id) {
       // підкроки видаляться каскадно (parent_id ... on delete cascade)
       check(await sb.from('project_steps').delete().eq('id', id));
+    },
+
+    async listStepCompletions() {
+      const rows = check(await sb.from('step_completions').select('*')) as Row[];
+      return rows.map((r) => ({ stepId: r.step_id as string, date: r.date as string, doneAt: r.done_at as string }));
+    },
+    async setStepCompletion(stepId, date, done) {
+      if (done) check(await sb.from('step_completions').upsert({ step_id: stepId, date }));
+      else check(await sb.from('step_completions').delete().eq('step_id', stepId).eq('date', date));
     },
   };
 }

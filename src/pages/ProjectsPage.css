@@ -179,3 +179,56 @@
     box-shadow: none;
   }
 }
+
+/* ── крок з розкладом ── */
+.step__repeat {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  cursor: pointer;
+}
+.task-row--done .step__repeat {
+  background: var(--accent);
+  color: #fff;
+}
+.step__schedule {
+  display: block;
+  margin-top: -2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+.step__overdue {
+  color: var(--sun);
+}
+.step__count {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  width: 70px;
+}
+.step__count .progress {
+  width: 100%;
+  height: 4px;
+}
+.step-inline--form {
+  display: block;
+  padding: 0;
+  padding-left: calc(var(--depth) * 26px + 40px);
+  background: transparent;
+  border: none;
+}
+@media (max-width: 760px) {
+  .step-inline--form {
+    padding-left: 0;
+  }
+}

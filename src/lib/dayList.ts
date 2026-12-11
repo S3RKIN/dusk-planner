@@ -9,9 +9,10 @@
  *
  * Функції тут чисті (без React і без мережі) — їх легко тестувати.
  */
-import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, Task, TaskCompletion, TemplateTask } from '../data/types';
+import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from '../data/types';
 import { weekdayOf } from './dates';
 import { isStepDone } from './projectTree';
+import { buildSeries } from './schedule';
 
 /**
  * Пункт списку дня. "Discriminated union": за полем kind TypeScript знає,
@@ -20,13 +21,24 @@ import { isStepDone } from './projectTree';
 export type DayItem =
   | { kind: 'recurring'; id: string; title: string; time: string | null; done: boolean; task: TemplateTask }
   | { kind: 'oneoff'; id: string; title: string; time: string | null; done: boolean; task: Task }
-  | { kind: 'step'; id: string; title: string; time: null; done: boolean; task: ProjectStep; project: Project };
+  | {
+      kind: 'step';
+      /** Для дати з розкладу — `${stepId}@${date}`, щоб у прострочених кілька дат одного кроку мали різні ключі. */
+      id: string;
+      title: string;
+      time: string | null;
+      done: boolean;
+      task: ProjectStep;
+      project: Project;
+      /** Дата з розкладу, якої стосується пункт; null — для кроку, запланованого вручну (plannedDate). */
+      occurrence: ISODate | null;
+    };
 
 const KIND_ORDER: Record<DayItem['kind'], number> = { recurring: 0, oneoff: 1, step: 2 };
 
 /** Дата, на яку пункт був запланований (для блоку "Прострочені"). */
 export const itemDate = (i: DayItem): ISODate | null =>
-  i.kind === 'oneoff' ? i.task.date : i.kind === 'step' ? i.task.plannedDate : null;
+  i.kind === 'oneoff' ? i.task.date : i.kind === 'step' ? (i.occurrence ?? i.task.plannedDate) : null;
 
 /**
  * Порядок списку дня:
@@ -88,8 +100,9 @@ export function buildDayView(args: {
   /** Кроки всіх проєктів і самі проєкти — для запланованих на день кроків. */
   steps?: ProjectStep[];
   projects?: Project[];
+  stepCompletions?: StepCompletion[];
 }): DayView {
-  const { date, today, templates, templateTasks, completions, tasks, entry, steps = [], projects = [] } = args;
+  const { date, today, templates, templateTasks, completions, tasks, entry, steps = [], projects = [], stepCompletions = [] } = args;
   const { template, overridden } = resolveTemplate(date, templates, entry);
 
   // Set для O(1) перевірки "чи виконано"
@@ -110,11 +123,29 @@ export function buildDayView(args: {
   const stepItem = (s: ProjectStep): DayItem | null => {
     const project = activeProjects.get(s.projectId);
     return project
-      ? { kind: 'step', id: s.id, title: s.title, time: null, done: isStepDone(s.id, steps), task: s, project }
+      ? { kind: 'step', id: s.id, title: s.title, time: null, done: isStepDone(s.id, steps, stepCompletions), task: s, project, occurrence: null }
       : null;
   };
   const isItem = (x: DayItem | null): x is DayItem => x !== null;
-  const stepItems = steps.filter((s) => s.plannedDate === date).map(stepItem).filter(isItem);
+  const stepItems = steps.filter((s) => !s.schedule && s.plannedDate === date).map(stepItem).filter(isItem);
+
+  // Кроки з розкладом: дати серії обчислюються з правила (як повторювані задачі шаблонів).
+  const scheduled = steps
+    .filter((s) => s.schedule && activeProjects.has(s.projectId))
+    .map((s) => ({ s, series: buildSeries(s.schedule!, stepCompletions.filter((c) => c.stepId === s.id)) }));
+  const occurrenceItem = (s: ProjectStep, d: ISODate, done: boolean): DayItem => ({
+    kind: 'step',
+    id: `${s.id}@${d}`,
+    title: s.title,
+    time: s.schedule!.time,
+    done,
+    task: s,
+    project: activeProjects.get(s.projectId)!,
+    occurrence: d,
+  });
+  for (const { s, series } of scheduled) {
+    if (series.dates.includes(date)) stepItems.push(occurrenceItem(s, date, series.done.has(date)));
+  }
 
   const items = [...recurring, ...oneoff, ...stepItems].sort(compareDayItems);
 
@@ -127,6 +158,10 @@ export function buildDayView(args: {
       .filter((s) => s.plannedDate !== null && s.plannedDate < today)
       .map(stepItem)
       .filter((x): x is DayItem => x !== null && !x.done);
+    // Фіксовані дати: кожна пропущена дата розкладу — окремий прострочений пункт.
+    for (const { s, series } of scheduled) {
+      for (const d of series.dates) if (d < today && !series.done.has(d)) lateSteps.push(occurrenceItem(s, d, false));
+    }
     overdue = [...lateTasks, ...lateSteps].sort((a, b) => (itemDate(a) ?? '').localeCompare(itemDate(b) ?? ''));
   }
 

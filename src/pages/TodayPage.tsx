@@ -128,10 +128,13 @@ export function TodayPage() {
                 metaHref={item.kind === 'step' ? `/projects/${item.project.id}#step-${item.id}` : undefined}
                 onToggle={() => toggle.mutate({ item, done: true })}
                 actions={
-                  <>
-                    <button className="btn btn-ghost" onClick={() => moveTo(item, today)}>на сьогодні</button>
-                    <ItemSecondaryAction item={item} onDelete={() => deleteTask.mutate(item.id)} onUnplan={() => moveTo(item, null)} />
-                  </>
+                  // дати з розкладу фіксовані — їх можна лише відмітити (виконання запишеться на ту дату)
+                  !isOccurrence(item) && (
+                    <>
+                      <button className="btn btn-ghost" onClick={() => moveTo(item, today)}>на сьогодні</button>
+                      <ItemSecondaryAction item={item} onDelete={() => deleteTask.mutate(item.id)} onUnplan={() => moveTo(item, null)} />
+                    </>
+                  )
                 }
               />
             ))}
@@ -159,7 +162,7 @@ export function TodayPage() {
             metaColor={item.kind === 'step' ? item.project.color : undefined}
                 metaHref={item.kind === 'step' ? `/projects/${item.project.id}#step-${item.id}` : undefined}
             actions={
-              item.kind !== 'recurring' && (
+              item.kind !== 'recurring' && !isOccurrence(item) && (
                 <ItemSecondaryAction item={item} onDelete={() => deleteTask.mutate(item.id)} onUnplan={() => moveTo(item, null)} />
               )
             }
@@ -190,6 +193,8 @@ export function TodayPage() {
     </Page>
   );
 }
+
+const isOccurrence = (i: DayItem) => i.kind === 'step' && i.occurrence !== null;
 
 /** Друга дія рядка: разову задачу — видалити, крок проєкту — зняти з плану (сам крок лишається в проєкті). */
 function ItemSecondaryAction({ item, onDelete, onUnplan }: { item: DayItem; onDelete: () => void; onUnplan: () => void }) {

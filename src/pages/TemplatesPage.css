@@ -8,47 +8,6 @@
   font-family: var(--font-pixel);
   font-size: 26px;
 }
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.hint {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-.hint.warn {
-  color: var(--sun);
-}
-.tt-edit {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  margin: 4px 0 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.segmented {
-  display: inline-flex;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.segmented button {
-  padding: 6px 12px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  cursor: pointer;
-}
-.segmented button[aria-pressed='true'] {
-  background: var(--accent);
-  color: #fff;
-}
 @media (max-width: 760px) {
   .tpl-head {
     grid-template-columns: 1fr;

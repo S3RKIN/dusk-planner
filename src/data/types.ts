@@ -83,5 +83,29 @@ export interface ProjectStep {
   doneAt: string | null;
   /** Якщо задано — крок з'являється у списку цього дня. */
   plannedDate: ISODate | null;
+  /** Розклад повторень. Крок з розкладом завжди листок (без підкроків) і без plannedDate. */
+  schedule: StepSchedule | null;
   sort: number;
+}
+
+/**
+ * Розклад кроку: "12 разів, Пн/Ср/Пт, о 19:00, з 14 грудня" або "щодня до 31 січня".
+ * Дати виконань обчислюються з правила (не зберігаються) і фіксовані:
+ * пропущена дата лишається на своєму місці й потрапляє в "Прострочені".
+ */
+export interface StepSchedule {
+  startDate: ISODate;
+  /** null = щодня. */
+  days: Weekday[] | null;
+  time: TimeOfDay | null;
+  /** Рівно одне з двох: кількість виконань або кінцева дата. */
+  count: number | null;
+  endDate: ISODate | null;
+}
+
+/** Факт виконання кроку з розкладом у конкретну (заплановану) дату. */
+export interface StepCompletion {
+  stepId: string;
+  date: ISODate;
+  doneAt: string;
 }

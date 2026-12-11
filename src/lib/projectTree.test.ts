@@ -3,7 +3,7 @@ import type { ProjectStep } from '../data/types';
 import { buildTree, isStepDone, leavesOf, projectProgress, stepProgress, subtreeIds } from './projectTree';
 
 const s = (id: string, parentId: string | null, done = false, sort = 0): ProjectStep => ({
-  id, projectId: 'p', parentId, title: id, doneAt: done ? '2026-12-01T00:00:00Z' : null, plannedDate: null, sort,
+  id, projectId: 'p', parentId, title: id, doneAt: done ? '2026-12-01T00:00:00Z' : null, plannedDate: null, schedule: null, sort,
 });
 
 // Проєкт "Сайт":
@@ -41,6 +41,17 @@ describe('projectTree', () => {
     // виконаний крок, до якого додали підкрок, знову стає невиконаним
     const withNew = [...steps, s('rollback', 'deploy')];
     expect(isStepDone('deploy', withNew)).toBe(false);
+  });
+
+  it('крок з розкладом важить стільки, скільки в ньому дат', () => {
+    const training = { ...s('training', null), schedule: { startDate: '2026-12-14', days: null, time: null, count: 4, endDate: null } };
+    const comps = [
+      { stepId: 'training', date: '2026-12-14', doneAt: '' },
+      { stepId: 'training', date: '2026-12-15', doneAt: '' },
+    ];
+    // звичайні листки 4/5 + тренування 2/4 → 6/9
+    expect(projectProgress([...steps, training], comps)).toMatchObject({ done: 6, total: 9 });
+    expect(isStepDone('training', [training], comps)).toBe(false);
   });
 
   it('листки й піддерево', () => {
