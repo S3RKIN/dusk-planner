@@ -53,8 +53,16 @@ h3 {
   color: var(--text-muted);
 }
 
+/* ── посилання ── */
+a {
+  color: var(--accent-hover);
+}
+
 /* ── кнопки ── */
+/* .btn буває і <button>, і <a> (Link) — тому явно задаємо колір і прибираємо підкреслення */
 .btn {
+  color: var(--text);
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -77,6 +85,7 @@ h3 {
   cursor: default;
 }
 .btn-primary {
+  color: #fff;
   background: var(--accent);
   border-color: var(--accent-hover);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25); /* "піксельна" тінь знизу */
