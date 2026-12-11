@@ -5,12 +5,14 @@ interface Props {
   title: string;
   done: boolean;
   onToggle: () => void;
+  /** 'HH:MM' або null — показується перед назвою. */
+  time?: string | null;
   meta?: string;
   actions?: ReactNode;
 }
 
 /** Один рядок списку: галочка + назва + підпис + дії (з'являються при наведенні). */
-export function TaskRow({ title, done, onToggle, meta, actions }: Props) {
+export function TaskRow({ title, done, onToggle, time, meta, actions }: Props) {
   return (
     <div className={`task-row${done ? ' task-row--done' : ''}`}>
       <button
@@ -28,6 +30,7 @@ export function TaskRow({ title, done, onToggle, meta, actions }: Props) {
           </svg>
         )}
       </button>
+      {time && <span className="task-row__time">{time}</span>}
       <span className="task-row__title">{title}</span>
       {meta && <span className="task-row__meta">{meta}</span>}
       {actions && <span className="task-row__actions">{actions}</span>}

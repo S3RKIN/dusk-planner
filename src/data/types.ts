@@ -11,6 +11,9 @@ export type ISODate = string;
 /** День тижня за ISO: 1 = понеділок … 7 = неділя. */
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+/** Час доби 'HH:MM' (24-годинний). Рядок, бо порівнюється лексикографічно: '07:30' < '18:00'. */
+export type TimeOfDay = string;
+
 export interface DayTemplate {
   id: string;
   name: string; // "Будні", "Вихідні"
@@ -25,6 +28,8 @@ export interface TemplateTask {
   title: string;
   /** null = щодня; інакше — лише в ці дні тижня. */
   days: Weekday[] | null;
+  /** Необов'язковий час; задачі з часом у списку дня йдуть за годиною. */
+  time: TimeOfDay | null;
   sort: number;
   /** Видалена задача лише архівується, щоб не зламати історію виконань. */
   archivedAt: string | null;
@@ -49,6 +54,7 @@ export interface Task {
   id: string;
   date: ISODate;
   title: string;
+  time: TimeOfDay | null;
   doneAt: string | null;
   sort: number;
 }

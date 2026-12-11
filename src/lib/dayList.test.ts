@@ -11,7 +11,7 @@ const SAT = '2026-12-12';
 const weekdays: DayTemplate = { id: 'wd', name: 'Будні', weekdays: [1, 2, 3, 4, 5], color: '', sort: 0 };
 const weekend: DayTemplate = { id: 'we', name: 'Вихідні', weekdays: [6, 7], color: '', sort: 1 };
 const tt = (id: string, templateId: string, days: TemplateTask['days'], archivedAt: string | null = null): TemplateTask => ({
-  id, templateId, title: id, days, sort: 0, archivedAt,
+  id, templateId, title: id, days, time: null, sort: 0, archivedAt,
 });
 const tasks: TemplateTask[] = [
   tt('daily', 'wd', null),
@@ -59,14 +59,28 @@ describe('buildDayView', () => {
 
   it('додає разові задачі дня, а прострочені — лише для сьогодні', () => {
     const oneoff: Task[] = [
-      { id: 'a', date: MON, title: 'a', doneAt: null, sort: 0 },
-      { id: 'late', date: '2026-12-01', title: 'late', doneAt: null, sort: 0 },
-      { id: 'lateDone', date: '2026-12-01', title: 'x', doneAt: 'y', sort: 0 },
+      { id: 'a', date: MON, title: 'a', time: null, doneAt: null, sort: 0 },
+      { id: 'late', date: '2026-12-01', title: 'late', time: null, doneAt: null, sort: 0 },
+      { id: 'lateDone', date: '2026-12-01', title: 'x', time: null, doneAt: 'y', sort: 0 },
     ];
     const today = buildDayView({ ...base, date: MON, tasks: oneoff });
     expect(today.items.map((i) => i.id)).toEqual(['daily', 'monWedFri', 'a']);
     expect(today.overdue.map((t) => t.id)).toEqual(['late']);
     expect(buildDayView({ ...base, date: WED, tasks: oneoff }).overdue).toEqual([]);
+  });
+
+  it('сортує за часом; задачі без часу — внизу (спершу повторювані, потім разові)', () => {
+    const timed: TemplateTask[] = [
+      { ...tt('noTime', 'wd', null), sort: 0 },
+      { ...tt('evening', 'wd', null), time: '19:00', sort: 1 },
+      { ...tt('morning', 'wd', null), time: '07:30', sort: 2 },
+    ];
+    const oneoff: Task[] = [
+      { id: 'lunch', date: MON, title: 'lunch', time: '12:00', doneAt: null, sort: 0 },
+      { id: 'anytime', date: MON, title: 'anytime', time: null, doneAt: null, sort: 1 },
+    ];
+    const v = buildDayView({ ...base, templateTasks: timed, tasks: oneoff, date: MON });
+    expect(v.items.map((i) => i.id)).toEqual(['morning', 'lunch', 'evening', 'noTime', 'anytime']);
   });
 
   it('день без шаблону — лише разові задачі', () => {

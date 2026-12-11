@@ -18,7 +18,8 @@ npm run build      # продакшн-збірка в dist/
 ## Підключення Supabase (безкоштовний тариф)
 
 1. Створи проєкт на supabase.com.
-2. SQL Editor → встав вміст `supabase/migrations/001_day_templates.sql` → Run.
+2. SQL Editor → по черзі встав і запусти (Run) кожен файл з `supabase/migrations/` за номером:
+   `001_day_templates.sql`, `002_task_time.sql`, …
 3. Project Settings → API: скопіюй `Project URL` і `anon public` key у `.env`
    (за зразком `.env.example`). Anon key не секретний — дані захищає RLS.
 4. Authentication → Sign In / Providers → Email: для зручності можна вимкнути
@@ -43,6 +44,9 @@ supabase/migrations/  SQL-схема з RLS
 
 Ключове рішення: повторювані задачі не копіюються на кожен день. Список дня обчислюється
 з шаблону + правил днів тижня, а в базі зберігаються лише факти виконання (`task_completions`).
+
+Порядок списку дня: задачі з часом — за годиною (повторювані й разові впереміш),
+задачі без часу — внизу (спершу повторювані, потім разові).
 
 ## Етапи
 

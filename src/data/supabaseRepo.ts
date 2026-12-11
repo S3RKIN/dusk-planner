@@ -13,6 +13,9 @@ import type { DayEntry, DayTemplate, Task, TaskCompletion, TemplateTask, Weekday
 // ── перетворювачі рядок БД ⇄ доменний тип ──
 type Row = Record<string, unknown>;
 
+/** Postgres-тип time повертає '07:30:00' — відрізаємо секунди. */
+const timeFromRow = (v: unknown): string | null => (typeof v === 'string' ? v.slice(0, 5) : null);
+
 const templateFromRow = (r: Row): DayTemplate => ({
   id: r.id as string,
   name: r.name as string,
@@ -27,6 +30,7 @@ const templateTaskFromRow = (r: Row): TemplateTask => ({
   templateId: r.template_id as string,
   title: r.title as string,
   days: r.days as Weekday[] | null,
+  time: timeFromRow(r.time),
   sort: r.sort as number,
   archivedAt: r.archived_at as string | null,
 });
@@ -35,6 +39,7 @@ const templateTaskToRow = (t: TemplateTask) => ({
   template_id: t.templateId,
   title: t.title,
   days: t.days,
+  time: t.time,
   sort: t.sort,
   archived_at: t.archivedAt,
 });
@@ -55,10 +60,11 @@ const taskFromRow = (r: Row): Task => ({
   id: r.id as string,
   date: r.date as string,
   title: r.title as string,
+  time: timeFromRow(r.time),
   doneAt: r.done_at as string | null,
   sort: r.sort as number,
 });
-const taskToRow = (t: Task) => ({ id: t.id, date: t.date, title: t.title, done_at: t.doneAt, sort: t.sort });
+const taskToRow = (t: Task) => ({ id: t.id, date: t.date, title: t.title, time: t.time, done_at: t.doneAt, sort: t.sort });
 
 /** Supabase повертає { data, error } замість винятку — перетворюємо на виняток, щоб TanStack Query його побачив. */
 function check<T>(res: { data: T; error: { message: string } | null }): T {

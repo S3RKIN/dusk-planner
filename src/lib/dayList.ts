@@ -13,8 +13,23 @@ import type { DayEntry, DayTemplate, ISODate, Task, TaskCompletion, TemplateTask
 import { weekdayOf } from './dates';
 
 export type DayItem =
-  | { kind: 'recurring'; id: string; title: string; done: boolean; task: TemplateTask }
-  | { kind: 'oneoff'; id: string; title: string; done: boolean; task: Task };
+  | { kind: 'recurring'; id: string; title: string; time: string | null; done: boolean; task: TemplateTask }
+  | { kind: 'oneoff'; id: string; title: string; time: string | null; done: boolean; task: Task };
+
+/**
+ * Порядок списку дня:
+ *  1. задачі з часом — за годиною (повторювані й разові впереміш);
+ *     при однаковому часі повторювані раніше разових;
+ *  2. задачі без часу — внизу: спершу повторювані, потім разові, кожні за `sort`.
+ * Повертає від'ємне число, якщо `a` має стояти раніше за `b` (стандарт для Array.sort).
+ */
+export function compareDayItems(a: DayItem, b: DayItem): number {
+  if (a.time && b.time && a.time !== b.time) return a.time.localeCompare(b.time);
+  if (a.time && !b.time) return -1;
+  if (!a.time && b.time) return 1;
+  if (a.kind !== b.kind) return a.kind === 'recurring' ? -1 : 1;
+  return a.task.sort - b.task.sort;
+}
 
 export interface DayView {
   date: ISODate;
@@ -68,16 +83,14 @@ export function buildDayView(args: {
   const recurring: DayItem[] = template
     ? templateTasks
         .filter((t) => t.templateId === template.id && taskOccursOn(t, date))
-        .sort((a, b) => a.sort - b.sort)
-        .map((t) => ({ kind: 'recurring', id: t.id, title: t.title, done: doneSet.has(t.id), task: t }))
+        .map((t) => ({ kind: 'recurring', id: t.id, title: t.title, time: t.time ?? null, done: doneSet.has(t.id), task: t }))
     : [];
 
   const oneoff: DayItem[] = tasks
     .filter((t) => t.date === date)
-    .sort((a, b) => a.sort - b.sort)
-    .map((t) => ({ kind: 'oneoff', id: t.id, title: t.title, done: t.doneAt !== null, task: t }));
+    .map((t) => ({ kind: 'oneoff', id: t.id, title: t.title, time: t.time ?? null, done: t.doneAt !== null, task: t }));
 
-  const items = [...recurring, ...oneoff];
+  const items = [...recurring, ...oneoff].sort(compareDayItems);
   const overdue =
     date === today
       ? tasks.filter((t) => t.date < today && t.doneAt === null).sort((a, b) => a.date.localeCompare(b.date))

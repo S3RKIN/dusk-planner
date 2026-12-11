@@ -19,7 +19,11 @@ const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [
 
 function load(): LocalDb {
   try {
-    return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    const db: LocalDb = { ...empty(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    // Дані, збережені до появи поля time, його не мають — підставляємо null.
+    db.templateTasks = db.templateTasks.map((t) => ({ ...t, time: t.time ?? null }));
+    db.tasks = db.tasks.map((t) => ({ ...t, time: t.time ?? null }));
+    return db;
   } catch {
     return empty();
   }

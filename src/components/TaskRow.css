@@ -67,9 +67,20 @@
     flex-wrap: wrap;
   }
   .task-row__title {
-    flex: 1 1 60%;
+    flex: 1 1 8em; /* переносимо дії на новий рядок, лише коли справді не вміщаються */
   }
   .task-row__actions {
     margin-left: auto;
   }
+}
+
+.task-row__time {
+  flex: none;
+  min-width: 44px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--sun);
+}
+.task-row--done .task-row__time {
+  color: var(--text-faint);
 }

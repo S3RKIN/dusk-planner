@@ -113,7 +113,7 @@ export function TodayPage() {
                 title={t.title}
                 done={false}
                 meta={formatLong(t.date).split(', ')[1]}
-                onToggle={() => toggle.mutate({ item: { kind: 'oneoff', id: t.id, title: t.title, done: false, task: t }, done: true })}
+                onToggle={() => toggle.mutate({ item: { kind: 'oneoff', id: t.id, title: t.title, time: t.time, done: false, task: t }, done: true })}
                 actions={
                   <>
                     <button className="btn btn-ghost" onClick={() => saveTask.mutate({ ...t, date: today })}>на сьогодні</button>
@@ -140,6 +140,7 @@ export function TodayPage() {
             key={item.id}
             title={item.title}
             done={item.done}
+            time={item.time}
             onToggle={() => toggle.mutate({ item, done: !item.done })}
             meta={item.kind === 'recurring' ? describeDays(item.task.days) : 'разова'}
             actions={
@@ -152,8 +153,8 @@ export function TodayPage() {
           />
         ))}
         <AddTaskForm
-          onAdd={(title) =>
-            saveTask.mutate({ id: newId(), date, title, doneAt: null, sort: view.items.length })
+          onAdd={(title, time) =>
+            saveTask.mutate({ id: newId(), date, title, time, doneAt: null, sort: view.items.length })
           }
         />
       </div>
@@ -176,18 +177,21 @@ export function TodayPage() {
   );
 }
 
-function AddTaskForm({ onAdd }: { onAdd: (title: string) => void }) {
+function AddTaskForm({ onAdd }: { onAdd: (title: string, time: string | null) => void }) {
   const [title, setTitle] = useState('');
+  const [time, setTime] = useState(''); // '' = без часу
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const t = title.trim();
     if (!t) return;
-    onAdd(t);
+    onAdd(t, time || null);
     setTitle('');
+    setTime('');
   };
   return (
     <form className="add-row" onSubmit={submit}>
       <input className="input" placeholder="Разова задача на цей день…" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <input className="input time-input" type="time" aria-label="Час (необов'язково)" value={time} onChange={(e) => setTime(e.target.value)} />
       <button className="btn btn-primary" disabled={!title.trim()}>Додати</button>
     </form>
   );

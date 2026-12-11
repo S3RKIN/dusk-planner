@@ -83,7 +83,15 @@ function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: 
     .filter((c) => c.other);
   const uncovered = WEEKDAYS.filter((w) => !all.some((t) => t.weekdays.includes(w.value)));
 
-  const active = tasks.filter((t) => !t.archivedAt).sort((a, b) => a.sort - b.sort);
+  // Той самий порядок, що й у списку дня: спершу з часом за годиною, потім без часу.
+  const active = tasks
+    .filter((t) => !t.archivedAt)
+    .sort((a, b) => {
+      if (a.time && b.time && a.time !== b.time) return a.time.localeCompare(b.time);
+      if (a.time && !b.time) return -1;
+      if (!a.time && b.time) return 1;
+      return a.sort - b.sort;
+    });
 
   return (
     <div className="stack">
@@ -184,6 +192,7 @@ function TemplateTaskRow({ task }: { task: TemplateTask }) {
   return (
     <>
       <div className="task-row">
+        {task.time && <span className="task-row__time">{task.time}</span>}
         <span className="task-row__title">{task.title}</span>
         <span className="task-row__meta">{describeDays(task.days)}</span>
         <span className="task-row__actions">
@@ -200,11 +209,21 @@ function TemplateTaskRow({ task }: { task: TemplateTask }) {
       </div>
       {open && (
         <div className="tt-edit">
-          <input
-            className="input"
-            defaultValue={task.title}
-            onBlur={(e) => e.target.value.trim() && e.target.value !== task.title && save.mutate({ ...task, title: e.target.value.trim() })}
-          />
+          <div className="add-row" style={{ marginTop: 0 }}>
+            <input
+              className="input"
+              defaultValue={task.title}
+              onBlur={(e) => e.target.value.trim() && e.target.value !== task.title && save.mutate({ ...task, title: e.target.value.trim() })}
+            />
+            {/* очищене поле ('') = прибрати час */}
+            <input
+              className="input time-input"
+              type="time"
+              aria-label="Час"
+              defaultValue={task.time ?? ''}
+              onBlur={(e) => (e.target.value || null) !== (task.time ?? null) && save.mutate({ ...task, time: e.target.value || null })}
+            />
+          </div>
           <RecurrenceEditor days={task.days} onChange={(days) => save.mutate({ ...task, days })} />
         </div>
       )}
@@ -216,16 +235,19 @@ function AddTemplateTask({ templateId, nextSort }: { templateId: string; nextSor
   const save = useSaveTemplateTask();
   const [title, setTitle] = useState('');
   const [days, setDays] = useState<Weekday[] | null>(null);
+  const [time, setTime] = useState(''); // '' = без часу
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || (days && days.length === 0)) return;
-    save.mutate({ id: newId(), templateId, title: title.trim(), days, sort: nextSort, archivedAt: null });
+    save.mutate({ id: newId(), templateId, title: title.trim(), days, time: time || null, sort: nextSort, archivedAt: null });
     setTitle('');
+    setTime('');
   };
   return (
     <form className="tpl-add" onSubmit={submit}>
       <div className="add-row" style={{ marginTop: 0 }}>
         <input className="input" placeholder="Нова повторювана задача…" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className="input time-input" type="time" aria-label="Час (необов'язково)" value={time} onChange={(e) => setTime(e.target.value)} />
         <button className="btn btn-primary" disabled={!title.trim() || (days !== null && days.length === 0)}>Додати</button>
       </div>
       <RecurrenceEditor days={days} onChange={setDays} />
