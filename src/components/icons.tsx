@@ -21,3 +21,4 @@ export const IconClose = (p: P) => <Svg {...p} d="M1 1h1v1H1zM2 2h1v1H2zM3 3h2v2
 export const IconChevron = (p: P) => <Svg {...p} d="M2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM3 5h1v1H3zM2 6h1v1H2z" />;
 export const IconCalendar = (p: P) => <Svg {...p} d="M0 1h8v7H0zM1 3v4h6V3zM2 0h1v2H2zM5 0h1v2H5zM2 4h2v2H2z" />;
 export const IconArchive = (p: P) => <Svg {...p} d="M0 0h8v3H0zM1 3h6v5H1zM3 4v1h2V4z" />;
+export const IconPencil = (p: P) => <Svg {...p} d="M5 0h1v1h1v1h1v1H7v1H6v1H5v1H4v1H3v1H0V5h1V4h1V3h1V2h1V1h1zM1 6v1h1V6z" />;

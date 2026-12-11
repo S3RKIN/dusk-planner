@@ -1,7 +1,9 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
-import { IconArchive, IconCalendar, IconChevron, IconLeft, IconPlus, IconTrash } from '../components/icons';
+import { Expander } from '../components/Expander';
+import { IconArchive, IconCalendar, IconChevron, IconClose, IconLeft, IconPlus, IconTrash } from '../components/icons';
+import { InlineText } from '../components/InlineText';
 import { ProgressBar } from '../components/ProgressBar';
 import { Check } from '../components/TaskRow';
 import { newId } from '../data';
@@ -15,7 +17,7 @@ import {
   useSteps,
   useToggleStep,
 } from '../hooks/usePlanner';
-import { formatLong, shiftDate, todayISO } from '../lib/dates';
+import { formatLong, isPlanDate, shiftDate, todayISO } from '../lib/dates';
 import { buildTree, isStepDone, projectProgress, stepProgress, type StepNode } from '../lib/projectTree';
 import './ProjectsPage.css';
 
@@ -110,18 +112,14 @@ function ProjectView({ project, steps }: { project: Project; steps: ProjectStep[
     <div className="stack">
       <section className="card proj-head" style={{ '--proj-color': project.color } as CSSProperties}>
         <div className="stack" style={{ gap: 12 }}>
-          <input
-            className="input proj-title"
-            aria-label="Назва проєкту"
-            defaultValue={project.title}
-            onBlur={(e) => e.target.value.trim() && e.target.value !== project.title && update({ title: e.target.value.trim() })}
-          />
-          <textarea
-            className="input"
-            rows={2}
-            placeholder="Мета, нотатки, посилання…"
-            defaultValue={project.description}
-            onBlur={(e) => e.target.value !== project.description && update({ description: e.target.value })}
+          <InlineText className="proj-title" ariaLabel="Назва проєкту" required value={project.title} onSave={(title) => update({ title })} />
+          <InlineText
+            className="muted"
+            ariaLabel="Опис проєкту"
+            multiline
+            placeholder="Додати опис: мета, нотатки, посилання…"
+            value={project.description}
+            onSave={(description) => update({ description })}
           />
           <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <div className="colors">
@@ -169,7 +167,9 @@ function ProjectView({ project, steps }: { project: Project; steps: ProjectStep[
         {tree.map((node) => (
           <StepTree key={node.step.id} node={node} steps={steps} hideDone={hideDone} />
         ))}
-        <AddStepForm projectId={project.id} parentId={null} siblings={tree.length} placeholder="Новий крок…" />
+        <Expander label="Новий крок">
+          {(close) => <AddStepForm projectId={project.id} parentId={null} siblings={tree.length} placeholder="Новий крок…" onClose={close} />}
+        </Expander>
       </div>
     </div>
   );
@@ -178,7 +178,7 @@ function ProjectView({ project, steps }: { project: Project; steps: ProjectStep[
 /** Рекурсивний рендер вузла дерева: сам крок + (якщо розгорнутий) його діти. */
 function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectStep[]; hideDone: boolean }) {
   const [open, setOpen] = useState(true);
-  const [mode, setMode] = useState<'none' | 'add' | 'plan' | 'edit'>('none');
+  const [mode, setMode] = useState<'none' | 'add' | 'plan'>('none');
   const [menu, setMenu] = useState(false); // лише для телефону: показати дії кроку
   const toggle = useToggleStep();
   const save = useSaveSteps();
@@ -208,22 +208,9 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
           <span className="step__chevron-spacer" />
         )}
         <Check title={step.title} done={done} onToggle={() => toggle.mutate({ id: step.id, done: !done })} />
-        {mode === 'edit' ? (
-          <input
-            className="input"
-            autoFocus
-            defaultValue={step.title}
-            onBlur={(e) => {
-              if (e.target.value.trim() && e.target.value !== step.title) save.mutate([{ ...step, title: e.target.value.trim() }]);
-              setMode('none');
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          />
-        ) : (
-          <span className="task-row__title step__title" onClick={() => setMode('edit')} title="Натисни, щоб перейменувати">
-            {step.title}
-          </span>
-        )}
+        <span className="task-row__title">
+          <InlineText ariaLabel="Назва кроку" required pencil={false} value={step.title} onSave={(title) => save.mutate([{ ...step, title }])} />
+        </span>
         {step.plannedDate && (
           <button className="plan-chip" onClick={() => flip('plan')} title="Заплановано на день">
             <IconCalendar size={10} />
@@ -247,13 +234,12 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
       </div>
 
       {mode === 'plan' && (
-        <div className="step-inline" style={depthStyle}>
-          <span className="label">У список дня:</span>
-          <button className="btn" onClick={() => plan(todayISO())}>Сьогодні</button>
-          <button className="btn" onClick={() => plan(shiftDate(todayISO(), 1))}>Завтра</button>
-          <input className="input" type="date" aria-label="Дата" defaultValue={step.plannedDate ?? ''} onChange={(e) => e.target.value && plan(e.target.value)} />
-          {step.plannedDate && <button className="btn btn-ghost" onClick={() => plan(null)}>Зняти з плану</button>}
-        </div>
+        <PlanEditor
+          style={depthStyle}
+          current={step.plannedDate}
+          onPick={plan}
+          onClose={() => setMode('none')}
+        />
       )}
       {mode === 'add' && (
         <div className="step-inline" style={depthStyle}>
@@ -262,10 +248,8 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
             parentId={step.id}
             siblings={children.length}
             placeholder={`Підкрок для «${step.title}»…`}
-            autoFocus
-            onDone={() => {
-              setOpen(true);
-            }}
+            onAdded={() => setOpen(true)}
+            onClose={() => setMode('none')}
           />
         </div>
       )}
@@ -275,13 +259,39 @@ function StepTree({ node, steps, hideDone }: { node: StepNode; steps: ProjectSte
   );
 }
 
+/** Вибір дати плану. Дата зберігається лише кнопкою "Ок"/Enter і лише якщо вона повна. */
+function PlanEditor(props: { style: CSSProperties; current: ISODate | null; onPick: (d: ISODate | null) => void; onClose: () => void }) {
+  const [date, setDate] = useState(props.current ?? '');
+  const valid = isPlanDate(date);
+  return (
+    <form
+      className="step-inline"
+      style={props.style}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) props.onPick(date);
+      }}
+      onKeyDown={(e) => e.key === 'Escape' && props.onClose()}
+    >
+      <span className="label">У список дня:</span>
+      <button type="button" className="btn" onClick={() => props.onPick(todayISO())}>Сьогодні</button>
+      <button type="button" className="btn" onClick={() => props.onPick(shiftDate(todayISO(), 1))}>Завтра</button>
+      <input className="input" type="date" aria-label="Дата" min="2000-01-01" max="2100-12-31" value={date} onChange={(e) => setDate(e.target.value)} />
+      <button className="btn btn-primary" disabled={!valid || date === props.current}>Ок</button>
+      {props.current && <button type="button" className="btn btn-ghost" onClick={() => props.onPick(null)}>Зняти з плану</button>}
+      <button type="button" className="btn btn-ghost btn-icon" aria-label="Закрити" onClick={props.onClose}><IconClose /></button>
+    </form>
+  );
+}
+
+/** Форма нового кроку. Після додавання лишається відкритою — зручно вводити кілька поспіль; Esc чи × закривають. */
 function AddStepForm(props: {
   projectId: string;
   parentId: string | null;
   siblings: number;
   placeholder: string;
-  autoFocus?: boolean;
-  onDone?: () => void;
+  onAdded?: () => void;
+  onClose: () => void;
 }) {
   const save = useSaveSteps();
   const [title, setTitle] = useState('');
@@ -291,13 +301,14 @@ function AddStepForm(props: {
     save.mutate([
       { id: newId(), projectId: props.projectId, parentId: props.parentId, title: title.trim(), doneAt: null, plannedDate: null, sort: props.siblings },
     ]);
-    setTitle(''); // поле лишається відкритим — зручно додавати кілька підкроків поспіль
-    props.onDone?.();
+    setTitle('');
+    props.onAdded?.();
   };
   return (
-    <form className="add-row" style={{ flex: 1, marginTop: props.parentId ? 0 : 10 }} onSubmit={submit}>
-      <input className="input" autoFocus={props.autoFocus} placeholder={props.placeholder} value={title} onChange={(e) => setTitle(e.target.value)} />
+    <form className="add-row" style={{ flex: 1, marginTop: 0 }} onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && props.onClose()}>
+      <input className="input" autoFocus placeholder={props.placeholder} value={title} onChange={(e) => setTitle(e.target.value)} />
       <button className="btn btn-primary" disabled={!title.trim()}>Додати</button>
+      <button type="button" className="btn btn-ghost btn-icon" aria-label="Закрити" onClick={props.onClose}><IconClose /></button>
     </form>
   );
 }

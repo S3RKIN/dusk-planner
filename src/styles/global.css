@@ -277,3 +277,74 @@ select.input {
   color: var(--text-muted);
   letter-spacing: 0;
 }
+
+/* ── текст, що редагується на місці ── */
+.inline-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 -8px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  cursor: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  transition: background 0.15s;
+}
+.inline-text:hover,
+.inline-text:focus-visible {
+  background: var(--surface);
+  outline: none;
+}
+.inline-text--empty .inline-text__value {
+  color: var(--text-faint);
+}
+.inline-text__pencil {
+  flex: none;
+  margin-top: 0.3em;
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.inline-text:hover .inline-text__pencil,
+.inline-text:focus-visible .inline-text__pencil {
+  opacity: 1;
+}
+@media (hover: none) {
+  .inline-text__pencil {
+    opacity: 0.6;
+  }
+}
+.input.inline-text__input {
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+  padding: 4px 8px;
+  min-height: 0;
+}
+
+/* ── згорнута форма додавання ── */
+.expander__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px dashed transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-faint);
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.expander__trigger:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+.expander {
+  margin-top: 6px;
+}

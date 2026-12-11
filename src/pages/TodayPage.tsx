@@ -3,7 +3,9 @@ import { addDays, startOfISOWeek } from 'date-fns';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
+import { Expander } from '../components/Expander';
 import { IconArrowToday, IconClose, IconLeft, IconRight, IconSun, IconTrash } from '../components/icons';
+import { InlineText } from '../components/InlineText';
 import { PixelSunset } from '../components/PixelSunset';
 import { ProgressBar } from '../components/ProgressBar';
 import { TaskRow } from '../components/TaskRow';
@@ -161,25 +163,26 @@ export function TodayPage() {
             }
           />
         ))}
-        <AddTaskForm
-          onAdd={(title, time) =>
-            saveTask.mutate({ id: newId(), date, title, time, doneAt: null, sort: view.items.length })
-          }
-        />
+        <Expander label="Разова задача на цей день">
+          {(close) => (
+            <AddTaskForm
+              onClose={close}
+              onAdd={(title, time) => saveTask.mutate({ id: newId(), date, title, time, doneAt: null, sort: view.items.length })}
+            />
+          )}
+        </Expander>
       </div>
 
       {/* ── Нотатка дня ── */}
       <div className="section-title">Нотатка</div>
       <div className="card">
-        <textarea
-          key={date /* новий день — нове поле, щоб не тягнути текст з попереднього */}
-          className="input"
-          rows={3}
-          placeholder="Думки, підсумок дня…"
-          defaultValue={view.note}
-          onBlur={(e) => {
-            if (e.target.value !== view.note) saveEntry.mutate({ ...entry, note: e.target.value });
-          }}
+        <InlineText
+          key={date /* новий день — новий стан редактора */}
+          ariaLabel="Нотатка дня"
+          multiline
+          placeholder="Додати нотатку: думки, підсумок дня…"
+          value={view.note}
+          onSave={(note) => saveEntry.mutate({ ...entry, note })}
         />
       </div>
     </Page>
@@ -201,7 +204,8 @@ function ItemSecondaryAction({ item, onDelete, onUnplan }: { item: DayItem; onDe
   );
 }
 
-function AddTaskForm({ onAdd }: { onAdd: (title: string, time: string | null) => void }) {
+/** Форма разової задачі. Після додавання лишається відкритою для наступної; Esc чи × — закрити. */
+function AddTaskForm({ onAdd, onClose }: { onAdd: (title: string, time: string | null) => void; onClose: () => void }) {
   const [title, setTitle] = useState('');
   const [time, setTime] = useState(''); // '' = без часу
   const submit = (e: FormEvent) => {
@@ -213,10 +217,11 @@ function AddTaskForm({ onAdd }: { onAdd: (title: string, time: string | null) =>
     setTime('');
   };
   return (
-    <form className="add-row" onSubmit={submit}>
-      <input className="input" placeholder="Разова задача на цей день…" value={title} onChange={(e) => setTitle(e.target.value)} />
+    <form className="add-row" style={{ marginTop: 0 }} onSubmit={submit}>
+      <input className="input" autoFocus placeholder="Разова задача на цей день…" value={title} onChange={(e) => setTitle(e.target.value)} />
       <input className="input time-input" type="time" aria-label="Час (необов'язково)" value={time} onChange={(e) => setTime(e.target.value)} />
       <button className="btn btn-primary" disabled={!title.trim()}>Додати</button>
+      <button type="button" className="btn btn-ghost btn-icon" aria-label="Закрити" onClick={onClose}><IconClose /></button>
     </form>
   );
 }

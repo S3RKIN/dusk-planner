@@ -36,3 +36,9 @@ export function describeDays(days: Weekday[] | null): string {
   const name = (d: Weekday) => WEEKDAYS[d - 1].short;
   return isRange ? `${name(sorted[0])}–${name(sorted[sorted.length - 1])}` : sorted.map(name).join(', ');
 }
+
+/**
+ * Чи це повна "людська" дата для плану. Поле type="date" під час набору року
+ * видає проміжні значення на кшталт '0002-01-22' — їх не можна зберігати.
+ */
+export const isPlanDate = (s: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(s) && +s.slice(0, 4) >= 2000 && +s.slice(0, 4) <= 2100;

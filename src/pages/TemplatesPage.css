@@ -7,7 +7,6 @@
 .tpl-name {
   font-family: var(--font-pixel);
   font-size: 26px;
-  min-height: 48px;
 }
 .field {
   display: flex;
@@ -49,14 +48,6 @@
 .segmented button[aria-pressed='true'] {
   background: var(--accent);
   color: #fff;
-}
-.tpl-add {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
 }
 @media (max-width: 760px) {
   .tpl-head {

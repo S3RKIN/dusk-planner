@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
-import { IconPlus, IconTrash } from '../components/icons';
+import { Expander } from '../components/Expander';
+import { IconPencil, IconPlus, IconTrash } from '../components/icons';
+import { InlineText } from '../components/InlineText';
 import { newId } from '../data';
 import type { DayTemplate, TemplateTask, Weekday } from '../data/types';
 import { useDeleteTemplate, useSaveTemplate, useSaveTemplateTask, useTemplates, useTemplateTasks } from '../hooks/usePlanner';
@@ -71,6 +73,7 @@ export function TemplatesPage() {
 function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: DayTemplate[]; tasks: TemplateTask[] }) {
   const saveTemplate = useSaveTemplate();
   const deleteTemplate = useDeleteTemplate();
+  const save = useSaveTemplateTask();
   const navigate = useNavigate();
   const update = (patch: Partial<DayTemplate>) => saveTemplate.mutate({ ...template, ...patch });
 
@@ -97,14 +100,10 @@ function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: 
     <div className="stack">
       <div className="card stack">
         <div className="tpl-head">
-          <label className="field">
+          <div className="field">
             <span className="label">Назва</span>
-            <input
-              className="input tpl-name"
-              defaultValue={template.name}
-              onBlur={(e) => e.target.value.trim() && e.target.value !== template.name && update({ name: e.target.value.trim() })}
-            />
-          </label>
+            <InlineText className="tpl-name" ariaLabel="Назва шаблону" required value={template.name} onSave={(name) => update({ name })} />
+          </div>
           <div className="field">
             <span className="label">Колір</span>
             <div className="colors">
@@ -150,7 +149,16 @@ function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: 
         {active.map((t) => (
           <TemplateTaskRow key={t.id} task={t} />
         ))}
-        <AddTemplateTask templateId={template.id} nextSort={tasks.length} />
+        <Expander label="Нова повторювана задача">
+          {(close) => (
+            <TemplateTaskForm
+              submitLabel="Додати"
+              keepOpen
+              onCancel={close}
+              onSubmit={(v) => save.mutate({ id: newId(), templateId: template.id, sort: tasks.length, archivedAt: null, ...v })}
+            />
+          )}
+        </Expander>
       </div>
     </div>
   );
@@ -196,7 +204,7 @@ function TemplateTaskRow({ task }: { task: TemplateTask }) {
         <span className="task-row__title">{task.title}</span>
         <span className="task-row__meta">{describeDays(task.days)}</span>
         <span className="task-row__actions">
-          <button className="btn btn-ghost" onClick={() => setOpen(!open)}>{open ? 'Готово' : 'Змінити'}</button>
+          <button className="btn btn-ghost btn-icon" aria-label="Змінити" title="Змінити" onClick={() => setOpen(!open)}><IconPencil /></button>
           <button
             className="btn btn-ghost btn-icon"
             aria-label="Прибрати"
@@ -208,49 +216,60 @@ function TemplateTaskRow({ task }: { task: TemplateTask }) {
         </span>
       </div>
       {open && (
-        <div className="tt-edit">
-          <div className="add-row" style={{ marginTop: 0 }}>
-            <input
-              className="input"
-              defaultValue={task.title}
-              onBlur={(e) => e.target.value.trim() && e.target.value !== task.title && save.mutate({ ...task, title: e.target.value.trim() })}
-            />
-            {/* очищене поле ('') = прибрати час */}
-            <input
-              className="input time-input"
-              type="time"
-              aria-label="Час"
-              defaultValue={task.time ?? ''}
-              onBlur={(e) => (e.target.value || null) !== (task.time ?? null) && save.mutate({ ...task, time: e.target.value || null })}
-            />
-          </div>
-          <RecurrenceEditor days={task.days} onChange={(days) => save.mutate({ ...task, days })} />
-        </div>
+        <TemplateTaskForm
+          initial={task}
+          submitLabel="Зберегти"
+          onCancel={() => setOpen(false)}
+          onSubmit={(v) => {
+            save.mutate({ ...task, ...v });
+            setOpen(false);
+          }}
+        />
       )}
     </>
   );
 }
 
-function AddTemplateTask({ templateId, nextSort }: { templateId: string; nextSort: number }) {
-  const save = useSaveTemplateTask();
-  const [title, setTitle] = useState('');
-  const [days, setDays] = useState<Weekday[] | null>(null);
-  const [time, setTime] = useState(''); // '' = без часу
+type TaskFields = Pick<TemplateTask, 'title' | 'time' | 'days'>;
+
+/**
+ * Форма повторюваної задачі — і для додавання, і для редагування.
+ * Зміни живуть у локальному стані (чернетка) і застосовуються лише кнопкою;
+ * "Скасувати" або Esc їх відкидають.
+ */
+function TemplateTaskForm(props: {
+  initial?: TaskFields;
+  submitLabel: string;
+  /** Після додавання форма лишається відкритою й очищається. */
+  keepOpen?: boolean;
+  onSubmit: (v: TaskFields) => void;
+  onCancel: () => void;
+}) {
+  const [title, setTitle] = useState(props.initial?.title ?? '');
+  const [time, setTime] = useState(props.initial?.time ?? ''); // '' = без часу
+  const [days, setDays] = useState<Weekday[] | null>(props.initial?.days ?? null);
+  const valid = title.trim() !== '' && !(days !== null && days.length === 0);
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || (days && days.length === 0)) return;
-    save.mutate({ id: newId(), templateId, title: title.trim(), days, time: time || null, sort: nextSort, archivedAt: null });
-    setTitle('');
-    setTime('');
+    if (!valid) return;
+    props.onSubmit({ title: title.trim(), time: time || null, days });
+    if (props.keepOpen) {
+      setTitle('');
+      setTime('');
+    }
   };
   return (
-    <form className="tpl-add" onSubmit={submit}>
+    <form className="tt-edit" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && props.onCancel()}>
       <div className="add-row" style={{ marginTop: 0 }}>
-        <input className="input" placeholder="Нова повторювана задача…" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className="input" autoFocus placeholder="Назва задачі…" value={title} onChange={(e) => setTitle(e.target.value)} />
         <input className="input time-input" type="time" aria-label="Час (необов'язково)" value={time} onChange={(e) => setTime(e.target.value)} />
-        <button className="btn btn-primary" disabled={!title.trim() || (days !== null && days.length === 0)}>Додати</button>
       </div>
       <RecurrenceEditor days={days} onChange={setDays} />
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <button type="button" className="btn btn-ghost" onClick={props.onCancel}>Скасувати</button>
+        <button className="btn btn-primary" disabled={!valid}>{props.submitLabel}</button>
+      </div>
     </form>
   );
 }

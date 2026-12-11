@@ -19,7 +19,6 @@
 .proj-title {
   font-family: var(--font-pixel);
   font-size: 28px;
-  min-height: 50px;
 }
 .proj-stat {
   display: flex;
@@ -74,9 +73,6 @@
 .step__chevron-spacer {
   flex: none;
   width: 20px;
-}
-.step__title {
-  cursor: text;
 }
 .step--parent > .task-row__title {
   font-weight: 600;
