@@ -26,6 +26,13 @@ describe('metrics', () => {
     expect(average).toBeCloseTo(2 / 5);
   });
 
+  it('враховує шаблон, обраний на день вручну', () => {
+    // субота з шаблоном "Будні": у ній gym не запланований (Пн/Ср/Пт), read — так
+    const d = { templates, templateTasks, completions: [c('read', '2026-12-12')], entries: [{ date: '2026-12-12', templateId: 'wd', note: '' }] };
+    expect(dayRateSeries('2026-12-12', '2026-12-12', d).points[0]).toMatchObject({ done: 1, total: 1 });
+    expect(dayRateSeries('2026-12-12', '2026-12-12', { ...d, entries: [] }).points[0]).toMatchObject({ done: 0, total: 1 }); // walk
+  });
+
   it('кількість виконань у діапазоні', () => {
     const cs = [c('gym', '2026-12-07'), c('gym', '2026-12-09'), c('gym', '2026-11-30'), c('read', '2026-12-08')];
     expect(taskCount(['gym'], '2026-12-07', '2026-12-13', cs)).toBe(2);

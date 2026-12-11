@@ -14,6 +14,7 @@ import { newId } from '../data';
 import type { DayTemplate, ISODate, Task } from '../data/types';
 import {
   useDayView,
+  useRangeEntries,
   useDeleteTask,
   useSaveDayEntry,
   useSaveSteps,
@@ -342,14 +343,14 @@ function WeekSidebar(props: {
 }) {
   const monday = startOfISOWeek(fromISODate(props.date));
   const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(monday, i)));
+  const entries = useRangeEntries(days[0], days[6]).data ?? [];
   return (
     <>
       <div className="label" style={{ padding: '0 12px' }}>Цей тиждень</div>
       <div className="side-list">
         {days.map((d) => {
-          // Для вибраного дня беремо фактичний шаблон (з урахуванням ручного вибору),
-          // для інших — автоматичний за днем тижня.
-          const t = d === props.date ? props.current : resolveTemplate(d, props.templates, undefined).template;
+          // Для вибраного дня — фактичний шаблон зі списку дня; для інших — з урахуванням ручного вибору на ту дату.
+          const t = d === props.date ? props.current : resolveTemplate(d, props.templates, entries.find((e) => e.date === d)).template;
           return (
             <button
               key={d}

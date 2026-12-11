@@ -29,6 +29,8 @@ export const keys = {
   /** Виконання повторюваних задач за діапазон — для цілей "N разів за тиждень". */
   rangeCompletions: (from: ISODate, to: ISODate) => ['rangeCompletions', from, to] as const,
   allRangeCompletions: ['rangeCompletions'] as const,
+  /** Під префіксом ['day'], тож зміна будь-якого дня оновить і ці діапазони. */
+  rangeEntries: (from: ISODate, to: ISODate) => ['day', 'entries', from, to] as const,
 };
 
 // ───────────── Запити ─────────────
@@ -43,6 +45,8 @@ export const useSteps = () => useQuery({ queryKey: keys.steps, queryFn: () => re
 export const useStepCompletions = () =>
   useQuery({ queryKey: keys.stepCompletions, queryFn: () => repo.listStepCompletions() });
 export const useWidgets = () => useQuery({ queryKey: keys.widgets, queryFn: () => repo.listWidgets() });
+export const useRangeEntries = (from: ISODate, to: ISODate) =>
+  useQuery({ queryKey: keys.rangeEntries(from, to), queryFn: () => repo.listDayEntriesBetween(from, to) });
 export const useGoals = () => useQuery({ queryKey: keys.goals, queryFn: () => repo.listGoals() });
 export const useRangeCompletions = (from: ISODate, to: ISODate) =>
   useQuery({ queryKey: keys.rangeCompletions(from, to), queryFn: () => repo.listCompletionsBetween(from, to) });
@@ -99,6 +103,8 @@ function useOptimistic<V>(opts: {
   /** Які ключі кешу зачіпає мутація (для знімка й відкату). */
   affects: (v: V) => readonly unknown[][];
   optimistic: (qc: QueryClient, v: V) => void;
+  /** Додаткові дії після завершення (напр. оновити пов'язані запити). */
+  onSettled?: (qc: QueryClient) => void;
 }) {
   const qc = useQueryClient();
   return useMutation({
@@ -111,7 +117,10 @@ function useOptimistic<V>(opts: {
       return { snapshot };
     },
     onError: (_err, _v, ctx) => ctx?.snapshot.forEach(([k, data]) => qc.setQueryData(k, data)),
-    onSettled: (_d, _e, v) => opts.affects(v).forEach((k) => qc.invalidateQueries({ queryKey: k })),
+    onSettled: (_d, _e, v) => {
+      opts.affects(v).forEach((k) => qc.invalidateQueries({ queryKey: k }));
+      opts.onSettled?.(qc);
+    },
   });
 }
 
@@ -184,6 +193,8 @@ export function useSaveDayEntry() {
     mutationFn: (e) => repo.saveDayEntry(e),
     affects: (e) => [[...keys.day(e.date)]],
     optimistic: (qc, e) => patchDay(qc, e.date, (d) => ({ ...d, entry: e })),
+    // діапазони днів (показники, плитки тижня) теж мають побачити новий шаблон
+    onSettled: (qc) => qc.invalidateQueries({ queryKey: ['day', 'entries'] }),
   });
 }
 

@@ -2,11 +2,11 @@
  * Чиста логіка показників дашборда. Усе рахується з тих самих даних, що й список дня:
  * шаблонів, повторюваних задач і їхніх виконань — нічого додатково не зберігається.
  *
- * Обмеження: ручний вибір шаблону на конкретний день тут не враховується —
- * для кожної дати береться шаблон за днем тижня (як у плитках днів у "Планах").
+ * Шаблон дня береться так само, як у списку дня: ручний вибір на цю дату (entries),
+ * інакше — за днем тижня.
  */
 import { differenceInCalendarDays, endOfYear, startOfYear } from 'date-fns';
-import type { DayTemplate, ISODate, MetricWindow, TaskCompletion, TemplateTask } from '../data/types';
+import type { DayEntry, DayTemplate, ISODate, MetricWindow, TaskCompletion, TemplateTask } from '../data/types';
 import { fromISODate, shiftDate, toISODate } from './dates';
 import { resolveTemplate, taskOccursOn } from './dayList';
 import { periodDates, periodStartOf } from './goals';
@@ -39,11 +39,25 @@ export interface PlanData {
   templates: DayTemplate[];
   templateTasks: TemplateTask[];
   completions: TaskCompletion[];
+  /** Налаштування днів (ручний вибір шаблону). Необов'язково. */
+  entries?: DayEntry[];
+}
+
+/** Map дата → налаштування дня; кешується на об'єкті PlanData, щоб не будувати на кожну дату. */
+const entryCache = new WeakMap<DayEntry[], Map<ISODate, DayEntry>>();
+function entryOf(date: ISODate, entries: DayEntry[] | undefined): DayEntry | undefined {
+  if (!entries?.length) return undefined;
+  let m = entryCache.get(entries);
+  if (!m) {
+    m = new Map(entries.map((e) => [e.date, e]));
+    entryCache.set(entries, m);
+  }
+  return m.get(date);
 }
 
 /** Повторювані задачі, заплановані на дату (за шаблоном дня тижня). */
 export function scheduledTasks(date: ISODate, d: PlanData): TemplateTask[] {
-  const t = resolveTemplate(date, d.templates, undefined).template;
+  const t = resolveTemplate(date, d.templates, entryOf(date, d.entries)).template;
   return t ? d.templateTasks.filter((x) => x.templateId === t.id && taskOccursOn(x, date)) : [];
 }
 

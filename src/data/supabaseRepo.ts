@@ -228,6 +228,10 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
       else check(await sb.from('step_completions').delete().eq('step_id', stepId).eq('date', date));
     },
 
+    async listDayEntriesBetween(from, to) {
+      const rows = check(await sb.from('day_entries').select('*').gte('date', from).lte('date', to)) as Row[];
+      return rows.map(entryFromRow);
+    },
     async listCompletionsBetween(from, to) {
       const rows = check(await sb.from('task_completions').select('*').gte('date', from).lte('date', to)) as Row[];
       return rows.map(completionFromRow);

@@ -22,6 +22,7 @@ import {
   useGoals,
   useProjects,
   useRangeCompletions,
+  useRangeEntries,
   useSaveWidgets,
   useStepCompletions,
   useSteps,
@@ -73,15 +74,16 @@ function useDashboardData(today: ISODate) {
   const templates = useTemplates();
   const templateTasks = useTemplateTasks();
   const completions = useRangeCompletions(from, to);
+  const entries = useRangeEntries(from, to);
   const goals = useGoals();
   const projects = useProjects();
   const steps = useSteps();
   const stepCompletions = useStepCompletions();
   const day = useDayView(today);
-  const qs = [templates, templateTasks, completions, goals, projects, steps, stepCompletions];
+  const qs = [templates, templateTasks, completions, entries, goals, projects, steps, stepCompletions];
   return {
     isLoading: qs.some((q) => q.isLoading) || day.isLoading,
-    plan: { templates: templates.data ?? [], templateTasks: templateTasks.data ?? [], completions: completions.data ?? [] } as PlanData,
+    plan: { templates: templates.data ?? [], templateTasks: templateTasks.data ?? [], completions: completions.data ?? [], entries: entries.data ?? [] } as PlanData,
     goals: goals.data ?? [],
     projects: projects.data ?? [],
     steps: steps.data ?? [],

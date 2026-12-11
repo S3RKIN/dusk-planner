@@ -142,6 +142,9 @@ export const localRepo: Repo = {
     });
   },
 
+  async listDayEntriesBetween(from, to) {
+    return load().dayEntries.filter((e) => e.date >= from && e.date <= to);
+  },
   async listCompletionsBetween(from, to) {
     return load().completions.filter((c) => c.date >= from && c.date <= to);
   },

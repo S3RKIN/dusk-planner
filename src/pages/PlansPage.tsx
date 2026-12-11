@@ -14,8 +14,9 @@ import { GoalForm, GoalRow, PERIOD_WORDS, periodHref, usePeriodGoals, type Perio
 import { IconArrowToday, IconLeft, IconRight } from '../components/icons';
 import { ProgressBar } from '../components/ProgressBar';
 import type { GoalPeriod, ISODate } from '../data/types';
-import { useRangeCompletions, useSaveGoal, useTemplates, useTemplateTasks } from '../hooks/usePlanner';
-import { resolveTemplate, taskOccursOn } from '../lib/dayList';
+import { useRangeCompletions, useRangeEntries, useSaveGoal, useTemplates, useTemplateTasks } from '../hooks/usePlanner';
+import { resolveTemplate } from '../lib/dayList';
+import { scheduledTasks } from '../lib/metrics';
 import { formatLong, fromISODate, isPlanDate, todayISO, WEEKDAYS, weekdayOf } from '../lib/dates';
 import { goalProgress, goalsSummary, parentPeriodStart, periodDates, periodElapsed, periodStartOf, shiftPeriod, subPeriods, weekNumber } from '../lib/goals';
 import './PlansPage.css';
@@ -207,12 +208,14 @@ function WeekDays({ dates, today }: { dates: string[]; today: string }) {
   const templates = useTemplates().data ?? [];
   const tasks = useTemplateTasks().data ?? [];
   const completions = useRangeCompletions(dates[0], dates[6]).data ?? [];
+  const entries = useRangeEntries(dates[0], dates[6]).data ?? [];
+  const plan = { templates, templateTasks: tasks, completions, entries };
   return (
     <div className="week-days">
       {dates.map((d) => {
-        // Ручний вибір шаблону на день тут не враховується — показуємо шаблон за днем тижня.
-        const t = resolveTemplate(d, templates, undefined).template;
-        const dayTasks = t ? tasks.filter((x) => x.templateId === t.id && taskOccursOn(x, d)) : [];
+        // Шаблон дня — з урахуванням ручного вибору на цю дату.
+        const t = resolveTemplate(d, templates, entries.find((e) => e.date === d)).template;
+        const dayTasks = scheduledTasks(d, plan);
         const ids = new Set(dayTasks.map((x) => x.id));
         const done = completions.filter((c) => c.date === d && ids.has(c.templateTaskId)).length;
         const ratio = dayTasks.length ? done / dayTasks.length : 0;

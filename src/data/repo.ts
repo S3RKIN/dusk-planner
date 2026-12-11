@@ -54,6 +54,8 @@ export interface Repo {
 
   /** Виконання повторюваних задач за діапазон дат (включно) — для цілей "N разів за тиждень". */
   listCompletionsBetween(from: ISODate, to: ISODate): Promise<TaskCompletion[]>;
+  /** Налаштування днів за діапазон — щоб показники враховували шаблон, обраний на день вручну. */
+  listDayEntriesBetween(from: ISODate, to: ISODate): Promise<DayEntry[]>;
 
   /** Усі цілі всіх періодів (їх небагато). */
   listGoals(): Promise<Goal[]>;
