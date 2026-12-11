@@ -11,7 +11,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { repo } from '../data';
 import type { DayData } from '../data/repo';
-import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, StepCompletion, Task, TemplateTask } from '../data/types';
+import type { DayEntry, DayTemplate, Goal, ISODate, Project, ProjectStep, StepCompletion, Task, TemplateTask } from '../data/types';
 import { buildDayView, type DayItem } from '../lib/dayList';
 import { todayISO } from '../lib/dates';
 import { leavesOf } from '../lib/projectTree';
@@ -24,6 +24,10 @@ export const keys = {
   projects: ['projects'] as const,
   steps: ['steps'] as const,
   stepCompletions: ['stepCompletions'] as const,
+  goals: ['goals'] as const,
+  /** Виконання повторюваних задач за діапазон — для цілей "N разів за тиждень". */
+  rangeCompletions: (from: ISODate, to: ISODate) => ['rangeCompletions', from, to] as const,
+  allRangeCompletions: ['rangeCompletions'] as const,
 };
 
 // ───────────── Запити ─────────────
@@ -37,6 +41,9 @@ export const useProjects = () => useQuery({ queryKey: keys.projects, queryFn: ()
 export const useSteps = () => useQuery({ queryKey: keys.steps, queryFn: () => repo.listSteps() });
 export const useStepCompletions = () =>
   useQuery({ queryKey: keys.stepCompletions, queryFn: () => repo.listStepCompletions() });
+export const useGoals = () => useQuery({ queryKey: keys.goals, queryFn: () => repo.listGoals() });
+export const useRangeCompletions = (from: ISODate, to: ISODate) =>
+  useQuery({ queryKey: keys.rangeCompletions(from, to), queryFn: () => repo.listCompletionsBetween(from, to) });
 
 /** Дані дня. Прострочені задачі запитуємо лише для сьогоднішньої дати. */
 export function useDayData(date: ISODate) {
@@ -126,7 +133,7 @@ export function useToggleItem(date: ISODate) {
       if (item.kind === 'recurring') await repo.setCompletion(item.id, date, done);
       else if (item.kind === 'oneoff') await repo.saveTask({ ...item.task, doneAt: done ? new Date().toISOString() : null });
     },
-    affects: () => [[...keys.day(date)]],
+    affects: () => [[...keys.day(date)], [...keys.allRangeCompletions]],
     optimistic: (_qc, { item, done }) =>
       patchDay(qc, date, (d) => {
         if (item.kind === 'recurring') {
@@ -277,5 +284,23 @@ export function useSetStepCompletion() {
         const rest = l.filter((c) => !(c.stepId === stepId && c.date === date));
         return done ? [...rest, { stepId, date, doneAt: new Date().toISOString() }] : rest;
       }),
+  });
+}
+
+// ───────────── Цілі ─────────────
+
+export function useSaveGoal() {
+  return useOptimistic<Goal>({
+    mutationFn: (g) => repo.saveGoal(g),
+    affects: () => [[...keys.goals]],
+    optimistic: (qc, g) => qc.setQueryData<Goal[]>(keys.goals, (l) => upsertById(l, g)),
+  });
+}
+
+export function useDeleteGoal() {
+  return useOptimistic<string>({
+    mutationFn: (id) => repo.deleteGoal(id),
+    affects: () => [[...keys.goals]],
+    optimistic: (qc, id) => qc.setQueryData<Goal[]>(keys.goals, (l) => (l ?? []).filter((g) => g.id !== id)),
   });
 }

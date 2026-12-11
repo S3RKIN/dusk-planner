@@ -5,7 +5,7 @@
  */
 import type { DayData, Repo } from './repo';
 import { subtreeIds } from '../lib/projectTree';
-import type { DayEntry, DayTemplate, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
+import type { DayEntry, DayTemplate, Goal, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
 
 interface LocalDb {
   templates: DayTemplate[];
@@ -16,10 +16,11 @@ interface LocalDb {
   projects: Project[];
   steps: ProjectStep[];
   stepCompletions: StepCompletion[];
+  goals: Goal[];
 }
 
 const KEY = 'dusk-planner:v1';
-const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [], projects: [], steps: [], stepCompletions: [] });
+const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [], projects: [], steps: [], stepCompletions: [], goals: [] });
 
 function load(): LocalDb {
   try {
@@ -137,6 +138,23 @@ export const localRepo: Repo = {
     update((db) => {
       db.stepCompletions = db.stepCompletions.filter((c) => !(c.stepId === stepId && c.date === date));
       if (done) db.stepCompletions.push({ stepId, date, doneAt: new Date().toISOString() });
+    });
+  },
+
+  async listCompletionsBetween(from, to) {
+    return load().completions.filter((c) => c.date >= from && c.date <= to);
+  },
+  async listGoals() {
+    return load().goals;
+  },
+  async saveGoal(g) {
+    update((db) => (db.goals = upsert(db.goals, g, (x) => x.id === g.id)));
+  },
+  async deleteGoal(id) {
+    update((db) => {
+      db.goals = db.goals.filter((g) => g.id !== id);
+      // перенесені копії лишаються, але вже без посилання на видалену ціль
+      db.goals = db.goals.map((g) => (g.carriedFrom === id ? { ...g, carriedFrom: null } : g));
     });
   },
 };

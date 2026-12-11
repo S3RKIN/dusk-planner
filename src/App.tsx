@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { AuthGate } from './components/AuthGate';
+import { PlansPage } from './pages/PlansPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { TemplatesPage } from './pages/TemplatesPage';
 import { TodayPage } from './pages/TodayPage';
@@ -16,6 +17,8 @@ export function App() {
           <Route path="/templates/:id" element={<TemplatesPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:id" element={<ProjectsPage />} />
+          <Route path="/plans" element={<PlansPage />} />
+          <Route path="/plans/week/:start" element={<PlansPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppShell>

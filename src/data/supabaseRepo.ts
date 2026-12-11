@@ -8,10 +8,39 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DayData, Repo } from './repo';
-import type { DayEntry, DayTemplate, Project, ProjectStep, StepSchedule, Task, TaskCompletion, TemplateTask, Weekday } from './types';
+import type { DayEntry, DayTemplate, Goal, GoalKind, GoalPeriod, Project, ProjectStep, StepSchedule, Task, TaskCompletion, TemplateTask, Weekday } from './types';
 
 // ── перетворювачі рядок БД ⇄ доменний тип ──
 type Row = Record<string, unknown>;
+
+const goalFromRow = (r: Row): Goal => ({
+  id: r.id as string,
+  period: r.period as GoalPeriod,
+  periodStart: r.period_start as string,
+  title: r.title as string,
+  kind: r.kind as GoalKind,
+  target: r.target as number | null,
+  count: r.count as number,
+  templateTaskIds: (r.template_task_ids as string[] | null) ?? [],
+  doneAt: r.done_at as string | null,
+  parentId: r.parent_id as string | null,
+  carriedFrom: r.carried_from as string | null,
+  sort: r.sort as number,
+});
+const goalToRow = (g: Goal) => ({
+  id: g.id,
+  period: g.period,
+  period_start: g.periodStart,
+  title: g.title,
+  kind: g.kind,
+  target: g.target,
+  count: g.count,
+  template_task_ids: g.templateTaskIds,
+  done_at: g.doneAt,
+  parent_id: g.parentId,
+  carried_from: g.carriedFrom,
+  sort: g.sort,
+});
 
 /** Postgres-тип time повертає '07:30:00' — відрізаємо секунди. */
 const timeFromRow = (v: unknown): string | null => (typeof v === 'string' ? v.slice(0, 5) : null);
@@ -197,6 +226,20 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     async setStepCompletion(stepId, date, done) {
       if (done) check(await sb.from('step_completions').upsert({ step_id: stepId, date }));
       else check(await sb.from('step_completions').delete().eq('step_id', stepId).eq('date', date));
+    },
+
+    async listCompletionsBetween(from, to) {
+      const rows = check(await sb.from('task_completions').select('*').gte('date', from).lte('date', to)) as Row[];
+      return rows.map(completionFromRow);
+    },
+    async listGoals() {
+      return (check(await sb.from('goals').select('*')) as Row[]).map(goalFromRow);
+    },
+    async saveGoal(g) {
+      check(await sb.from('goals').upsert(goalToRow(g)));
+    },
+    async deleteGoal(id) {
+      check(await sb.from('goals').delete().eq('id', id));
     },
   };
 }

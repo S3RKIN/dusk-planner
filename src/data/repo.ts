@@ -9,7 +9,7 @@
  * тому "створити" і "оновити" — одна операція, а нові об'єкти можна
  * одразу показати в інтерфейсі, не чекаючи відповіді сервера.
  */
-import type { DayEntry, DayTemplate, ISODate, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
+import type { DayEntry, DayTemplate, Goal, ISODate, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
 
 export interface DayData {
   completions: TaskCompletion[];
@@ -51,4 +51,12 @@ export interface Repo {
   /** Виконання кроків з розкладом (усі — потрібні для прогресу й списку дня). */
   listStepCompletions(): Promise<StepCompletion[]>;
   setStepCompletion(stepId: string, date: ISODate, done: boolean): Promise<void>;
+
+  /** Виконання повторюваних задач за діапазон дат (включно) — для цілей "N разів за тиждень". */
+  listCompletionsBetween(from: ISODate, to: ISODate): Promise<TaskCompletion[]>;
+
+  /** Усі цілі всіх періодів (їх небагато). */
+  listGoals(): Promise<Goal[]>;
+  saveGoal(g: Goal): Promise<void>;
+  deleteGoal(id: string): Promise<void>;
 }

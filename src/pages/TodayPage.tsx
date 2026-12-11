@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/AppShell';
 import { Expander } from '../components/Expander';
+import { GoalRow, useWeekGoals } from '../components/Goals';
 import { IconArrowToday, IconClose, IconLeft, IconPencil, IconRight, IconSun, IconTrash } from '../components/icons';
 import { InlineText } from '../components/InlineText';
 import { PixelSunset } from '../components/PixelSunset';
@@ -21,6 +22,7 @@ import {
 } from '../hooks/usePlanner';
 import { itemDate, resolveTemplate, type DayItem } from '../lib/dayList';
 import { describeDays, formatLong, fromISODate, isPlanDate, shiftDate, toISODate, todayISO, WEEKDAYS, weekdayOf } from '../lib/dates';
+import { weekStartOf } from '../lib/goals';
 import { seedExample } from '../lib/seed';
 import './TodayPage.css';
 
@@ -172,6 +174,8 @@ export function TodayPage() {
           )}
         </Expander>
       </div>
+
+      <WeekGoalsBlock date={date} />
 
       {/* ── Нотатка дня ── */}
       <div className="section-title">Нотатка</div>
@@ -362,6 +366,40 @@ function WeekSidebar(props: {
             </button>
           );
         })}
+      </div>
+    </>
+  );
+}
+
+/** Компактні цілі тижня, до якого належить відкритий день. Галочки й лічильники працюють і тут. */
+function WeekGoalsBlock({ date }: { date: ISODate }) {
+  const start = weekStartOf(date);
+  const week = useWeekGoals(start);
+  const href = start === weekStartOf(todayISO()) ? '/plans' : `/plans/week/${start}`;
+  if (week.isLoading) return null;
+  return (
+    <>
+      <div className="section-title section-title--split">
+        <span>Цілі тижня</span>
+        {week.goals.length > 0 && (
+          <span className="label">
+            досягнуто {week.summary.achieved}/{week.summary.total}
+          </span>
+        )}
+      </div>
+      <div className="card">
+        {week.goals.length === 0 ? (
+          <div className="empty" style={{ padding: '8px 0' }}>
+            На цей тиждень цілей немає. <Link to={href}>Додати цілі →</Link>
+          </div>
+        ) : (
+          <>
+            {week.goals.map((g) => (
+              <GoalRow key={g.id} goal={g} week={week} compact />
+            ))}
+            <Link to={href} className="btn btn-ghost goals-more">Усі цілі тижня →</Link>
+          </>
+        )}
       </div>
     </>
   );

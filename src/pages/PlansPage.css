@@ -1,0 +1,113 @@
+.week-head {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 320px) auto;
+  gap: 24px;
+  align-items: center;
+}
+.week-head h1 {
+  margin: 6px 0 4px;
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 32px;
+}
+.week-head__stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.week-stat .row {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.week-stat .big-num {
+  font-size: 20px;
+}
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+.week-day-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.week-day-tile:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+.week-day-tile.is-today {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.week-day-tile.is-past {
+  opacity: 0.75;
+}
+.week-day-tile__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.week-day-tile__head b {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 20px;
+}
+.week-day-tile__tpl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.week-day-tile__tpl i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+.week-day-tile .progress {
+  height: 4px;
+}
+.week-day-tile__count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+@media (max-width: 960px) {
+  .week-head {
+    grid-template-columns: 1fr;
+  }
+  .week-days {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 960px) {
+  .week-head__nav {
+    justify-self: start;
+  }
+}
+@media (max-width: 520px) {
+  .week-days {
+    gap: 6px;
+  }
+  .week-day-tile {
+    padding: 8px;
+    gap: 6px;
+  }
+  .week-day-tile__tpl {
+    font-size: 11px;
+  }
+}

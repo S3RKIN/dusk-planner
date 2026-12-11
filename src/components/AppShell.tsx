@@ -9,7 +9,7 @@ const NAV = [
   { to: '/', label: 'Сьогодні', icon: IconSun, end: true },
   { to: '/templates', label: 'Шаблони', icon: IconTemplate },
   { to: '/projects', label: 'Проєкти', icon: IconProject },
-  { to: '/plans', label: 'Плани', icon: IconPlan, soon: true },
+  { to: '/plans', label: 'Плани', icon: IconPlan },
   { to: '/dashboard', label: 'Дашборд', icon: IconChart, soon: true },
 ];
 

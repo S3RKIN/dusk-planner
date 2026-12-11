@@ -109,3 +109,37 @@ export interface StepCompletion {
   date: ISODate;
   doneAt: string;
 }
+
+/** Період цілі. Інтерфейс поки є лише для тижня; місяць і квартал додаються на тій самій моделі. */
+export type GoalPeriod = 'week' | 'month' | 'quarter';
+
+/**
+ * Тип цілі:
+ *  - check: проста галочка "досягнуто / ні";
+ *  - counter: лічильник "N з M", змінюється кнопками +/−;
+ *  - recurring: рахується сама — скільки разів за період відмічено повторювані задачі templateTaskIds.
+ */
+export type GoalKind = 'check' | 'counter' | 'recurring';
+
+export interface Goal {
+  id: string;
+  period: GoalPeriod;
+  /** Перший день періоду: понеділок для тижня, 1-ше число для місяця/кварталу. */
+  periodStart: ISODate;
+  title: string;
+  kind: GoalKind;
+  /** Скільки разів треба (counter, recurring); для check — null. */
+  target: number | null;
+  /** Ручний лічильник (counter). */
+  count: number;
+  /** Повторювані задачі, чиї виконання рахує ціль recurring. Кілька id — бо одна й та сама
+   * задача ("Зарядка") може бути окремо в шаблонах "Будні" і "Вихідні". */
+  templateTaskIds: string[];
+  /** Коли досягнуто (check). */
+  doneAt: string | null;
+  /** Ціль вищого рівня (тиждень → місяць → квартал); стане в пригоді в наступних частинах етапу 3. */
+  parentId: string | null;
+  /** З якої цілі перенесено (кнопка "перенести на наступний тиждень"). */
+  carriedFrom: string | null;
+  sort: number;
+}
