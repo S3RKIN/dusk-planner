@@ -1,0 +1,43 @@
+/*
+ * Дизайн-токени — ЄДИНЕ місце, де задаються кольори, шрифти, відступи.
+ * Хочеш інший відтінок фону чи акценту — міняй тут, і зміниться весь застосунок.
+ * Палітра навіяна сутінковою гамою лаунчера Horizon: глибокий індиго,
+ * фіолетовий акцент і тепле "сонце" для підсвіток.
+ */
+:root {
+  /* фони: від найтемнішого до картки */
+  --bg: #12112a;
+  --bg-elev: #19183a;
+  --surface: #1e1d42;
+  --surface-hover: #26254f;
+  --border: #2e2c5c;
+  --border-strong: #3d3a74;
+
+  /* текст */
+  --text: #ecebff;
+  --text-muted: #a6a3d0;
+  --text-faint: #6f6ca0;
+
+  /* акценти */
+  --accent: #5b4ef0;
+  --accent-hover: #6c60ff;
+  --accent-soft: rgba(91, 78, 240, 0.18);
+  --sun: #ffc06e;
+  --sun-deep: #f38a5a;
+  --dusk-pink: #c0577f;
+  --ok: #4ade80;
+  --danger: #f2667a;
+
+  /* шрифти */
+  --font-pixel: 'Tiny5', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* розміри */
+  --radius: 4px; /* майже кутасті форми — як у лаунчері */
+  --radius-lg: 8px;
+  --gap: 16px;
+  --sidebar-w: 280px;
+  --header-h: 64px;
+  --bottom-nav-h: 64px;
+}

@@ -1,0 +1,192 @@
+/* ── банер дня (як головний банер лаунчера) ── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+}
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+/* затемнення зліва, щоб текст читався на фоні неба */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(18, 17, 42, 0.92) 0%, rgba(18, 17, 42, 0.6) 45%, rgba(18, 17, 42, 0.05) 100%);
+}
+.hero > *:not(.hero__bg) {
+  position: relative;
+  z-index: 2;
+}
+.hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(18, 17, 42, 0.85);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.status-chip i {
+  width: 8px;
+  height: 8px;
+}
+.hero__title {
+  font-size: clamp(36px, 7vw, 60px);
+  line-height: 1;
+  margin-top: 14px;
+}
+.hero__subtitle {
+  margin-top: 8px;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+.hero__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.hero__progress {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+.hero__progress .row {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.hero__progress b {
+  font-family: var(--font-pixel);
+  font-size: 22px;
+}
+.hero__controls {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+/* блок вибору шаблону — як "VERSION" у лаунчері */
+.picker {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 180px;
+  padding: 6px 12px;
+  background: rgba(18, 17, 42, 0.9);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+.picker select {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 0;
+  cursor: pointer;
+}
+.picker select option {
+  background: var(--bg-elev);
+}
+.datenav {
+  display: flex;
+  align-items: center;
+  background: rgba(18, 17, 42, 0.9);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+.datenav .btn {
+  border: none;
+  background: transparent;
+  min-height: 46px;
+}
+.datenav .btn:hover {
+  background: var(--surface-hover);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 12px;
+  font-family: var(--font-pixel);
+  font-size: 18px;
+}
+.section-title svg {
+  color: var(--accent-hover);
+}
+
+.overdue-card {
+  border-color: rgba(243, 138, 90, 0.4);
+}
+.overdue-card .card-head h3 {
+  color: var(--sun);
+}
+
+/* ── тиждень у бічній панелі ── */
+.week-day {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.week-day__num {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 3px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.25);
+}
+.week-day.is-today .side-item__title::after {
+  content: ' · сьогодні';
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--sun);
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding: 16px;
+    min-height: 260px;
+  }
+  .hero::before {
+    background: linear-gradient(180deg, rgba(18, 17, 42, 0.75) 0%, rgba(18, 17, 42, 0.35) 40%, rgba(18, 17, 42, 0.9) 75%);
+  }
+  .hero__controls {
+    margin-left: 0;
+    width: 100%;
+  }
+  .picker {
+    flex: 1;
+  }
+  .hero__progress {
+    max-width: none;
+  }
+}

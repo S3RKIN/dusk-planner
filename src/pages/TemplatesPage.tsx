@@ -1,0 +1,234 @@
+import { useState, type FormEvent } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Page } from '../components/AppShell';
+import { IconPlus, IconTrash } from '../components/icons';
+import { newId } from '../data';
+import type { DayTemplate, TemplateTask, Weekday } from '../data/types';
+import { useDeleteTemplate, useSaveTemplate, useSaveTemplateTask, useTemplates, useTemplateTasks } from '../hooks/usePlanner';
+import { describeDays, WEEKDAYS } from '../lib/dates';
+import './TemplatesPage.css';
+
+const COLORS = ['#5b4ef0', '#8b5cf6', '#c0577f', '#f38a5a', '#ffc06e', '#4ade80', '#38bdf8'];
+
+export function TemplatesPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const templates = useTemplates();
+  const tasks = useTemplateTasks();
+  const saveTemplate = useSaveTemplate();
+
+  const list = [...(templates.data ?? [])].sort((a, b) => a.sort - b.sort);
+  // Якщо id в URL немає — показуємо перший шаблон.
+  const selected = list.find((t) => t.id === id) ?? list[0];
+
+  const create = () => {
+    const t: DayTemplate = { id: newId(), name: 'Новий шаблон', weekdays: [], color: COLORS[list.length % COLORS.length], sort: list.length };
+    saveTemplate.mutate(t);
+    navigate(`/templates/${t.id}`);
+  };
+
+  const sidebar = (
+    <>
+      <div className="row" style={{ justifyContent: 'space-between', padding: '0 0 0 12px' }}>
+        <span className="label">Шаблони дня</span>
+        <button className="btn btn-icon" onClick={create} aria-label="Новий шаблон" title="Новий шаблон"><IconPlus size={14} /></button>
+      </div>
+      <div className="side-list">
+        {list.map((t) => {
+          const count = (tasks.data ?? []).filter((x) => x.templateId === t.id && !x.archivedAt).length;
+          return (
+            <button key={t.id} className={`side-item${t.id === selected?.id ? ' active' : ''}`} onClick={() => navigate(`/templates/${t.id}`)}>
+              <span className="side-item__swatch" style={{ background: t.color }} />
+              <span>
+                <div className="side-item__title">{t.name}</div>
+                <div className="side-item__sub">
+                  {t.weekdays.length ? describeDays(t.weekdays) : 'лише вручну'} · {count} задач
+                </div>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+
+  if (templates.isLoading || tasks.isLoading) return <Page><p className="muted">Завантаження…</p></Page>;
+
+  return (
+    <Page sidebar={sidebar}>
+      {selected ? (
+        // key: при переході на інший шаблон редактор створюється заново (скидаються поля вводу)
+        <TemplateEditor key={selected.id} template={selected} all={list} tasks={(tasks.data ?? []).filter((t) => t.templateId === selected.id)} />
+      ) : (
+        <div className="empty">
+          Ще немає шаблонів. <button className="btn btn-primary" onClick={create}>Створити перший</button>
+        </div>
+      )}
+    </Page>
+  );
+}
+
+function TemplateEditor({ template, all, tasks }: { template: DayTemplate; all: DayTemplate[]; tasks: TemplateTask[] }) {
+  const saveTemplate = useSaveTemplate();
+  const deleteTemplate = useDeleteTemplate();
+  const navigate = useNavigate();
+  const update = (patch: Partial<DayTemplate>) => saveTemplate.mutate({ ...template, ...patch });
+
+  const toggleDay = (d: Weekday) =>
+    update({ weekdays: template.weekdays.includes(d) ? template.weekdays.filter((x) => x !== d) : [...template.weekdays, d].sort() });
+
+  // Підказки про конфлікти: день у кількох шаблонах → діє той, що вище в списку.
+  const conflicts = template.weekdays
+    .map((d) => ({ d, other: all.find((t) => t.id !== template.id && t.sort < template.sort && t.weekdays.includes(d)) }))
+    .filter((c) => c.other);
+  const uncovered = WEEKDAYS.filter((w) => !all.some((t) => t.weekdays.includes(w.value)));
+
+  const active = tasks.filter((t) => !t.archivedAt).sort((a, b) => a.sort - b.sort);
+
+  return (
+    <div className="stack">
+      <div className="card stack">
+        <div className="tpl-head">
+          <label className="field">
+            <span className="label">Назва</span>
+            <input
+              className="input tpl-name"
+              defaultValue={template.name}
+              onBlur={(e) => e.target.value.trim() && e.target.value !== template.name && update({ name: e.target.value.trim() })}
+            />
+          </label>
+          <div className="field">
+            <span className="label">Колір</span>
+            <div className="colors">
+              {COLORS.map((c) => (
+                <button key={c} className="color-dot" style={{ background: c }} aria-pressed={c === template.color} aria-label={c} onClick={() => update({ color: c })} />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="label">Застосовувати автоматично в дні</span>
+          <DayChips value={template.weekdays} onToggle={toggleDay} />
+          {template.weekdays.length === 0 && <span className="hint">Без днів шаблон можна обрати лише вручну на екрані дня.</span>}
+          {conflicts.map((c) => (
+            <span key={c.d} className="hint warn">
+              {WEEKDAYS[c.d - 1].short} уже в шаблоні «{c.other!.name}» — діятиме він, бо він вище в списку.
+            </span>
+          ))}
+          {uncovered.length > 0 && <span className="hint">Дні без шаблону: {uncovered.map((w) => w.short).join(', ')}.</span>}
+        </div>
+
+        <div>
+          <button
+            className="btn btn-ghost"
+            onClick={() => {
+              if (!confirm(`Видалити шаблон «${template.name}» разом з його задачами та історією виконань?`)) return;
+              deleteTemplate.mutate(template.id);
+              navigate('/templates');
+            }}
+          >
+            <IconTrash /> Видалити шаблон
+          </button>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <h3>Повторювані задачі</h3>
+          <span className="label">{active.length}</span>
+        </div>
+        {active.length === 0 && <div className="empty">Додай першу задачу нижче.</div>}
+        {active.map((t) => (
+          <TemplateTaskRow key={t.id} task={t} />
+        ))}
+        <AddTemplateTask templateId={template.id} nextSort={tasks.length} />
+      </div>
+    </div>
+  );
+}
+
+function DayChips({ value, onToggle }: { value: Weekday[]; onToggle: (d: Weekday) => void }) {
+  return (
+    <div className="chips">
+      {WEEKDAYS.map((w) => (
+        <button key={w.value} type="button" className="chip" aria-pressed={value.includes(w.value)} onClick={() => onToggle(w.value)}>
+          {w.short}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Правило повторення: "щодня" (days = null) або "обрані дні". */
+function RecurrenceEditor({ days, onChange }: { days: Weekday[] | null; onChange: (d: Weekday[] | null) => void }) {
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <div className="segmented">
+        <button type="button" aria-pressed={days === null} onClick={() => onChange(null)}>Щодня</button>
+        <button type="button" aria-pressed={days !== null} onClick={() => onChange(days ?? [])}>Обрані дні</button>
+      </div>
+      {days !== null && (
+        <DayChips
+          value={days}
+          onToggle={(d) => onChange(days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort())}
+        />
+      )}
+    </div>
+  );
+}
+
+function TemplateTaskRow({ task }: { task: TemplateTask }) {
+  const save = useSaveTemplateTask();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="task-row">
+        <span className="task-row__title">{task.title}</span>
+        <span className="task-row__meta">{describeDays(task.days)}</span>
+        <span className="task-row__actions">
+          <button className="btn btn-ghost" onClick={() => setOpen(!open)}>{open ? 'Готово' : 'Змінити'}</button>
+          <button
+            className="btn btn-ghost btn-icon"
+            aria-label="Прибрати"
+            title="Прибрати з шаблону (історія збережеться)"
+            onClick={() => save.mutate({ ...task, archivedAt: new Date().toISOString() })}
+          >
+            <IconTrash />
+          </button>
+        </span>
+      </div>
+      {open && (
+        <div className="tt-edit">
+          <input
+            className="input"
+            defaultValue={task.title}
+            onBlur={(e) => e.target.value.trim() && e.target.value !== task.title && save.mutate({ ...task, title: e.target.value.trim() })}
+          />
+          <RecurrenceEditor days={task.days} onChange={(days) => save.mutate({ ...task, days })} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function AddTemplateTask({ templateId, nextSort }: { templateId: string; nextSort: number }) {
+  const save = useSaveTemplateTask();
+  const [title, setTitle] = useState('');
+  const [days, setDays] = useState<Weekday[] | null>(null);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || (days && days.length === 0)) return;
+    save.mutate({ id: newId(), templateId, title: title.trim(), days, sort: nextSort, archivedAt: null });
+    setTitle('');
+  };
+  return (
+    <form className="tpl-add" onSubmit={submit}>
+      <div className="add-row" style={{ marginTop: 0 }}>
+        <input className="input" placeholder="Нова повторювана задача…" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <button className="btn btn-primary" disabled={!title.trim() || (days !== null && days.length === 0)}>Додати</button>
+      </div>
+      <RecurrenceEditor days={days} onChange={setDays} />
+    </form>
+  );
+}

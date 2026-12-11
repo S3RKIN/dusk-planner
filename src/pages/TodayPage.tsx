@@ -1,0 +1,261 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { addDays, startOfISOWeek } from 'date-fns';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Page } from '../components/AppShell';
+import { IconArrowToday, IconLeft, IconRight, IconSun, IconTrash } from '../components/icons';
+import { PixelSunset } from '../components/PixelSunset';
+import { ProgressBar } from '../components/ProgressBar';
+import { TaskRow } from '../components/TaskRow';
+import { newId } from '../data';
+import type { DayTemplate, ISODate } from '../data/types';
+import {
+  useDayView,
+  useDeleteTask,
+  useSaveDayEntry,
+  useSaveTask,
+  useToggleItem,
+} from '../hooks/usePlanner';
+import { resolveTemplate } from '../lib/dayList';
+import { describeDays, formatLong, fromISODate, shiftDate, toISODate, todayISO, WEEKDAYS, weekdayOf } from '../lib/dates';
+import { seedExample } from '../lib/seed';
+import './TodayPage.css';
+
+/** "Сьогодні" / "Вчора" / "Завтра" або назва дня тижня. */
+function dayTitle(date: ISODate, today: ISODate): string {
+  if (date === today) return 'Сьогодні';
+  if (date === shiftDate(today, -1)) return 'Вчора';
+  if (date === shiftDate(today, 1)) return 'Завтра';
+  return formatLong(date).split(',')[0];
+}
+
+export function TodayPage() {
+  // Дата береться з URL (/day/2026-12-11), тож будь-який день можна відкрити посиланням.
+  const params = useParams();
+  const today = todayISO();
+  const date: ISODate = params.date ?? today;
+  const navigate = useNavigate();
+  const go = (d: ISODate) => navigate(d === today ? '/' : `/day/${d}`);
+
+  const { view, isLoading, error, templates } = useDayView(date);
+  const toggle = useToggleItem(date);
+  const saveTask = useSaveTask();
+  const deleteTask = useDeleteTask();
+  const saveEntry = useSaveDayEntry();
+
+  if (error) return <Page><p className="error">Помилка завантаження: {String(error.message)}</p></Page>;
+  if (isLoading || !view) return <Page><p className="muted">Завантаження…</p></Page>;
+
+  const pct = view.total ? view.done / view.total : 0;
+  // Поточний стан DayEntry; при зміні шаблону чи нотатки перезаписуємо одне з полів.
+  const entry = { date, templateId: view.templateOverridden ? (view.template?.id ?? null) : null, note: view.note };
+
+  return (
+    <Page hideSidebarOnMobile sidebar={<WeekSidebar date={date} today={today} templates={templates} current={view.template} onPick={go} />}>
+      {/* ── Банер дня ── */}
+      <section className="hero">
+        <PixelSunset className="hero__bg" />
+        <div>
+          <div className="hero__chips">
+            <span className="status-chip">
+              <i style={{ background: view.template?.color ?? 'var(--text-faint)' }} />
+              {WEEKDAYS[weekdayOf(date) - 1].short} · {view.template?.name ?? 'без шаблону'}
+              {view.templateOverridden && ' · вручну'}
+            </span>
+            <span className="label">{view.total ? `виконано ${view.done}/${view.total}` : 'немає задач'}</span>
+          </div>
+          <h1 className="hero__title">{dayTitle(date, today)}</h1>
+          <div className="hero__subtitle">{formatLong(date)}</div>
+        </div>
+
+        <div className="hero__bottom">
+          <div className="hero__progress">
+            <div className="row">
+              <span className="label">Прогрес дня</span>
+              <b>{Math.round(pct * 100)}%</b>
+            </div>
+            <ProgressBar value={pct} label="Прогрес дня" />
+          </div>
+          <div className="hero__controls">
+            <label className="picker">
+              <span className="label">Шаблон</span>
+              <select
+                value={view.templateOverridden && view.template ? view.template.id : ''}
+                onChange={(e) =>
+                  saveEntry.mutate({ ...entry, templateId: e.target.value || null })
+                }
+              >
+                <option value="">Авто · {resolveTemplate(date, templates, undefined).template?.name ?? 'немає'}</option>
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </label>
+            <div className="datenav">
+              <button className="btn btn-icon" onClick={() => go(shiftDate(date, -1))} aria-label="Попередній день"><IconLeft /></button>
+              <button className="btn" onClick={() => go(today)} disabled={date === today} title="До сьогодні"><IconArrowToday /></button>
+              <button className="btn btn-icon" onClick={() => go(shiftDate(date, 1))} aria-label="Наступний день"><IconRight /></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {templates.length === 0 && <FirstRun />}
+
+      {/* ── Прострочені (лише на сьогодні) ── */}
+      {view.overdue.length > 0 && (
+        <>
+          <div className="section-title">Прострочені</div>
+          <div className="card overdue-card">
+            {view.overdue.map((t) => (
+              <TaskRow
+                key={t.id}
+                title={t.title}
+                done={false}
+                meta={formatLong(t.date).split(', ')[1]}
+                onToggle={() => toggle.mutate({ item: { kind: 'oneoff', id: t.id, title: t.title, done: false, task: t }, done: true })}
+                actions={
+                  <>
+                    <button className="btn btn-ghost" onClick={() => saveTask.mutate({ ...t, date: today })}>на сьогодні</button>
+                    <button className="btn btn-ghost btn-icon" aria-label="Видалити" onClick={() => deleteTask.mutate(t.id)}><IconTrash /></button>
+                  </>
+                }
+              />
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* ── Список дня ── */}
+      <div className="section-title"><IconSun /> Задачі дня</div>
+      <div className="card">
+        {view.items.length === 0 && (
+          <div className="empty">
+            {view.template ? 'На цей день у шаблоні немає задач.' : 'Для цього дня немає шаблону.'}{' '}
+            <Link to={view.template ? `/templates/${view.template.id}` : '/templates'}>Налаштувати</Link>
+          </div>
+        )}
+        {view.items.map((item) => (
+          <TaskRow
+            key={item.id}
+            title={item.title}
+            done={item.done}
+            onToggle={() => toggle.mutate({ item, done: !item.done })}
+            meta={item.kind === 'recurring' ? describeDays(item.task.days) : 'разова'}
+            actions={
+              item.kind === 'oneoff' && (
+                <button className="btn btn-ghost btn-icon" aria-label="Видалити" onClick={() => deleteTask.mutate(item.id)}>
+                  <IconTrash />
+                </button>
+              )
+            }
+          />
+        ))}
+        <AddTaskForm
+          onAdd={(title) =>
+            saveTask.mutate({ id: newId(), date, title, doneAt: null, sort: view.items.length })
+          }
+        />
+      </div>
+
+      {/* ── Нотатка дня ── */}
+      <div className="section-title">Нотатка</div>
+      <div className="card">
+        <textarea
+          key={date /* новий день — нове поле, щоб не тягнути текст з попереднього */}
+          className="input"
+          rows={3}
+          placeholder="Думки, підсумок дня…"
+          defaultValue={view.note}
+          onBlur={(e) => {
+            if (e.target.value !== view.note) saveEntry.mutate({ ...entry, note: e.target.value });
+          }}
+        />
+      </div>
+    </Page>
+  );
+}
+
+function AddTaskForm({ onAdd }: { onAdd: (title: string) => void }) {
+  const [title, setTitle] = useState('');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const t = title.trim();
+    if (!t) return;
+    onAdd(t);
+    setTitle('');
+  };
+  return (
+    <form className="add-row" onSubmit={submit}>
+      <input className="input" placeholder="Разова задача на цей день…" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <button className="btn btn-primary" disabled={!title.trim()}>Додати</button>
+    </form>
+  );
+}
+
+function FirstRun() {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="card" style={{ marginTop: 16 }}>
+      <div className="card-head"><h3>Почнімо</h3></div>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Шаблон дня — це набір повторюваних задач, що застосовується в обрані дні тижня (наприклад, «Будні» і «Вихідні»).
+      </p>
+      <div className="row" style={{ flexWrap: 'wrap' }}>
+        <Link to="/templates" className="btn btn-primary">Створити свій шаблон</Link>
+        <button
+          className="btn"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            await seedExample();
+            await qc.invalidateQueries();
+            setBusy(false);
+          }}
+        >
+          Додати приклад: Будні + Вихідні
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Бічна панель: дні поточного тижня (Пн–Нд) з кольором шаблону. */
+function WeekSidebar(props: {
+  date: ISODate;
+  today: ISODate;
+  templates: DayTemplate[];
+  current: DayTemplate | null;
+  onPick: (d: ISODate) => void;
+}) {
+  const monday = startOfISOWeek(fromISODate(props.date));
+  const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(monday, i)));
+  return (
+    <>
+      <div className="label" style={{ padding: '0 12px' }}>Цей тиждень</div>
+      <div className="side-list">
+        {days.map((d) => {
+          // Для вибраного дня беремо фактичний шаблон (з урахуванням ручного вибору),
+          // для інших — автоматичний за днем тижня.
+          const t = d === props.date ? props.current : resolveTemplate(d, props.templates, undefined).template;
+          return (
+            <button
+              key={d}
+              className={`side-item week-day${d === props.date ? ' active' : ''}${d === props.today ? ' is-today' : ''}`}
+              onClick={() => props.onPick(d)}
+            >
+              <span className="week-day__num" style={{ background: t?.color ?? 'var(--surface)' }}>
+                {fromISODate(d).getDate()}
+              </span>
+              <span>
+                <div className="side-item__title">{WEEKDAYS[weekdayOf(d) - 1].short}</div>
+                <div className="side-item__sub">{t?.name ?? 'без шаблону'}</div>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}

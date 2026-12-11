@@ -1,0 +1,92 @@
+/**
+ * Локальна реалізація: уся "база" — один JSON у localStorage.
+ * Використовується, коли не задано ключі Supabase. Дані живуть лише
+ * в цьому браузері, тож це режим для розробки/спроби, не для щоденного життя.
+ */
+import type { DayData, Repo } from './repo';
+import type { DayEntry, DayTemplate, Task, TaskCompletion, TemplateTask } from './types';
+
+interface LocalDb {
+  templates: DayTemplate[];
+  templateTasks: TemplateTask[];
+  completions: TaskCompletion[];
+  dayEntries: DayEntry[];
+  tasks: Task[];
+}
+
+const KEY = 'dusk-planner:v1';
+const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [] });
+
+function load(): LocalDb {
+  try {
+    return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+  } catch {
+    return empty();
+  }
+}
+
+/** Читає базу, дає її змінити й записує назад. */
+function update(fn: (db: LocalDb) => void): void {
+  const db = load();
+  fn(db);
+  localStorage.setItem(KEY, JSON.stringify(db));
+}
+
+function upsert<T>(list: T[], item: T, same: (a: T) => boolean): T[] {
+  const i = list.findIndex(same);
+  if (i === -1) return [...list, item];
+  const copy = [...list];
+  copy[i] = item;
+  return copy;
+}
+
+export const localRepo: Repo = {
+  mode: 'local',
+
+  async listTemplates() {
+    return load().templates;
+  },
+  async saveTemplate(t) {
+    update((db) => (db.templates = upsert(db.templates, t, (x) => x.id === t.id)));
+  },
+  async deleteTemplate(id) {
+    update((db) => {
+      db.templates = db.templates.filter((t) => t.id !== id);
+      db.templateTasks = db.templateTasks.filter((t) => t.templateId !== id);
+      db.dayEntries = db.dayEntries.map((e) => (e.templateId === id ? { ...e, templateId: null } : e));
+    });
+  },
+
+  async listTemplateTasks() {
+    return load().templateTasks;
+  },
+  async saveTemplateTask(t) {
+    update((db) => (db.templateTasks = upsert(db.templateTasks, t, (x) => x.id === t.id)));
+  },
+
+  async getDayData(date, overdueBefore): Promise<DayData> {
+    const db = load();
+    return {
+      completions: db.completions.filter((c) => c.date === date),
+      tasks: db.tasks.filter((t) => t.date === date),
+      overdue: overdueBefore ? db.tasks.filter((t) => t.date < overdueBefore && t.doneAt === null) : [],
+      entry: db.dayEntries.find((e) => e.date === date),
+    };
+  },
+  async setCompletion(templateTaskId, date, done) {
+    update((db) => {
+      db.completions = db.completions.filter((c) => !(c.templateTaskId === templateTaskId && c.date === date));
+      if (done) db.completions.push({ templateTaskId, date, doneAt: new Date().toISOString() });
+    });
+  },
+  async saveDayEntry(e) {
+    update((db) => (db.dayEntries = upsert(db.dayEntries, e, (x) => x.date === e.date)));
+  },
+
+  async saveTask(t) {
+    update((db) => (db.tasks = upsert(db.tasks, t, (x) => x.id === t.id)));
+  },
+  async deleteTask(id) {
+    update((db) => (db.tasks = db.tasks.filter((t) => t.id !== id)));
+  },
+};
