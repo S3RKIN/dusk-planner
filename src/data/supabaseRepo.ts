@@ -139,12 +139,30 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
   return res.data;
 }
 
+/**
+ * Supabase (PostgREST) віддає максимум 1000 рядків за запит, і робить це мовчки.
+ * Тому довгі списки читаємо сторінками. `order` — стабільний порядок (ключ таблиці),
+ * без нього сторінки могли б перекриватися.
+ */
+const PAGE = 1000;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function selectAll(make: () => any, order: string[]): Promise<Row[]> {
+  const out: Row[] = [];
+  for (let from = 0; ; from += PAGE) {
+    let q = make();
+    for (const col of order) q = q.order(col);
+    const rows = check(await q.range(from, from + PAGE - 1)) as Row[];
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
+}
+
 export function createSupabaseRepo(sb: SupabaseClient): Repo {
   return {
     mode: 'supabase',
 
     async listTemplates() {
-      return (check(await sb.from('day_templates').select('*')) as Row[]).map(templateFromRow);
+      return (await selectAll(() => sb.from('day_templates').select('*'), ['id'])).map(templateFromRow);
     },
     async saveTemplate(t) {
       check(await sb.from('day_templates').upsert(templateToRow(t)));
@@ -155,7 +173,7 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     },
 
     async listTemplateTasks() {
-      return (check(await sb.from('template_tasks').select('*')) as Row[]).map(templateTaskFromRow);
+      return (await selectAll(() => sb.from('template_tasks').select('*'), ['id'])).map(templateTaskFromRow);
     },
     async saveTemplateTask(t) {
       check(await sb.from('template_tasks').upsert(templateTaskToRow(t)));
@@ -193,12 +211,15 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     async saveTask(t) {
       check(await sb.from('tasks').upsert(taskToRow(t)));
     },
+    async listTasks() {
+      return (await selectAll(() => sb.from('tasks').select('*'), ['id'])).map(taskFromRow);
+    },
     async deleteTask(id) {
       check(await sb.from('tasks').delete().eq('id', id));
     },
 
     async listProjects() {
-      return (check(await sb.from('projects').select('*')) as Row[]).map(projectFromRow);
+      return (await selectAll(() => sb.from('projects').select('*'), ['id'])).map(projectFromRow);
     },
     async saveProject(p) {
       check(await sb.from('projects').upsert(projectToRow(p)));
@@ -209,7 +230,7 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     },
 
     async listSteps() {
-      return (check(await sb.from('project_steps').select('*')) as Row[]).map(stepFromRow);
+      return (await selectAll(() => sb.from('project_steps').select('*'), ['id'])).map(stepFromRow);
     },
     async saveSteps(steps) {
       if (steps.length) check(await sb.from('project_steps').upsert(steps.map(stepToRow)));
@@ -220,7 +241,7 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     },
 
     async listStepCompletions() {
-      const rows = check(await sb.from('step_completions').select('*')) as Row[];
+      const rows = await selectAll(() => sb.from('step_completions').select('*'), ['step_id', 'date']);
       return rows.map((r) => ({ stepId: r.step_id as string, date: r.date as string, doneAt: r.done_at as string }));
     },
     async setStepCompletion(stepId, date, done) {
@@ -229,15 +250,15 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     },
 
     async listDayEntriesBetween(from, to) {
-      const rows = check(await sb.from('day_entries').select('*').gte('date', from).lte('date', to)) as Row[];
+      const rows = await selectAll(() => sb.from('day_entries').select('*').gte('date', from).lte('date', to), ['date']);
       return rows.map(entryFromRow);
     },
     async listCompletionsBetween(from, to) {
-      const rows = check(await sb.from('task_completions').select('*').gte('date', from).lte('date', to)) as Row[];
+      const rows = await selectAll(() => sb.from('task_completions').select('*').gte('date', from).lte('date', to), ['template_task_id', 'date']);
       return rows.map(completionFromRow);
     },
     async listGoals() {
-      return (check(await sb.from('goals').select('*')) as Row[]).map(goalFromRow);
+      return (await selectAll(() => sb.from('goals').select('*'), ['id'])).map(goalFromRow);
     },
     async saveGoal(g) {
       check(await sb.from('goals').upsert(goalToRow(g)));
@@ -247,7 +268,7 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     },
 
     async listWidgets() {
-      const rows = check(await sb.from('dashboard_widgets').select('*')) as Row[];
+      const rows = await selectAll(() => sb.from('dashboard_widgets').select('*'), ['id']);
       return rows.map((r) => ({ id: r.id as string, sort: r.sort as number, config: r.config as DashboardWidget['config'] }));
     },
     async saveWidgets(widgets) {

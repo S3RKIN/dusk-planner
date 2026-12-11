@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { repo, supabase } from '../data';
+import { repo } from '../data';
 import './AppShell.css';
 import { useNetwork } from '../hooks/useNetwork';
 import { Toasts } from './Toasts';
-import { IconChart, IconLogout, IconPlan, IconProject, IconSun, IconTemplate } from './icons';
+import { IconChart, IconGear, IconPlan, IconProject, IconSun, IconTemplate } from './icons';
 
 /** Розділи застосунку. */
 const NAV = [
@@ -51,11 +51,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               {repo.mode === 'supabase' ? 'синхронізація' : 'локальний режим'}
             </span>
           )}
-          {supabase && (
-            <button className="btn btn-ghost btn-icon" title="Вийти" onClick={() => supabase!.auth.signOut()}>
-              <IconLogout />
-            </button>
-          )}
+          <NavLink to="/settings" className="btn btn-ghost btn-icon" title="Налаштування" aria-label="Налаштування">
+            <IconGear />
+          </NavLink>
         </div>
       </header>
 

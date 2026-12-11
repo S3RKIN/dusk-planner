@@ -97,6 +97,9 @@ export const localRepo: Repo = {
   async saveTask(t) {
     update((db) => (db.tasks = upsert(db.tasks, t, (x) => x.id === t.id)));
   },
+  async listTasks() {
+    return load().tasks;
+  },
   async deleteTask(id) {
     update((db) => (db.tasks = db.tasks.filter((t) => t.id !== id)));
   },

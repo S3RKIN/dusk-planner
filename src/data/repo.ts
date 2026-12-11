@@ -33,6 +33,8 @@ export interface Repo {
   setCompletion(templateTaskId: string, date: ISODate, done: boolean): Promise<void>;
   saveDayEntry(e: DayEntry): Promise<void>;
 
+  /** Усі разові задачі (для експорту). */
+  listTasks(): Promise<Task[]>;
   saveTask(t: Task): Promise<void>;
   deleteTask(id: string): Promise<void>;
 

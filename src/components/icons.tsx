@@ -23,3 +23,5 @@ export const IconCalendar = (p: P) => <Svg {...p} d="M0 1h8v7H0zM1 3v4h6V3zM2 0h
 export const IconArchive = (p: P) => <Svg {...p} d="M0 0h8v3H0zM1 3h6v5H1zM3 4v1h2V4z" />;
 export const IconPencil = (p: P) => <Svg {...p} d="M5 0h1v1h1v1h1v1H7v1H6v1H5v1H4v1H3v1H0V5h1V4h1V3h1V2h1V1h1zM1 6v1h1V6z" />;
 export const IconRepeat = (p: P) => <Svg {...p} d="M1 1h5v1h1v1H6v1H5V3H2v2H1zM6 4h1v3H2v-1H1V5h1v1h1v1h3z" />;
+export const IconGear = (p: P) => <Svg {...p} d="M3 0h2v1h1v1h1v1h1v2H7v1H6v1H5v1H3V7H2V6H1V5H0V3h1V2h1V1h1zM3 3v2h2V3z" />;
+export const IconDownload = (p: P) => <Svg {...p} d="M3 0h2v4h2v1H6v1H5v1H3V6H2V5H1V4h2zM0 7h8v1H0z" />;
