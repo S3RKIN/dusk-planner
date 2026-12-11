@@ -19,7 +19,7 @@ npm run build      # продакшн-збірка в dist/
 
 1. Створи проєкт на supabase.com.
 2. SQL Editor → по черзі встав і запусти (Run) кожен файл з `supabase/migrations/` за номером:
-   `001_day_templates.sql`, `002_task_time.sql`, `003_projects.sql`, `004_step_schedule.sql`, `005_goals.sql`, `006_linked_goals.sql`, …
+   `001_day_templates.sql`, `002_task_time.sql`, `003_projects.sql`, `004_step_schedule.sql`, `005_goals.sql`, `006_linked_goals.sql`, `007_dashboard.sql`, …
 3. Project Settings → API: скопіюй `Project URL` і `anon public` key у `.env`
    (за зразком `.env.example`). Anon key не секретний — дані захищає RLS.
 4. Authentication → Sign In / Providers → Email: для зручності можна вимкнути
@@ -64,5 +64,5 @@ supabase/migrations/  SQL-схема з RLS
 - [x] 2. Проєкти з підзадачами і прогресом
 - [x] 2.5. Кроки проєктів з розкладом (кількість, дні, час)
 - [x] 3. Плани: цілі кварталу → місяця → тижня з прив'язкою; типи: галочка, лічильник, авто з повторюваної задачі, із цілей нижчого рівня
-- [ ] 4. Дашборд і власні показники
+- [x] 4. Дашборд: віджети прогресу періодів (час і цілі окремо), задачі, серії, графік виконання днів, проєкти
 - [ ] 5. Полірування, деплой, офлайн

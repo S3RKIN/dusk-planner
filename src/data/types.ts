@@ -144,3 +144,28 @@ export interface Goal {
   carriedFrom: string | null;
   sort: number;
 }
+
+/** Вікно часу для показника: поточний період або останні N днів (включно з сьогодні). */
+export type MetricWindow = 'week' | 'month' | 'quarter' | 'year' | 'last7' | 'last30' | 'last90';
+
+/**
+ * Налаштування віджета дашборда. Дашборд — це список таких віджетів, які ти сам
+ * додаєш, налаштовуєш і переставляєш; зберігаються в базі, тож однакові на всіх пристроях.
+ */
+export type WidgetConfig =
+  /** Прогрес періоду: скільки часу минуло і/або скільки цілей досягнуто — два незалежні показники. */
+  | { kind: 'period'; period: 'year' | 'quarter' | 'month' | 'week' | 'day'; showTime: boolean; showGoals: boolean }
+  /** Скільки разів виконано повторювану задачу за вікно (опційно — з метою). */
+  | { kind: 'taskCount'; taskIds: string[]; window: MetricWindow; target: number | null }
+  /** Серія: скільки запланованих днів поспіль задачу виконано. */
+  | { kind: 'streak'; taskIds: string[] }
+  /** Середнє виконання повторюваних задач по днях + міні-графік. */
+  | { kind: 'dayRate'; window: 'last7' | 'last30' | 'last90' }
+  /** Прогрес проєкту. */
+  | { kind: 'project'; projectId: string };
+
+export interface DashboardWidget {
+  id: string;
+  sort: number;
+  config: WidgetConfig;
+}

@@ -11,7 +11,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { repo } from '../data';
 import type { DayData } from '../data/repo';
-import type { DayEntry, DayTemplate, Goal, ISODate, Project, ProjectStep, StepCompletion, Task, TemplateTask } from '../data/types';
+import type { DashboardWidget, DayEntry, DayTemplate, Goal, ISODate, Project, ProjectStep, StepCompletion, Task, TemplateTask } from '../data/types';
 import { buildDayView, type DayItem } from '../lib/dayList';
 import { todayISO } from '../lib/dates';
 import { leavesOf } from '../lib/projectTree';
@@ -25,6 +25,7 @@ export const keys = {
   steps: ['steps'] as const,
   stepCompletions: ['stepCompletions'] as const,
   goals: ['goals'] as const,
+  widgets: ['widgets'] as const,
   /** Виконання повторюваних задач за діапазон — для цілей "N разів за тиждень". */
   rangeCompletions: (from: ISODate, to: ISODate) => ['rangeCompletions', from, to] as const,
   allRangeCompletions: ['rangeCompletions'] as const,
@@ -41,6 +42,7 @@ export const useProjects = () => useQuery({ queryKey: keys.projects, queryFn: ()
 export const useSteps = () => useQuery({ queryKey: keys.steps, queryFn: () => repo.listSteps() });
 export const useStepCompletions = () =>
   useQuery({ queryKey: keys.stepCompletions, queryFn: () => repo.listStepCompletions() });
+export const useWidgets = () => useQuery({ queryKey: keys.widgets, queryFn: () => repo.listWidgets() });
 export const useGoals = () => useQuery({ queryKey: keys.goals, queryFn: () => repo.listGoals() });
 export const useRangeCompletions = (from: ISODate, to: ISODate) =>
   useQuery({ queryKey: keys.rangeCompletions(from, to), queryFn: () => repo.listCompletionsBetween(from, to) });
@@ -302,5 +304,24 @@ export function useDeleteGoal() {
     mutationFn: (id) => repo.deleteGoal(id),
     affects: () => [[...keys.goals]],
     optimistic: (qc, id) => qc.setQueryData<Goal[]>(keys.goals, (l) => (l ?? []).filter((g) => g.id !== id)),
+  });
+}
+
+// ───────────── Дашборд ─────────────
+
+/** Зберегти віджети (увесь змінений список — напр. після перестановки). */
+export function useSaveWidgets() {
+  return useOptimistic<DashboardWidget[]>({
+    mutationFn: (ws) => repo.saveWidgets(ws),
+    affects: () => [[...keys.widgets]],
+    optimistic: (qc, ws) => qc.setQueryData<DashboardWidget[]>(keys.widgets, (l) => ws.reduce((acc, w) => upsertById(acc, w), l ?? [])),
+  });
+}
+
+export function useDeleteWidget() {
+  return useOptimistic<string>({
+    mutationFn: (id) => repo.deleteWidget(id),
+    affects: () => [[...keys.widgets]],
+    optimistic: (qc, id) => qc.setQueryData<DashboardWidget[]>(keys.widgets, (l) => (l ?? []).filter((w) => w.id !== id)),
   });
 }

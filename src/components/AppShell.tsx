@@ -4,13 +4,13 @@ import { repo, supabase } from '../data';
 import './AppShell.css';
 import { IconChart, IconLogout, IconPlan, IconProject, IconSun, IconTemplate } from './icons';
 
-/** Розділи застосунку. `soon: true` — з'являться на наступних етапах. */
+/** Розділи застосунку. */
 const NAV = [
   { to: '/', label: 'Сьогодні', icon: IconSun, end: true },
   { to: '/templates', label: 'Шаблони', icon: IconTemplate },
   { to: '/projects', label: 'Проєкти', icon: IconProject },
   { to: '/plans', label: 'Плани', icon: IconPlan },
-  { to: '/dashboard', label: 'Дашборд', icon: IconChart, soon: true },
+  { to: '/dashboard', label: 'Дашборд', icon: IconChart },
 ];
 
 export function Logo() {
@@ -32,17 +32,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo /> Dusk
         </NavLink>
         <nav className="tabs">
-          {NAV.map((n) =>
-            n.soon ? (
-              <span key={n.to} className="tab soon" title="Наступні етапи">
-                <n.icon /> {n.label} <span className="soon-badge">скоро</span>
-              </span>
-            ) : (
-              <NavLink key={n.to} to={n.to} end={n.end} className="tab">
-                <n.icon /> {n.label}
-              </NavLink>
-            ),
-          )}
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.end} className="tab">
+              <n.icon /> {n.label}
+            </NavLink>
+          ))}
         </nav>
         <div className="topbar__right">
           <span className={`label mode-badge${repo.mode === 'supabase' ? ' synced' : ''}`}>
@@ -59,19 +53,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="shell__main">{children}</main>
 
       <nav className="bottom-nav">
-        {NAV.map((n) =>
-          n.soon ? (
-            <span key={n.to} className="soon">
-              <n.icon size={20} />
-              {n.label}
-            </span>
-          ) : (
-            <NavLink key={n.to} to={n.to} end={n.end}>
-              <n.icon size={20} />
-              {n.label}
-            </NavLink>
-          ),
-        )}
+        {NAV.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.end}>
+            <n.icon size={20} />
+            {n.label}
+          </NavLink>
+        ))}
       </nav>
     </div>
   );

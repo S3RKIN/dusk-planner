@@ -8,7 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DayData, Repo } from './repo';
-import type { DayEntry, DayTemplate, Goal, GoalKind, GoalPeriod, Project, ProjectStep, StepSchedule, Task, TaskCompletion, TemplateTask, Weekday } from './types';
+import type { DashboardWidget, DayEntry, DayTemplate, Goal, GoalKind, GoalPeriod, Project, ProjectStep, StepSchedule, Task, TaskCompletion, TemplateTask, Weekday } from './types';
 
 // ── перетворювачі рядок БД ⇄ доменний тип ──
 type Row = Record<string, unknown>;
@@ -240,6 +240,17 @@ export function createSupabaseRepo(sb: SupabaseClient): Repo {
     },
     async deleteGoal(id) {
       check(await sb.from('goals').delete().eq('id', id));
+    },
+
+    async listWidgets() {
+      const rows = check(await sb.from('dashboard_widgets').select('*')) as Row[];
+      return rows.map((r) => ({ id: r.id as string, sort: r.sort as number, config: r.config as DashboardWidget['config'] }));
+    },
+    async saveWidgets(widgets) {
+      if (widgets.length) check(await sb.from('dashboard_widgets').upsert(widgets.map((w) => ({ id: w.id, sort: w.sort, config: w.config }))));
+    },
+    async deleteWidget(id) {
+      check(await sb.from('dashboard_widgets').delete().eq('id', id));
     },
   };
 }

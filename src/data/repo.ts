@@ -9,7 +9,7 @@
  * тому "створити" і "оновити" — одна операція, а нові об'єкти можна
  * одразу показати в інтерфейсі, не чекаючи відповіді сервера.
  */
-import type { DayEntry, DayTemplate, Goal, ISODate, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
+import type { DashboardWidget, DayEntry, DayTemplate, Goal, ISODate, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
 
 export interface DayData {
   completions: TaskCompletion[];
@@ -59,4 +59,10 @@ export interface Repo {
   listGoals(): Promise<Goal[]>;
   saveGoal(g: Goal): Promise<void>;
   deleteGoal(id: string): Promise<void>;
+
+  /** Віджети дашборда. Порожній список — показуємо стандартний набір. */
+  listWidgets(): Promise<DashboardWidget[]>;
+  /** Зберегти весь список (після додавання, зміни чи перестановки). */
+  saveWidgets(widgets: DashboardWidget[]): Promise<void>;
+  deleteWidget(id: string): Promise<void>;
 }

@@ -19,6 +19,7 @@ import {
   shiftPeriod,
   type GoalProgress,
 } from '../lib/goals';
+import { taskGroups } from '../lib/taskGroups';
 import { IconClose, IconPencil, IconPlan, IconRepeat, IconRight, IconTrash } from './icons';
 import { InlineText } from './InlineText';
 import { ProgressBar } from './ProgressBar';
@@ -203,20 +204,6 @@ export function GoalRow({ goal, data, compact }: { goal: Goal; data: PeriodGoals
   );
 }
 
-/**
- * Повторювані задачі, згруповані за назвою: "Зарядка" з шаблонів "Будні" і "Вихідні" — один пункт,
- * і ціль рахує виконання обох.
- */
-function taskGroups(tasks: TemplateTask[]): { title: string; ids: string[] }[] {
-  const map = new Map<string, { title: string; ids: string[] }>();
-  for (const t of tasks.filter((x) => !x.archivedAt)) {
-    const key = t.title.trim().toLowerCase();
-    const g = map.get(key) ?? { title: t.title.trim(), ids: [] };
-    g.ids.push(t.id);
-    map.set(key, g);
-  }
-  return [...map.values()].sort((a, b) => a.title.localeCompare(b.title, 'uk'));
-}
 
 /** Форма цілі (нова або чернетка існуючої). Зміни застосовуються лише кнопкою. */
 export function GoalForm(props: {

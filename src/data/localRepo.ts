@@ -5,7 +5,7 @@
  */
 import type { DayData, Repo } from './repo';
 import { subtreeIds } from '../lib/projectTree';
-import type { DayEntry, DayTemplate, Goal, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
+import type { DashboardWidget, DayEntry, DayTemplate, Goal, Project, ProjectStep, StepCompletion, Task, TaskCompletion, TemplateTask } from './types';
 
 interface LocalDb {
   templates: DayTemplate[];
@@ -17,10 +17,11 @@ interface LocalDb {
   steps: ProjectStep[];
   stepCompletions: StepCompletion[];
   goals: Goal[];
+  widgets: DashboardWidget[];
 }
 
 const KEY = 'dusk-planner:v1';
-const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [], projects: [], steps: [], stepCompletions: [], goals: [] });
+const empty = (): LocalDb => ({ templates: [], templateTasks: [], completions: [], dayEntries: [], tasks: [], projects: [], steps: [], stepCompletions: [], goals: [], widgets: [] });
 
 function load(): LocalDb {
   try {
@@ -157,5 +158,17 @@ export const localRepo: Repo = {
       // як у Supabase (on delete set null): перенесені й прив'язані цілі лишаються, але без посилання
       db.goals = db.goals.map((g) => ({ ...g, carriedFrom: g.carriedFrom === id ? null : g.carriedFrom, parentId: g.parentId === id ? null : g.parentId }));
     });
+  },
+
+  async listWidgets() {
+    return load().widgets;
+  },
+  async saveWidgets(widgets) {
+    update((db) => {
+      for (const w of widgets) db.widgets = upsert(db.widgets, w, (x) => x.id === w.id);
+    });
+  },
+  async deleteWidget(id) {
+    update((db) => (db.widgets = db.widgets.filter((w) => w.id !== id)));
   },
 };
