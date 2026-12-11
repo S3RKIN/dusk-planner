@@ -375,7 +375,7 @@ function WeekSidebar(props: {
 function WeekGoalsBlock({ date }: { date: ISODate }) {
   const start = weekStartOf(date);
   const week = useWeekGoals(start);
-  const href = start === weekStartOf(todayISO()) ? '/plans' : `/plans/week/${start}`;
+  const href = start === weekStartOf(todayISO()) ? '/plans' : `/plans/week/${start}`; // /plans/:period/:start
   if (week.isLoading) return null;
   return (
     <>
@@ -395,7 +395,7 @@ function WeekGoalsBlock({ date }: { date: ISODate }) {
         ) : (
           <>
             {week.goals.map((g) => (
-              <GoalRow key={g.id} goal={g} week={week} compact />
+              <GoalRow key={g.id} goal={g} data={week} compact />
             ))}
             <Link to={href} className="btn btn-ghost goals-more">Усі цілі тижня →</Link>
           </>

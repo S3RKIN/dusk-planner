@@ -154,7 +154,8 @@ export const localRepo: Repo = {
     update((db) => {
       db.goals = db.goals.filter((g) => g.id !== id);
       // перенесені копії лишаються, але вже без посилання на видалену ціль
-      db.goals = db.goals.map((g) => (g.carriedFrom === id ? { ...g, carriedFrom: null } : g));
+      // як у Supabase (on delete set null): перенесені й прив'язані цілі лишаються, але без посилання
+      db.goals = db.goals.map((g) => ({ ...g, carriedFrom: g.carriedFrom === id ? null : g.carriedFrom, parentId: g.parentId === id ? null : g.parentId }));
     });
   },
 };

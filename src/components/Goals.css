@@ -136,3 +136,11 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+
+.goal__parent {
+  color: var(--accent-hover);
+  text-decoration: none;
+}
+.goal__parent:hover {
+  text-decoration: underline;
+}

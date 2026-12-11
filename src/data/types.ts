@@ -110,16 +110,17 @@ export interface StepCompletion {
   doneAt: string;
 }
 
-/** Період цілі. Інтерфейс поки є лише для тижня; місяць і квартал додаються на тій самій моделі. */
+/** Період цілі. Ланцюжок: квартал → місяць → тиждень (через parentId). */
 export type GoalPeriod = 'week' | 'month' | 'quarter';
 
 /**
  * Тип цілі:
  *  - check: проста галочка "досягнуто / ні";
  *  - counter: лічильник "N з M", змінюється кнопками +/−;
- *  - recurring: рахується сама — скільки разів за період відмічено повторювані задачі templateTaskIds.
+ *  - recurring: рахується сама — скільки разів за період відмічено повторювані задачі templateTaskIds;
+ *  - linked: рахується сама — скільки прив'язаних цілей нижчого рівня досягнуто (для місяця й кварталу).
  */
-export type GoalKind = 'check' | 'counter' | 'recurring';
+export type GoalKind = 'check' | 'counter' | 'recurring' | 'linked';
 
 export interface Goal {
   id: string;
@@ -137,7 +138,7 @@ export interface Goal {
   templateTaskIds: string[];
   /** Коли досягнуто (check). */
   doneAt: string | null;
-  /** Ціль вищого рівня (тиждень → місяць → квартал); стане в пригоді в наступних частинах етапу 3. */
+  /** Ціль вищого рівня, до якої веде ця: тиждень → місяць, місяць → квартал. */
   parentId: string | null;
   /** З якої цілі перенесено (кнопка "перенести на наступний тиждень"). */
   carriedFrom: string | null;

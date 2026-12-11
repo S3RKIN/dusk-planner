@@ -18,7 +18,7 @@ export function App() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:id" element={<ProjectsPage />} />
           <Route path="/plans" element={<PlansPage />} />
-          <Route path="/plans/week/:start" element={<PlansPage />} />
+          <Route path="/plans/:period/:start" element={<PlansPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppShell>

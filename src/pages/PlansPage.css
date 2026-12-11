@@ -111,3 +111,52 @@
     font-size: 11px;
   }
 }
+
+/* ── перемикач рівня ── */
+.segmented.plans-switch {
+  margin-bottom: 14px;
+}
+.plans-switch button {
+  min-width: 96px;
+}
+
+/* ── плитки тижнів місяця / місяців кварталу ── */
+.sub-periods {
+  display: grid;
+  gap: 8px;
+}
+.sub-periods--week {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+.sub-periods--month {
+  grid-template-columns: repeat(3, 1fr);
+}
+.sub-periods__goals {
+  margin: 2px 0 0;
+  padding: 0 0 0 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.sub-periods__goals li {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.week-head__title .label a {
+  color: inherit;
+}
+.week-head__title .label a:hover {
+  color: var(--text);
+}
+@media (max-width: 760px) {
+  .sub-periods--month {
+    grid-template-columns: 1fr;
+  }
+  .segmented.plans-switch {
+    display: flex; /* .segmented.plans-switch сильніше за глобальний .segmented */
+  }
+  .plans-switch button {
+    flex: 1;
+    min-width: 0;
+  }
+}
