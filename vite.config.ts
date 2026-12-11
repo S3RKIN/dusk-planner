@@ -8,6 +8,8 @@ export default defineConfig({
     // PWA: маніфест (іконка, назва, кольори) + service worker, що кешує сам застосунок.
     VitePWA({
       registerType: 'autoUpdate',
+      // кешуємо також шрифти й картинки — щоб застосунок повністю відкривався офлайн
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2}'], navigateFallback: '/index.html' },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Dusk Planner',

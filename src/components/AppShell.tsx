@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { repo, supabase } from '../data';
 import './AppShell.css';
+import { useNetwork } from '../hooks/useNetwork';
+import { Toasts } from './Toasts';
 import { IconChart, IconLogout, IconPlan, IconProject, IconSun, IconTemplate } from './icons';
 
 /** Розділи застосунку. */
@@ -25,6 +27,7 @@ export function Logo() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const net = useNetwork();
   return (
     <div className="shell">
       <header className="topbar">
@@ -39,9 +42,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="topbar__right">
-          <span className={`label mode-badge${repo.mode === 'supabase' ? ' synced' : ''}`}>
-            {repo.mode === 'supabase' ? 'синхронізація' : 'локальний режим'}
-          </span>
+          {repo.mode === 'supabase' && (!net.online || net.pending > 0) ? (
+            <span className="label mode-badge offline" title="Зміни збережуться на сервері, щойно з'явиться інтернет. Не виходь з акаунта до того.">
+              офлайн{net.pending > 0 && ` · ${net.pending} в черзі`}
+            </span>
+          ) : (
+            <span className={`label mode-badge${repo.mode === 'supabase' ? ' synced' : ''}`}>
+              {repo.mode === 'supabase' ? 'синхронізація' : 'локальний режим'}
+            </span>
+          )}
           {supabase && (
             <button className="btn btn-ghost btn-icon" title="Вийти" onClick={() => supabase!.auth.signOut()}>
               <IconLogout />
@@ -51,6 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="shell__main">{children}</main>
+      <Toasts />
 
       <nav className="bottom-nav">
         {NAV.map((n) => (

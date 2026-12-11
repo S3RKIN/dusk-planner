@@ -1,3 +1,4 @@
+import { notify } from '../lib/notify';
 import { useQueryClient } from '@tanstack/react-query';
 import { addDays, startOfISOWeek } from 'date-fns';
 import { useState, type FormEvent } from 'react';
@@ -321,7 +322,11 @@ function FirstRun() {
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            await seedExample();
+            try {
+              await seedExample();
+            } catch (e) {
+              notify(`Не вдалося додати приклад: ${e instanceof Error ? e.message : e}`);
+            }
             await qc.invalidateQueries();
             setBusy(false);
           }}
