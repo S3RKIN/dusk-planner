@@ -97,7 +97,7 @@ export function SettingsPage() {
           <label className="row settings__toggle">
             <input type="checkbox" checked={theme.particles} onChange={(e) => setTheme({ particles: e.target.checked })} />
             Анімація частинок
-            <span className="muted">(світлячки в «Літо: ніч», листя в «Осені», дощ у «Дощі», сніг у «Зимі», пелюстки в «Сакурі» і «Японії», іскри в «Бурштин: багаття»)</span>
+            <span className="muted">(світлячки в «Літо: ніч», листя в «Осені», дощ у «Дощі», сніг у «Зимі», пелюстки в «Сакурі» і «Японії», іскри в «Бурштин: багаття», спори й бульбашки в «Глибині»)</span>
           </label>
           <label className="row settings__toggle settings__toggle--sub">
             <input

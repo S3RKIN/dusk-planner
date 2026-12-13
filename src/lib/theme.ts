@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -30,6 +30,12 @@ export const THEMES: ThemeInfo[] = [
   { id: 'rain', name: 'Дощ', hint: 'Злива, калюжі й теплий ліхтар', barColor: '#011f38', swatches: ['#012a4a', '#01497c', '#2c7da0', '#61a5c2', '#a9d6e5'], particles: 'rain' },
   { id: 'sage', name: 'Шавлія', hint: 'Приглушені сіро-зелені відтінки', barColor: '#1f2a30', swatches: ['#2f3e46', '#354f52', '#52796f', '#84a98c', '#cad2c5'] },
   { id: 'deep', name: 'Глибина', hint: 'Бірюзові глибини й фіолетова ніч', barColor: '#191d30', swatches: ['#006466', '#144552', '#212f45', '#3e1f47', '#4d194d'] },
+  // варіанти "Глибини" з живими пейзажами — щоб обрати, які лишити
+  { id: 'deep-fungi', name: 'Глибина: грибний ліс', hint: 'Гігантські світні гриби й спори в повітрі', barColor: '#191d30', swatches: ['#12081f', '#3e1f47', '#0b6e70', '#17c3b2', '#7ff5e6'], particles: 'spores' },
+  { id: 'deep-sea', name: 'Глибина: глибоке море', hint: 'Промені крізь воду, медузи й бульбашки', barColor: '#191d30', swatches: ['#1f8a8f', '#0a2d47', '#16a37f', '#9b4dca', '#c18ef0'], particles: 'bubbles' },
+  { id: 'deep-aurora', name: 'Глибина: північне сяйво', hint: 'Сяйво над фіордом і будиночок з вогником', barColor: '#191d30', swatches: ['#03050f', '#0a1430', '#3ff5c8', '#aa6ee6', '#ffc46b'] },
+  { id: 'deep-waves', name: 'Глибина: світні хвилі', hint: 'Нічний пляж, хвилі спалахують бірюзовим', barColor: '#191d30', swatches: ['#03050f', '#23194a', '#101a3a', '#3ff5e0', '#e8f4ff'] },
+  { id: 'deep-crystal', name: 'Глибина: кришталева печера', hint: 'Кристали, підземне озеро й краплі', barColor: '#191d30', swatches: ['#05030c', '#1d1236', '#7ff5e6', '#9b4dca', '#e3a6ff'] },
   { id: 'pastel', name: 'Пастель', hint: 'Світла: рожевий, лаванда, блакить', barColor: '#f8f1ff', swatches: ['#ffcbf2', '#ecbcfd', '#deaaff', '#d0d1ff', '#c0fdff'] },
   { id: 'latte', name: 'Латте', hint: 'Світла: вершки, карамель, кориця', barColor: '#f4ece4', swatches: ['#ede0d4', '#e6ccb2', '#ddb892', '#b08968', '#7f5539', '#9c6644'] },
   { id: 'sakura', name: 'Сакура', hint: 'Світла: ніжні рожеві відтінки й пелюстки', barColor: '#fff3f6', swatches: ['#ffe5ec', '#ffc2d1', '#ffb3c6', '#ff8fab', '#fb6f92'], particles: 'petals' },

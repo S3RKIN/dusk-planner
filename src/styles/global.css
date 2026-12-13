@@ -528,6 +528,50 @@ select.input {
   0% { opacity: 1; }
   33.3%, 100% { opacity: 0; }
 }
+/* "Глибина": плавна зміна трьох кадрів (сяйво, промені, хвилі) */
+.scene-fade3 {
+  animation: scene-fade3 9s ease-in-out infinite;
+  opacity: 0;
+}
+.scene-fade3--1 { animation-delay: -3s; }
+.scene-fade3--2 { animation-delay: -6s; }
+@keyframes scene-fade3 {
+  0%, 100% { opacity: 0; }
+  16%, 33% { opacity: 1; }
+  50% { opacity: 0; }
+}
+/* водорості: три кадри гойдання, повільно */
+.scene-slow3 {
+  animation: scene-cycle3 3.6s steps(1, end) infinite;
+  opacity: 0;
+}
+.scene-slow3--1 { animation-delay: -1.2s; }
+.scene-slow3--2 { animation-delay: -2.4s; }
+/* медузи: повільно спливають і опускаються */
+.scene-float {
+  animation: scene-float 7s ease-in-out infinite alternate;
+}
+.scene-float--1 { animation-duration: 9s; animation-delay: -3s; }
+.scene-float--2 { animation-duration: 8s; animation-delay: -5s; }
+@keyframes scene-float {
+  from { transform: translate(0, 2px); }
+  to { transform: translate(3px, -4px); }
+}
+.scene-breathe--late { animation-delay: -4.5s; }
+.scene-sparkle--late { animation-delay: -3s; }
+/* крапля: падає зі сталактита в озеро, потім пауза */
+.scene-drip {
+  animation: scene-drip 5s ease-in infinite;
+  opacity: 0;
+}
+.scene-drip--1 { animation-duration: 7s; animation-delay: -2s; }
+.scene-drip--2 { animation-duration: 6s; animation-delay: -4s; }
+@keyframes scene-drip {
+  0% { opacity: 0; transform: translate(0, 0); }
+  5% { opacity: 1; transform: translate(0, 0); }
+  30% { opacity: 1; transform: translate(0, 25px); }
+  31%, 100% { opacity: 0; transform: translate(0, 25px); }
+}
 /* промінь маяка: то вліво, то вправо, з плавним наростанням */
 .scene-beam {
   animation: scene-beam 8s ease-in-out infinite;
@@ -553,13 +597,13 @@ select.input {
   100% { opacity: 0; transform: translate(-26px, 13px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene-windows, .scene-blink, .scene-beam, .scene-meteor {
+  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip {
     animation: none;
   }
-  .scene-cycle3--1, .scene-cycle3--2 {
+  .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
     animation: none;
   }
-  .scene-cycle3--0 {
+  .scene-cycle3--0, .scene-fade3--0, .scene-slow3--0 {
     animation: none;
     opacity: 1;
   }
@@ -605,6 +649,7 @@ select.input {
 [data-theme='summer2'] .hero::before,
 [data-theme='summerNight'] .hero::before,
 [data-theme^='amber-'] .hero::before,
+[data-theme^='deep-'] .hero::before,
 [data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
@@ -612,6 +657,7 @@ select.input {
   [data-theme='summer2'] .hero::before,
   [data-theme='summerNight'] .hero::before,
   [data-theme^='amber-'] .hero::before,
+  [data-theme^='deep-'] .hero::before,
   [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }
