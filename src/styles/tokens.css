@@ -331,3 +331,28 @@
   --ok: #7ee0b0;
   --bg-rgb: 1 31 56;
 }
+
+/* Літо: рожево-лавандовий захід над озером; світла тема, зелений — від літнього листя */
+[data-theme='summer'] {
+  --bg: #fbf0f3;
+  --bg-elev: #fdf6f8;
+  --surface: #ffffff;
+  --surface-hover: #f9e6ee;
+  --border: #f1d3df;
+  --border-strong: #e5b5c8;
+  --text: #3a2a35;
+  --text-muted: #7a5f6e;
+  --text-faint: #b296a5;
+  --accent: #c9557f;
+  --accent-hover: #b84870;
+  --accent-soft: rgba(201, 85, 127, 0.12);
+  --accent-2: #f6b38f;
+  --sun: #4f7a3a; /* час задач: зелений, як літнє листя */
+  --sun-deep: #3f6a2c;
+  --danger: #d23a4a;
+  --danger-soft: rgba(210, 58, 74, 0.1);
+  --dusk-pink: #e3a6cf;
+  --ok: #3f8f5a;
+  --bg-rgb: 251 240 243;
+  --scheme: light;
+}
