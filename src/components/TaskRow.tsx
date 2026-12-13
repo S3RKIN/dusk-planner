@@ -26,7 +26,7 @@ export function Check({ title, done, onToggle }: { title: string; done: boolean;
     <button type="button" role="checkbox" aria-checked={done} aria-label={title} className="task-row__check" onClick={onToggle}>
       {done && (
         <svg width="12" height="12" viewBox="0 0 6 6" shapeRendering="crispEdges" aria-hidden>
-          <path d="M0 3h1v1H0zM1 4h1v1H1zM2 3h1v1H2zM3 2h1v1H3zM4 1h1v1H4zM5 0h1v1H5z" fill="#fff" />
+          <path d="M0 3h1v1H0zM1 4h1v1H1zM2 3h1v1H2zM3 2h1v1H3zM4 1h1v1H4zM5 0h1v1H5z" style={{ fill: 'var(--on-accent)' }} />
         </svg>
       )}
     </button>
