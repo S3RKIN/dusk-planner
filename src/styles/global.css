@@ -608,13 +608,13 @@ select.input {
 }
 .scene-flow--1 { animation-delay: -0.3s; }
 .scene-flow--2 { animation-delay: -0.6s; }
-/* крила вітряка: три кадри повороту */
-.scene-spin {
-  animation: scene-cycle3 1.5s steps(1, end) infinite;
-  opacity: 0;
+/* крила вітряка: плавне обертання навколо осі (вісь задана в style самого елемента) */
+.scene-rotate {
+  animation: scene-rotate 14s linear infinite;
 }
-.scene-spin--1 { animation-delay: -0.5s; }
-.scene-spin--2 { animation-delay: -1s; }
+@keyframes scene-rotate {
+  to { transform: rotate(360deg); }
+}
 /* промінь маяка: то вліво, то вправо, з плавним наростанням */
 .scene-beam {
   animation: scene-beam 8s ease-in-out infinite;
@@ -640,10 +640,10 @@ select.input {
   100% { opacity: 0; transform: translate(-26px, 13px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob {
+  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate {
     animation: none;
   }
-  .scene-spin--1, .scene-spin--2, .scene-flow--1, .scene-flow--2, .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
+  .scene-flow--1, .scene-flow--2, .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
     animation: none;
   }
   .scene-cycle3--0, .scene-fade3--0, .scene-slow3--0 {

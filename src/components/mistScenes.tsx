@@ -6,7 +6,7 @@
  */
 import type { ReactElement } from 'react';
 import { type Grid, W, H, emptyGrid, hash, mix, ramp, toRects } from './pixelRaster';
-import { canvas, fogBand as kitFog, gradient, layer, ridge, setter, type Set } from './sceneKit';
+import { canvas, fogBand as kitFog, gradient, layer, ridge, setter } from './sceneKit';
 
 export type MistScene = 'moor' | 'bridge' | 'harbor' | 'windmill';
 
@@ -114,19 +114,20 @@ function moor(): ReactElement[] {
 function bridge(): ReactElement[] {
   const g = canvas(M5);
   const set = setter(g);
-  const RIVER = 43;
-  const halo = sky(g, RIVER, 34, 18);
+  // усе опущено вниз: на широкому екрані верхні ~18 рядків обрізаються
+  const RIVER = 49;
+  const halo = sky(g, RIVER, 34, 26);
   // береги з деревами, що тонуть у тумані
-  for (let x = 0; x < W; x++) for (let y = ridge(x, 37, 4, 3); y < RIVER; y++) set(x, y, '#b3bfbf');
+  for (let x = 0; x < W; x++) for (let y = ridge(x, 43, 4, 3); y < RIVER; y++) set(x, y, '#b3bfbf');
   const tree = (cx: number, base: number, r: number, col: string) => {
     for (let y = base - r * 2; y <= base; y++)
       for (let x = cx - r; x <= cx + r; x++) if (Math.hypot((x - cx) / r, (y - (base - r)) / r) < 1 && hash(x, y) > 0.12) set(x, y, col);
     for (let y = base; y < RIVER; y++) set(cx, y, col);
   };
-  for (const [cx, r] of [[10, 6], [22, 5], [140, 6], [152, 7]] as const) tree(cx, 36, r, M3);
-  for (const [cx, r] of [[4, 8], [156, 8]] as const) tree(cx, 38, r, M2);
+  for (const [cx, r] of [[10, 6], [22, 5], [140, 6], [152, 7]] as const) tree(cx, 42, r, M3);
+  for (const [cx, r] of [[4, 8], [156, 8]] as const) tree(cx, 44, r, M2);
   // кам'яний міст з аркою: настил на рядку 30, арка від 42 до 130
-  const DECK = 30;
+  const DECK = 37;
   const AX0 = 44;
   const AX1 = 126;
   const ACX = (AX0 + AX1) / 2;
@@ -287,8 +288,8 @@ function harbor(): ReactElement[] {
 function windmill(): ReactElement[] {
   const g = canvas(M5);
   const set = setter(g);
-  const HZ = 43; // лінія обрію
-  const halo = sky(g, HZ, 46, 20);
+  const HZ = 45; // лінія обрію
+  const halo = sky(g, HZ, 46, 29);
   for (let x = 0; x < W; x++) for (let y = ridge(x, HZ, 3, 7); y < H; y++) set(x, y, '#b2bbb9');
   // пагорб під вітряком
   const MX = 112;
@@ -309,7 +310,7 @@ function windmill(): ReactElement[] {
     }
   }
   // вітряк: башта-конус, дах, двері й віконце
-  const TOP = 25;
+  const TOP = 28;
   const BASE = HZ - 7;
   for (let y = TOP; y <= BASE; y++) {
     const half = Math.round(3 + (y - TOP) * 0.25);
@@ -323,25 +324,20 @@ function windmill(): ReactElement[] {
   // крила: чотири лопаті з ґратками, три кадри повороту (0°, 30°, 60°) — хрест симетричний на 90°
   const HUB_X = MX;
   const HUB_Y = TOP + 1;
-  const frames = [0, 1, 2].map((k) => {
-    const f = emptyGrid();
-    const fs: Set = setter(f);
-    for (let b = 0; b < 4; b++) {
-      const a = (b * Math.PI) / 2 + (k * Math.PI) / 6;
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
-      for (let r = 1; r <= 11; r += 0.5) {
-        fs(HUB_X + ca * r, HUB_Y + sa * r, M0); // рамка лопаті
-        if (r > 3)
-          for (let w = 1; w <= 2.5; w += 0.5) {
-            const lattice = Math.round(r) % 3 === 0 || w > 2;
-            fs(HUB_X + ca * r - sa * w, HUB_Y + sa * r + ca * w, lattice ? M1 : '#e8ecea');
-          }
-      }
-    }
-    fs(HUB_X, HUB_Y, M0);
-    return f;
-  });
+  // крила: чотири лопаті з ґратками. Їх малюють векторні прямокутники, а не пікселі:
+  // повернуті пікселі виглядали б рваними. Крутить їх CSS (.scene-rotate) навколо осі.
+  const CX = HUB_X + 0.5;
+  const CY = HUB_Y + 0.5;
+  const blade = (deg: number) => (
+    <g key={deg} transform={`rotate(${deg} ${CX} ${CY})`}>
+      <rect x={CX - 0.4} y={CY - 9.5} width={0.8} height={9.5} fill={M0} />
+      <rect x={CX + 0.4} y={CY - 9.5} width={2.4} height={7} fill="#e8ecea" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={CX + 0.4} y={CY - 9.5 + i * 1.6} width={2.4} height={0.35} fill={M1} />
+      ))}
+      <rect x={CX + 2.5} y={CY - 9.5} width={0.4} height={7} fill={M1} />
+    </g>
+  );
   const fogA = emptyGrid();
   const fogB = emptyGrid();
   fogBand(fogA, HZ - 3, HZ + 3, 0.55, 3);
@@ -351,7 +347,10 @@ function windmill(): ReactElement[] {
     layer('halo', 'scene-breathe', halo),
     layer('fa', 'scene-drift', fogA),
     layer('win', 'lamp-glow', win),
-    ...frames.map((f, k) => layer(`m${k}`, `scene-spin${k ? ` scene-spin--${k}` : ''}`, f)),
+    <g key="blades" className="scene-rotate" shapeRendering="geometricPrecision" style={{ transformBox: 'view-box', transformOrigin: `${CX}px ${CY}px` }}>
+      {[0, 90, 180, 270].map(blade)}
+      <rect x={CX - 1} y={CY - 1} width={2} height={2} fill={M0} />
+    </g>,
     layer('fb', 'scene-drift scene-drift--1', fogB),
   ];
 }
