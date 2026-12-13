@@ -307,3 +307,27 @@
   --ok: #9bd66b;
   --bg-rgb: 26 16 12;
 }
+
+/* Дощ: глибокі сині й блакитні відтінки, теплий жовтий лише в ліхтарі й часі задач */
+[data-theme='rain'] {
+  --bg: #011f38;
+  --bg-elev: #012a4a;
+  --surface: #013a63;
+  --surface-hover: #01497c;
+  --border: #014f86;
+  --border-strong: #2a6f97;
+  --text: #eaf6fb;
+  --text-muted: #a9d6e5;
+  --text-faint: #61a5c2;
+  --accent: #2c7da0;
+  --accent-hover: #468faf;
+  --accent-soft: rgba(44, 125, 160, 0.22);
+  --accent-2: #89c2d9;
+  --sun: #ffd27a; /* час задач: тепле світло ліхтаря серед синього */
+  --sun-deep: #ffb84d;
+  --danger: #ff7a8a;
+  --danger-soft: rgba(255, 122, 138, 0.14);
+  --dusk-pink: #2a6f97;
+  --ok: #7ee0b0;
+  --bg-rgb: 1 31 56;
+}

@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
  * Щоб не їсти батарею: ~25 кадрів/с, пауза у фоновій вкладці, а якщо в системі
  * увімкнено "зменшити рух" — частинок немає зовсім.
  */
-export type ParticleKind = 'snow' | 'leaves' | 'petals';
+export type ParticleKind = 'snow' | 'leaves' | 'petals' | 'rain';
 
 interface Look {
   colors: string[];
@@ -18,12 +18,14 @@ interface Look {
   sway: number; // наскільки гойдає вбік, px
   drift: number; // постійний знос вбік (вітер), px за кадр
   flutter: boolean; // листок/пелюстка обертається — малюємо то широким, то вузьким
+  streak?: boolean; // крапля дощу: тонкий косий штрих, довжина залежить від швидкості
   size: [number, number]; // розмір "пікселя": далекі / близькі
 }
 
 const LOOKS: Record<ParticleKind, Look> = {
   snow: { colors: ['#eef6ff'], density: 1, max: 90, speed: [0.25, 0.95], sway: 6, drift: 0, flutter: false, size: [2, 3] },
   leaves: { colors: ['#ffb600', '#ffaa00', '#ff9100', '#ff7900', '#ff6000', '#ffd24d'], density: 0.5, max: 45, speed: [0.45, 1.1], sway: 18, drift: 0.25, flutter: true, size: [3, 4] },
+  rain: { colors: ['#a9d6e5', '#89c2d9', '#c8e7f2'], density: 6, max: 420, speed: [9, 16], sway: 0, drift: -2.2, flutter: false, streak: true, size: [1, 1] },
   petals: { colors: ['#ff8fab', '#fb6f92', '#ffb3c6', '#ff9fb8'], density: 0.6, max: 55, speed: [0.3, 0.8], sway: 22, drift: 0.35, flutter: true, size: [3, 4] },
 };
 
@@ -53,13 +55,13 @@ export function Particles({ kind }: { kind: ParticleKind }) {
     const make = (anyY: boolean): P => {
       const depth = Math.random(); // 0 — далеко, 1 — близько
       return {
-        x: Math.random() * w,
+        x: Math.random() * (w + 80), // з запасом праворуч: дощ іде навскіс ліворуч
         y: anyY ? Math.random() * h : -8,
         r: depth > 0.6 ? look.size[1] : look.size[0],
         vy: look.speed[0] + depth * (look.speed[1] - look.speed[0]),
         phase: Math.random() * Math.PI * 2,
         spin: 0.04 + Math.random() * 0.08,
-        a: (kind === 'snow' ? 0.25 : 0.55) + depth * 0.45,
+        a: (kind === 'snow' ? 0.25 : kind === 'rain' ? 0.18 : 0.55) + depth * (kind === 'rain' ? 0.4 : 0.45),
         color: look.colors[Math.floor(Math.random() * look.colors.length)],
       };
     };
@@ -78,7 +80,8 @@ export function Particles({ kind }: { kind: ParticleKind }) {
     let last = 0;
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
-      if (t - last < 40) return; // ~25 кадрів/с вистачає для повільного падіння
+      // повільному снігу й листю вистачає ~25 кадрів/с; швидкий дощ на такій частоті "стрибає" — йому ~50
+      if (t - last < (look.streak ? 20 : 40)) return;
       const dt = last ? Math.min(3, (t - last) / 16.7) : 1;
       last = t;
       ctx.clearRect(0, 0, w, h);
@@ -86,11 +89,22 @@ export function Particles({ kind }: { kind: ParticleKind }) {
         p.y += p.vy * dt;
         p.x += look.drift * dt;
         p.phase += 0.02 * dt;
-        if (p.y > h + 8 || p.x > w + 20) Object.assign(p, make(false));
+        if (p.y > h + 8 || p.x > w + 20 || p.x < -40) Object.assign(p, make(false));
         const x = Math.round(p.x + Math.sin(p.phase) * look.sway);
         const y = Math.round(p.y);
         ctx.globalAlpha = p.a;
         ctx.fillStyle = p.color;
+        if (look.streak) {
+          // штрих уздовж напрямку руху: довжина ~ швидкість, нахил ~ вітер
+          const len = p.vy * 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - look.drift * (len / p.vy), y + len);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          continue;
+        }
         if (!look.flutter) {
           ctx.fillRect(x, y, p.r, p.r); // квадратна сніжинка — у піксельному стилі
           continue;

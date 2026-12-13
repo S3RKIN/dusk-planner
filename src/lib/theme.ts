@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'autumn' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'amber';
+export type ThemeId = 'dusk' | 'autumn' | 'rain' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'amber';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -24,6 +24,7 @@ export const THEMES: ThemeInfo[] = [
   { id: 'dusk', name: 'Захід', hint: 'Індиго, фіолетовий і тепле сонце', barColor: '#12112a', swatches: ['#12112a', '#1e1d42', '#5b4ef0', '#c0577f', '#ffc06e'] },
   { id: 'winter', name: 'Зима', hint: 'Морозна ніч, місяць і сніг', barColor: '#0d1624', swatches: ['#0d1624', '#172840', '#3f7fd6', '#9fd2ff', '#eaf3ff'], particles: 'snow' },
   { id: 'autumn', name: 'Осінь', hint: 'Захід, ліхтар і жовте листя', barColor: '#1a100c', swatches: ['#ff4800', '#ff6d00', '#ff9100', '#ffaa00', '#ffb600'], particles: 'leaves' },
+  { id: 'rain', name: 'Дощ', hint: 'Злива, калюжі й теплий ліхтар', barColor: '#011f38', swatches: ['#012a4a', '#01497c', '#2c7da0', '#61a5c2', '#a9d6e5'], particles: 'rain' },
   { id: 'sage', name: 'Шавлія', hint: 'Приглушені сіро-зелені відтінки', barColor: '#1f2a30', swatches: ['#2f3e46', '#354f52', '#52796f', '#84a98c', '#cad2c5'] },
   { id: 'deep', name: 'Глибина', hint: 'Бірюзові глибини й фіолетова ніч', barColor: '#191d30', swatches: ['#006466', '#144552', '#212f45', '#3e1f47', '#4d194d'] },
   { id: 'pastel', name: 'Пастель', hint: 'Світла: рожевий, лаванда, блакить', barColor: '#f8f1ff', swatches: ['#ffcbf2', '#ecbcfd', '#deaaff', '#d0d1ff', '#c0fdff'] },

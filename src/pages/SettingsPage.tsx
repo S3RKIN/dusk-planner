@@ -97,7 +97,7 @@ export function SettingsPage() {
           <label className="row settings__toggle">
             <input type="checkbox" checked={theme.particles} onChange={(e) => setTheme({ particles: e.target.checked })} />
             Анімація частинок
-            <span className="muted">(сніг у «Зимі», листя в «Осені», пелюстки в «Сакурі»)</span>
+            <span className="muted">(сніг у «Зимі», листя в «Осені», дощ у «Дощі», пелюстки в «Сакурі»)</span>
           </label>
           <p className="muted settings__note">Тема зберігається окремо на кожному пристрої.</p>
         </section>

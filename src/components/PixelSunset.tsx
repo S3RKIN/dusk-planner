@@ -31,8 +31,18 @@ interface Scene {
   /** сніг на верхівках пагорбів */
   snowCap?: string;
   stars?: boolean;
-  /** "парк": рівна земля, дерево з осіннім листям, лавочка й ліхтар (тема "Осінь") */
-  park?: boolean;
+  /** "парк": рівна земля, дерево, лавочка й ліхтар (теми "Осінь" і "Дощ") */
+  park?: Park;
+}
+
+interface Park {
+  leaves: string[]; // кольори крони від світлого до темного
+  trunk: string;
+  ground: string;
+  /** опале листя на землі */
+  fallen: boolean;
+  /** калюжі з відблиском ліхтаря */
+  puddles: boolean;
 }
 
 const SCENES: Record<ThemeId, Scene> = {
@@ -200,7 +210,28 @@ const SCENES: Record<ThemeId, Scene> = {
     ],
     hillBack: '#5a1f14',
     hillFront: '#1f0e08',
-    park: true,
+    park: { leaves: ['#ffb600', '#ffaa00', '#ff9e00', '#ff9100', '#ff7900', '#ff6d00'], trunk: '#3a1d10', ground: '#1f0e08', fallen: true, puddles: false },
+  },
+  rain: {
+    // затягнуте хмарами небо без сонця
+    sky: ['#011f38', '#012a4a', '#013a63', '#2a6f97'],
+    orb: [],
+    orbX: 0,
+    orbBottom: 0,
+    orbR: 0,
+    stripes: false,
+    clouds: [
+      [0, 18, 60, '#01304f'],
+      [10, 20, 50, '#013a63'],
+      [70, 16, 70, '#01304f'],
+      [90, 18, 60, '#014f86'],
+      [20, 26, 44, '#01497c'],
+      [110, 24, 50, '#01497c'],
+      [40, 34, 50, '#2a6f97'],
+    ],
+    hillBack: '#013a63',
+    hillFront: '#01182b',
+    park: { leaves: ['#61a5c2', '#468faf', '#2c7da0', '#2a6f97', '#1f5f80', '#174e6b'], trunk: '#0b1a26', ground: '#01182b', fallen: false, puddles: true },
   },
   sage: {
     sky: ['#2f3e46', '#354f52', '#52796f', '#84a98c'],
@@ -255,17 +286,17 @@ function hills(base: number, amp: number, seed: number, color: string, cap?: str
 const hash = (x: number, y: number) => Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
 
 const GROUND = 52;
-const LEAVES = ['#ffb600', '#ffaa00', '#ff9e00', '#ff9100', '#ff7900', '#ff6d00'];
 
 /**
  * Осінній парк: дерево з жовто-помаранчевою кроною, ліворуч лавочка й ліхтар.
  * Крона — кілька кіл, "розкладених" на пікселі 2×2; колір кожного пікселя
  * обирається хешем координат, а низ крони трохи темніший — з'являється об'єм.
  */
-function park() {
+function park(p: Park) {
+  const LEAVES = p.leaves;
   const els = [];
   // земля
-  els.push(<rect key="ground" x={0} y={GROUND} width={W} height={H - GROUND} fill="#1f0e08" />);
+  els.push(<rect key="ground" x={0} y={GROUND} width={W} height={H - GROUND} fill={p.ground} />);
   // світло ліхтаря: м'яке сяйво і пляма на землі (анімація мерехтіння — у CSS)
   els.push(
     <g key="glow" className="lamp-glow">
@@ -273,14 +304,27 @@ function park() {
       <ellipse cx={94} cy={GROUND + 1} rx={16} ry={2.5} fill="#ffd24d" opacity={0.28} />
     </g>,
   );
+  // калюжі: блідо-блакитні, а та, що під ліхтарем, — з жовтим відблиском
+  if (p.puddles) {
+    const puddles: [number, number, number][] = [
+      [70, 18, 0.35],
+      [102, 22, 0.3],
+      [140, 14, 0.3],
+    ];
+    puddles.forEach(([x, w, o], i) => {
+      els.push(<rect key={`pd${i}`} x={x} y={GROUND + 2} width={w} height={2} fill="#61a5c2" opacity={o} />);
+      els.push(<rect key={`pdh${i}`} x={x + 4} y={GROUND + 2} width={w / 3} height={1} fill="#a9d6e5" opacity={o + 0.2} />);
+    });
+    els.push(<rect key="pdlamp" x={88} y={GROUND + 3} width={10} height={1} fill="#ffd24d" opacity={0.55} />);
+  }
   // опале листя на землі
-  for (let x = 60; x < 150; x += 2) {
+  for (let x = 60; x < 150 && p.fallen; x += 2) {
     if (hash(x, 1) > 0.72) els.push(<rect key={`gl${x}`} x={x} y={GROUND + (hash(x, 2) > 0.5 ? 0 : 2)} width={2} height={1} fill={LEAVES[Math.floor(hash(x, 3) * LEAVES.length)]} />);
   }
   // стовбур і гілки
-  els.push(<rect key="trunk" x={118} y={36} width={4} height={GROUND - 36} fill="#3a1d10" />);
-  els.push(<rect key="b1" x={113} y={39} width={5} height={2} fill="#3a1d10" />);
-  els.push(<rect key="b2" x={122} y={37} width={6} height={2} fill="#3a1d10" />);
+  els.push(<rect key="trunk" x={118} y={36} width={4} height={GROUND - 36} fill={p.trunk} />);
+  els.push(<rect key="b1" x={113} y={39} width={5} height={2} fill={p.trunk} />);
+  els.push(<rect key="b2" x={122} y={37} width={6} height={2} fill={p.trunk} />);
   // крона
   const blobs: [number, number, number][] = [
     [111, 31, 7],
@@ -355,7 +399,7 @@ export function PixelSunset({ className }: { className?: string }) {
       ))}
       {orbRects(s)}
       {hills(HORIZON + 2, 4, 1.3, s.hillBack, s.snowCap)}
-      {s.park ? park() : hills(H, 5, 4.1, s.hillFront, s.snowCap)}
+      {s.park ? park(s.park) : hills(H, 5, 4.1, s.hillFront, s.snowCap)}
     </svg>
   );
 }
