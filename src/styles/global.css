@@ -528,19 +528,6 @@ select.input {
   0% { opacity: 1; }
   33.3%, 100% { opacity: 0; }
 }
-/* сітка синтвейву: чотири фази горизонтальних ліній по черзі — рух до глядача */
-.scene-cycle4 {
-  animation: scene-cycle4 1.6s steps(1, end) infinite;
-  opacity: 0;
-}
-.scene-cycle4--0 { animation-delay: -1.6s; }
-.scene-cycle4--1 { animation-delay: -1.2s; }
-.scene-cycle4--2 { animation-delay: -0.8s; }
-.scene-cycle4--3 { animation-delay: -0.4s; }
-@keyframes scene-cycle4 {
-  0% { opacity: 1; }
-  25%, 100% { opacity: 0; }
-}
 /* промінь маяка: то вліво, то вправо, з плавним наростанням */
 .scene-beam {
   animation: scene-beam 8s ease-in-out infinite;
@@ -569,10 +556,10 @@ select.input {
   .scene-windows, .scene-blink, .scene-beam, .scene-meteor {
     animation: none;
   }
-  .scene-cycle3--1, .scene-cycle3--2, .scene-cycle4--1, .scene-cycle4--2, .scene-cycle4--3 {
+  .scene-cycle3--1, .scene-cycle3--2 {
     animation: none;
   }
-  .scene-cycle3--0, .scene-cycle4--0 {
+  .scene-cycle3--0 {
     animation: none;
     opacity: 1;
   }

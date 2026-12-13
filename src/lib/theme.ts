@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-synth' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -40,7 +40,6 @@ export const THEMES: ThemeInfo[] = [
   { id: 'amber-city', name: 'Бурштин: місто', hint: 'Нічне місто: вікна вмикаються, відблиски на воді', barColor: '#05070d', swatches: ['#05070d', '#0f1a33', '#fca311', '#ffe8b8', '#ff4f3a'] },
   { id: 'amber-fire', name: 'Бурштин: багаття', hint: 'Гори, намет і багаття з іскрами', barColor: '#05070d', swatches: ['#05070d', '#16223f', '#ff7b00', '#fca311', '#fff1c1'], particles: 'embers' },
   { id: 'amber-lighthouse', name: 'Бурштин: маяк', hint: 'Маяк на скелі, промінь над нічним морем', barColor: '#05070d', swatches: ['#05070d', '#0e1c3a', '#d97f0f', '#e5e5e5', '#ffe8b8'] },
-  { id: 'amber-synth', name: 'Бурштин: синтвейв', hint: 'Ретро-сонце й сітка, що їде до тебе', barColor: '#05070d', swatches: ['#05070d', '#2a1f45', '#f2600c', '#fca311', '#ffd166'] },
   { id: 'amber-meteor', name: 'Бурштин: метеори', hint: 'Пустеля, Чумацький шлях і метеори', barColor: '#05070d', swatches: ['#05070d', '#1d2b4f', '#6f7fae', '#fca311', '#ffffff'] },
 ];
 
@@ -64,6 +63,7 @@ function read(): ThemeState {
     if (saved.particles === undefined && saved.snow !== undefined) saved.particles = saved.snow;
     // першу літню тему прибрано — хто її обрав, отримує нову (id лишився summer2)
     if (saved.theme === 'summer') saved.theme = 'summer2';
+    if (saved.theme === 'amber-synth') saved.theme = 'amber'; // варіант синтвейву прибрано
     const v: ThemeState = {
       theme: saved.theme ?? DEFAULT.theme,
       particles: saved.particles ?? DEFAULT.particles,

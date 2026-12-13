@@ -1,6 +1,6 @@
 /**
- * П'ять варіантів пейзажу для "Бурштину" (нічний синій, чорний, помаранчевий):
- * місто, багаття, маяк, синтвейв і метеори. Кожен малюється растром 160×60
+ * Чотири варіанти пейзажу для "Бурштину" (нічний синій, чорний, помаранчевий):
+ * місто, багаття, маяк і метеори. Кожен малюється растром 160×60
  * (див. pixelRaster.tsx), а живі частини — окремими шарами, якими блимає CSS
  * (класи .scene-* у global.css). Сцени рахуються один раз і кешуються.
  * Верхні ~18 рядків на широкому екрані обрізаються, тож головне — нижче.
@@ -8,7 +8,7 @@
 import type { ReactElement } from 'react';
 import { type Grid, W, H, emptyGrid, hash, mix, ramp, toRects } from './pixelRaster';
 
-export type AmberScene = 'city' | 'fire' | 'lighthouse' | 'synth' | 'meteor';
+export type AmberScene = 'city' | 'fire' | 'lighthouse' | 'meteor';
 
 const ORANGE = '#fca311';
 const CREAM = '#ffe8b8';
@@ -259,58 +259,6 @@ function lighthouse(): ReactElement[] {
   ];
 }
 
-// ───────────────────────── 4. Синтвейв ─────────────────────────
-function synth(): ReactElement[] {
-  const g = canvas();
-  const set = setter(g);
-  const HZ = 38; // обрій
-  const VX = 80; // точка сходу
-  const SKY: [number, string][] = [
-    [0, '#020309'],
-    [16, '#0a1124'],
-    [30, '#2a1f45'],
-    [HZ, '#7a3b2e'],
-  ];
-  for (let y = 0; y <= HZ; y++) for (let x = 0; x < W; x++) set(x, y, ramp(SKY, y));
-  for (let y = 0; y < 30; y++) for (let x = 0; x < W; x++) if (hash(x * 5, y * 11) > 0.99) set(x, y, '#ffffff');
-  // сонце зі смугами: смуги товщають донизу
-  const SR = 15;
-  for (let y = HZ - SR; y <= HZ; y++)
-    for (let x = VX - SR; x <= VX + SR; x++) {
-      if (Math.hypot(x - VX, (y - HZ) * 1.05) > SR) continue;
-      const t = (y - (HZ - SR)) / SR;
-      const gap = t > 0.45 && (y % 4 === 0 || (t > 0.75 && y % 4 === 1));
-      if (!gap) set(x, y, mix('#ffd166', '#f2600c', t));
-    }
-  // гори-силуети по боках з помаранчевим контуром
-  for (let x = 0; x < W; x++) {
-    const side = Math.min(x, W - 1 - x);
-    const top = HZ - Math.max(0, 14 - side * 0.28 + Math.sin(x * 0.5) * 1.5 + Math.sin(x * 0.17) * 2.5);
-    if (top >= HZ) continue;
-    for (let y = Math.round(top); y <= HZ; y++) set(x, y, '#05070d');
-    set(x, Math.round(top), '#c2570c');
-  }
-  // земля і вертикальні лінії сітки, що сходяться в точці сходу
-  for (let y = HZ + 1; y < H; y++) for (let x = 0; x < W; x++) set(x, y, mix('#120a1e', '#05070d', (y - HZ) / (H - HZ)));
-  for (let k = -14; k <= 14; k++)
-    for (let y = HZ + 1; y < H; y++) {
-      const t = (y - HZ) / (H - HZ);
-      set(VX + k * 2 + k * 13 * t, y, mix('#5c2a10', ORANGE, t));
-    }
-  // горизонтальні лінії в 4 фазах: кожна фаза зсунута, шари вмикаються по черзі —
-  // сітка ніби "їде" до глядача
-  const phases = [emptyGrid(), emptyGrid(), emptyGrid(), emptyGrid()];
-  phases.forEach((ph, k) => {
-    for (let n = 0; n < 8; n++) {
-      const d = n + k / 4; // "відстань" лінії
-      const y = Math.round(HZ + 1 + (d * d) * 0.33);
-      if (y >= H) continue;
-      for (let x = 0; x < W; x++) ph[y][x] = mix('#5c2a10', ORANGE, (y - HZ) / (H - HZ));
-    }
-  });
-  return [...toRects(g), ...phases.map((ph, k) => layer(`p${k}`, `scene-cycle4 scene-cycle4--${k}`, ph))];
-}
-
 // ───────────────────────── 5. Метеори ─────────────────────────
 function meteor(): ReactElement[] {
   const g = canvas();
@@ -361,7 +309,7 @@ function meteor(): ReactElement[] {
   return [...toRects(g), layer('tw', 'scene-sparkle', tw), ...meteors];
 }
 
-const PAINTERS: Record<AmberScene, () => ReactElement[]> = { city, fire, lighthouse, synth, meteor };
+const PAINTERS: Record<AmberScene, () => ReactElement[]> = { city, fire, lighthouse, meteor };
 const cache: Partial<Record<AmberScene, ReactElement[]>> = {};
 export function amberScene(kind: AmberScene): ReactElement[] {
   return (cache[kind] ??= PAINTERS[kind]());
