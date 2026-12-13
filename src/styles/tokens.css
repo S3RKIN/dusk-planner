@@ -282,3 +282,28 @@
   --ok: #4ade80;
   --bg-rgb: 5 7 13;
 }
+
+/* Осінь: теплий темний парк на заході — помаранчеві й жовті акценти */
+[data-theme='autumn'] {
+  --bg: #1a100c;
+  --bg-elev: #22150f;
+  --surface: #2a1a12;
+  --surface-hover: #352117;
+  --border: #3f271a;
+  --border-strong: #5a3420;
+  --text: #fff3e6;
+  --text-muted: #d9b99c;
+  --text-faint: #9a7a62;
+  --accent: #ff6d00;
+  --accent-hover: #ff7900;
+  --accent-soft: rgba(255, 109, 0, 0.18);
+  --accent-2: #ffb600;
+  --on-accent: #1a100c;
+  --sun: #ffd24d; /* час задач: жовтий, як світло ліхтаря */
+  --sun-deep: #ffaa00;
+  --danger: #ff4f6d;
+  --danger-soft: rgba(255, 79, 109, 0.14);
+  --dusk-pink: #ff4800;
+  --ok: #9bd66b;
+  --bg-rgb: 26 16 12;
+}

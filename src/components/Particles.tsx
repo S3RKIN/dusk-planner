@@ -1,0 +1,125 @@
+import { useEffect, useRef } from 'react';
+
+/**
+ * Частинки поверх інтерфейсу: сніг, осіннє листя, пелюстки сакури.
+ * Один <canvas> на весь екран, що не перехоплює кліків (pointer-events: none).
+ * Чому canvas, а не сотні <div>: одна поверхня, яку браузер перемальовує дешево.
+ * Щоб не їсти батарею: ~25 кадрів/с, пауза у фоновій вкладці, а якщо в системі
+ * увімкнено "зменшити рух" — частинок немає зовсім.
+ */
+export type ParticleKind = 'snow' | 'leaves' | 'petals';
+
+interface Look {
+  colors: string[];
+  /** скільки частинок на 16 000 px² екрана */
+  density: number;
+  max: number;
+  speed: [number, number]; // падіння: від найдальших до найближчих
+  sway: number; // наскільки гойдає вбік, px
+  drift: number; // постійний знос вбік (вітер), px за кадр
+  flutter: boolean; // листок/пелюстка обертається — малюємо то широким, то вузьким
+  size: [number, number]; // розмір "пікселя": далекі / близькі
+}
+
+const LOOKS: Record<ParticleKind, Look> = {
+  snow: { colors: ['#eef6ff'], density: 1, max: 90, speed: [0.25, 0.95], sway: 6, drift: 0, flutter: false, size: [2, 3] },
+  leaves: { colors: ['#ffb600', '#ffaa00', '#ff9100', '#ff7900', '#ff6000', '#ffd24d'], density: 0.5, max: 45, speed: [0.45, 1.1], sway: 18, drift: 0.25, flutter: true, size: [3, 4] },
+  petals: { colors: ['#ff8fab', '#fb6f92', '#ffb3c6', '#ff9fb8'], density: 0.6, max: 55, speed: [0.3, 0.8], sway: 22, drift: 0.35, flutter: true, size: [3, 4] },
+};
+
+interface P {
+  x: number;
+  y: number;
+  r: number; // розмір "пікселя"
+  vy: number;
+  phase: number; // для погойдування
+  spin: number; // швидкість "обертання" листка
+  a: number; // прозорість (дальні блідіші)
+  color: string;
+}
+
+export function Particles({ kind }: { kind: ParticleKind }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const look = LOOKS[kind];
+    const canvas = ref.current!;
+    const ctx = canvas.getContext('2d')!;
+    let w = 0;
+    let h = 0;
+    let list: P[] = [];
+
+    const make = (anyY: boolean): P => {
+      const depth = Math.random(); // 0 — далеко, 1 — близько
+      return {
+        x: Math.random() * w,
+        y: anyY ? Math.random() * h : -8,
+        r: depth > 0.6 ? look.size[1] : look.size[0],
+        vy: look.speed[0] + depth * (look.speed[1] - look.speed[0]),
+        phase: Math.random() * Math.PI * 2,
+        spin: 0.04 + Math.random() * 0.08,
+        a: (kind === 'snow' ? 0.25 : 0.55) + depth * 0.45,
+        color: look.colors[Math.floor(Math.random() * look.colors.length)],
+      };
+    };
+
+    const resize = () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      // кількість залежить від площі екрана: на телефоні менше
+      const count = Math.round(Math.min(look.max, ((w * h) / 16000) * look.density));
+      list = Array.from({ length: count }, () => make(true));
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    let raf = 0;
+    let last = 0;
+    const frame = (t: number) => {
+      raf = requestAnimationFrame(frame);
+      if (t - last < 40) return; // ~25 кадрів/с вистачає для повільного падіння
+      const dt = last ? Math.min(3, (t - last) / 16.7) : 1;
+      last = t;
+      ctx.clearRect(0, 0, w, h);
+      for (const p of list) {
+        p.y += p.vy * dt;
+        p.x += look.drift * dt;
+        p.phase += 0.02 * dt;
+        if (p.y > h + 8 || p.x > w + 20) Object.assign(p, make(false));
+        const x = Math.round(p.x + Math.sin(p.phase) * look.sway);
+        const y = Math.round(p.y);
+        ctx.globalAlpha = p.a;
+        ctx.fillStyle = p.color;
+        if (!look.flutter) {
+          ctx.fillRect(x, y, p.r, p.r); // квадратна сніжинка — у піксельному стилі
+          continue;
+        }
+        // листок/пелюстка: ширина "дихає" — так здається, що він крутиться в повітрі
+        const turn = Math.abs(Math.sin(p.phase * 2 + p.spin * t * 0.05));
+        const lw = Math.max(1, Math.round(p.r * 2 * turn));
+        ctx.fillRect(x - (lw >> 1), y, lw, p.r);
+        ctx.fillRect(x - (lw >> 1) + (p.spin > 0.08 ? 1 : 0), y + p.r, Math.max(1, lw - 1), 1); // кінчик
+      }
+    };
+    raf = requestAnimationFrame(frame);
+
+    // у фоновій вкладці зупиняємо явно
+    const onVisibility = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [kind]);
+
+  return <canvas ref={ref} className="particles" aria-hidden />;
+}

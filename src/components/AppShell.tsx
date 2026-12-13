@@ -4,8 +4,8 @@ import { repo } from '../data';
 import './AppShell.css';
 import { useNetwork } from '../hooks/useNetwork';
 import { Toasts } from './Toasts';
-import { Snowfall } from './Snowfall';
-import { useTheme } from '../lib/theme';
+import { Particles } from './Particles';
+import { THEMES, useTheme } from '../lib/theme';
 import { IconChart, IconGear, IconPlan, IconProject, IconSun, IconTemplate } from './icons';
 
 /** Розділи застосунку. */
@@ -31,6 +31,7 @@ export function Logo() {
 export function AppShell({ children }: { children: ReactNode }) {
   const net = useNetwork();
   const theme = useTheme();
+  const particles = THEMES.find((t) => t.id === theme.theme)?.particles;
   return (
     <div className="shell">
       <header className="topbar">
@@ -61,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="shell__main">{children}</main>
-      {theme.theme === 'winter' && theme.snow && <Snowfall />}
+      {particles && theme.particles && <Particles key={particles} kind={particles} />}
       <Toasts />
 
       <nav className="bottom-nav">

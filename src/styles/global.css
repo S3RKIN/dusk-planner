@@ -455,10 +455,27 @@ select.input {
   min-width: 0;
 }
 
-/* ── сніг (зимова тема) ── */
-.snowfall {
+/* ── частинки: сніг, листя, пелюстки ── */
+.particles {
   position: fixed;
   inset: 0;
   z-index: 40; /* над контентом, але під сповіщеннями */
   pointer-events: none; /* кліки проходять крізь сніг */
+}
+
+/* світло ліхтаря в темі "Осінь" ледь помітно мерехтить */
+.lamp-glow {
+  animation: lamp-flicker 5s ease-in-out infinite;
+}
+@keyframes lamp-flicker {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0.85; }
+  50% { opacity: 0.95; }
+  53% { opacity: 0.8; }
+  60% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lamp-glow {
+    animation: none;
+  }
 }

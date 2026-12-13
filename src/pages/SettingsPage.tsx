@@ -94,12 +94,11 @@ export function SettingsPage() {
               </button>
             ))}
           </div>
-          {theme.theme === 'winter' && (
-            <label className="row settings__toggle">
-              <input type="checkbox" checked={theme.snow} onChange={(e) => setTheme({ snow: e.target.checked })} />
-              Падає сніг
-            </label>
-          )}
+          <label className="row settings__toggle">
+            <input type="checkbox" checked={theme.particles} onChange={(e) => setTheme({ particles: e.target.checked })} />
+            Анімація частинок
+            <span className="muted">(сніг у «Зимі», листя в «Осені», пелюстки в «Сакурі»)</span>
+          </label>
           <p className="muted settings__note">Тема зберігається окремо на кожному пристрої.</p>
         </section>
 

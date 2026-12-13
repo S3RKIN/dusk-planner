@@ -4,8 +4,9 @@
  * бо, наприклад, сніг на слабкому телефоні можна захотіти вимкнути лише там.
  */
 import { useSyncExternalStore } from 'react';
+import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'amber';
+export type ThemeId = 'dusk' | 'autumn' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'amber';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -15,16 +16,19 @@ export interface ThemeInfo {
   barColor: string;
   /** кілька кольорів для прев'ю в налаштуваннях */
   swatches: string[];
+  /** анімовані частинки цієї теми (якщо є) */
+  particles?: ParticleKind;
 }
 
 export const THEMES: ThemeInfo[] = [
   { id: 'dusk', name: 'Захід', hint: 'Індиго, фіолетовий і тепле сонце', barColor: '#12112a', swatches: ['#12112a', '#1e1d42', '#5b4ef0', '#c0577f', '#ffc06e'] },
-  { id: 'winter', name: 'Зима', hint: 'Морозна ніч, місяць і сніг', barColor: '#0d1624', swatches: ['#0d1624', '#172840', '#3f7fd6', '#9fd2ff', '#eaf3ff'] },
+  { id: 'winter', name: 'Зима', hint: 'Морозна ніч, місяць і сніг', barColor: '#0d1624', swatches: ['#0d1624', '#172840', '#3f7fd6', '#9fd2ff', '#eaf3ff'], particles: 'snow' },
+  { id: 'autumn', name: 'Осінь', hint: 'Захід, ліхтар і жовте листя', barColor: '#1a100c', swatches: ['#ff4800', '#ff6d00', '#ff9100', '#ffaa00', '#ffb600'], particles: 'leaves' },
   { id: 'sage', name: 'Шавлія', hint: 'Приглушені сіро-зелені відтінки', barColor: '#1f2a30', swatches: ['#2f3e46', '#354f52', '#52796f', '#84a98c', '#cad2c5'] },
   { id: 'deep', name: 'Глибина', hint: 'Бірюзові глибини й фіолетова ніч', barColor: '#191d30', swatches: ['#006466', '#144552', '#212f45', '#3e1f47', '#4d194d'] },
   { id: 'pastel', name: 'Пастель', hint: 'Світла: рожевий, лаванда, блакить', barColor: '#f8f1ff', swatches: ['#ffcbf2', '#ecbcfd', '#deaaff', '#d0d1ff', '#c0fdff'] },
   { id: 'latte', name: 'Латте', hint: 'Світла: вершки, карамель, кориця', barColor: '#f4ece4', swatches: ['#ede0d4', '#e6ccb2', '#ddb892', '#b08968', '#7f5539', '#9c6644'] },
-  { id: 'sakura', name: 'Сакура', hint: 'Світла: ніжні рожеві відтінки', barColor: '#fff3f6', swatches: ['#ffe5ec', '#ffc2d1', '#ffb3c6', '#ff8fab', '#fb6f92'] },
+  { id: 'sakura', name: 'Сакура', hint: 'Світла: ніжні рожеві відтінки й пелюстки', barColor: '#fff3f6', swatches: ['#ffe5ec', '#ffc2d1', '#ffb3c6', '#ff8fab', '#fb6f92'], particles: 'petals' },
   { id: 'mist', name: 'Туман', hint: 'Світла: сіро-зелений і ліловий попіл', barColor: '#e7eeeb', swatches: ['#c2d3cd', '#afbfc0', '#9fa4a9', '#847e89', '#56494c'] },
   { id: 'peach', name: 'Персик', hint: 'Світла: корал, персик, теплий крем', barColor: '#fbf1ee', swatches: ['#fec5bb', '#fcd5ce', '#f8edeb', '#d8e2dc', '#ffd7ba', '#fec89a'] },
   { id: 'amber', name: 'Бурштин', hint: 'Контрастна: нічний синій і помаранчевий', barColor: '#05070d', swatches: ['#000000', '#14213d', '#fca311', '#e5e5e5', '#ffffff'] },
@@ -32,16 +36,19 @@ export const THEMES: ThemeInfo[] = [
 
 export interface ThemeState {
   theme: ThemeId;
-  /** сніг у зимовій темі */
-  snow: boolean;
+  /** анімація частинок (сніг, листя, пелюстки) у темах, де вона є */
+  particles: boolean;
 }
 
 const KEY = 'dusk-planner:theme';
-const DEFAULT: ThemeState = { theme: 'dusk', snow: true };
+const DEFAULT: ThemeState = { theme: 'dusk', particles: true };
 
 function read(): ThemeState {
   try {
-    const v = { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    // раніше перемикач називався snow — переносимо старе значення
+    if (saved.particles === undefined && saved.snow !== undefined) saved.particles = saved.snow;
+    const v: ThemeState = { theme: saved.theme ?? DEFAULT.theme, particles: saved.particles ?? DEFAULT.particles };
     return THEMES.some((t) => t.id === v.theme) ? v : DEFAULT;
   } catch {
     return DEFAULT;
