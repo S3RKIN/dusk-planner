@@ -1,6 +1,6 @@
 /**
- * П'ять живих варіантів "Осені" (темна тема: теплий захід, помаранчеве й жовте листя):
- * лісова стежка з їжачком, гарбузове поле, озеро з пристанню, водяний млин і пагорби з ключем гусей.
+ * Чотири живі варіанти "Осені" (темна тема: теплий захід, помаранчеве й жовте листя):
+ * лісова стежка з їжачком, гарбузове поле, озеро з пристанню, і водяний млин.
  * Як і решта живих сцен: растр 160×60 + шари, які анімує CSS (класи .scene-* у global.css).
  * Листя падає частинками (тема має particles: 'leaves').
  * На широкому екрані верхні ~19 рядків обрізаються, тож головне — нижче 21-го.
@@ -9,7 +9,7 @@ import type { ReactElement } from 'react';
 import { type Grid, W, H, emptyGrid, hash, mix, toRects } from './pixelRaster';
 import { canvas, fogBand, gradient, layer, ridge, setter, type Set } from './sceneKit';
 
-export type AutumnScene = 'forest' | 'pumpkins' | 'lake' | 'mill' | 'hills';
+export type AutumnScene = 'forest' | 'pumpkins' | 'lake' | 'mill';
 
 const LEAVES = ['#ffb600', '#ff9100', '#ff6d00', '#e04a12', '#b8320e'];
 const TRUNK = '#3a1d10';
@@ -297,65 +297,7 @@ function mill(): ReactElement[] {
   ];
 }
 
-// ───────────────────────── 5. Пагорби з ключем гусей ─────────────────────────
-function hills(): ReactElement[] {
-  const HZ = 44;
-  const g = canvas('#2a0f2e');
-  const set = setter(g);
-  autumnSky(g, HZ);
-  const halo = sun(set, 116, 38, 6);
-  // три плани пагорбів з плямами кольорових гаїв
-  const planes: [number, number, number, string][] = [
-    [HZ, 4, 1, '#6a2416'],
-    [HZ + 5, 4, 3, '#4a1c10'],
-    [HZ + 10, 3, 5, '#2a140c'],
-  ];
-  for (const [base, amp, seed, col] of planes)
-    for (let x = 0; x < W; x++) {
-      const top = ridge(x, base, amp, seed);
-      for (let y = top; y < H; y++) set(x, y, col);
-    }
-  for (let x = 0; x < W; x += 3) {
-    const top = ridge(x, HZ + 5, 4, 3);
-    if (hash(x, 9) > 0.45) for (let dx = 0; dx < 3; dx++) for (let dy = 0; dy < 2; dy++) set(x + dx, top - 1 + dy, LEAVES[Math.floor(hash(x, 4) * 4)]);
-  }
-  // хутір: будинок із димарем і теплим вікном
-  const HX = 58;
-  const HY = ridge(HX, HZ + 5, 4, 3);
-  for (let y = HY - 6; y < HY; y++) for (let x = HX; x < HX + 10; x++) set(x, y, '#d9b89a');
-  for (let t = 0; t < 5; t++) for (let x = HX - 1 + t; x <= HX + 10 - t; x++) set(x, HY - 7 - t, '#7a2416');
-  for (let y = HY - 13; y < HY - 8; y++) set(HX + 7, y, '#4a2414');
-  const win = emptyGrid();
-  win[HY - 4][HX + 3] = WARM;
-  win[HY - 4][HX + 4] = WARM;
-  win[HY - 3][HX + 3] = WARM;
-  win[HY - 3][HX + 4] = WARM;
-  const puffs = [0, 1, 2].map((k) => {
-    const p = emptyGrid();
-    const ps = setter(p);
-    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) ps(HX + 7 + dx + k, HY - 15 - k * 3 + dy, 'rgba(220, 190, 170, 0.5)');
-    return layer(`puff${k}`, k === 0 ? 'scene-steam' : `scene-steam scene-steam--${k}`, p);
-  });
-  // дерева на ближньому пагорбі
-  tree(set, 22, ridge(22, HZ + 10, 3, 5) + 1, 9, LEAVES, 1);
-  tree(set, 138, ridge(138, HZ + 10, 3, 5) + 1, 10);
-  // ключ гусей
-  const vee = emptyGrid();
-  const vs = setter(vee);
-  for (let i = 0; i < 6; i++) {
-    bird(vs, 100 + i * 4, 30 + Math.round(i * 1.4));
-    if (i) bird(vs, 100 + i * 4, 30 - Math.round(i * 1.4));
-  }
-  return [
-    ...toRects(g),
-    layer('halo', 'scene-breathe', halo),
-    layer('win', 'lamp-glow', win),
-    ...puffs,
-    layer('geese', 'scene-birds', vee),
-  ];
-}
-
-const PAINTERS: Record<AutumnScene, () => ReactElement[]> = { forest, pumpkins, lake, mill, hills };
+const PAINTERS: Record<AutumnScene, () => ReactElement[]> = { forest, pumpkins, lake, mill };
 const cache: Partial<Record<AutumnScene, ReactElement[]>> = {};
 export function autumnScene(kind: AutumnScene): ReactElement[] {
   return (cache[kind] ??= PAINTERS[kind]());

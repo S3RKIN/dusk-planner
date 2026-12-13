@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'dusk-sea' | 'dusk-road' | 'dusk-field' | 'dusk-roofs' | 'dusk-lake' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'autumn-forest' | 'autumn-pumpkins' | 'autumn-lake' | 'autumn-mill' | 'autumn-hills' | 'rain' | 'winter' | 'winter-park' | 'winter-cabin' | 'winter-rink' | 'winter-village' | 'winter-lift' | 'winter-fox' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'pastel-islands' | 'pastel-town' | 'pastel-night' | 'pastel-whale' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'sakura-pagoda' | 'sakura-river' | 'sakura-train' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'dusk-sea' | 'dusk-road' | 'dusk-field' | 'dusk-roofs' | 'dusk-lake' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'autumn-forest' | 'autumn-pumpkins' | 'autumn-lake' | 'autumn-mill' | 'rain' | 'rain-street' | 'rain-forest' | 'rain-tram' | 'rain-pond' | 'rain-garden' | 'winter' | 'winter-park' | 'winter-cabin' | 'winter-rink' | 'winter-village' | 'winter-lift' | 'winter-fox' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'pastel-islands' | 'pastel-town' | 'pastel-night' | 'pastel-whale' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'sakura-pagoda' | 'sakura-river' | 'sakura-train' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -42,8 +42,12 @@ export const THEMES: ThemeInfo[] = [
   { id: 'autumn-pumpkins', name: 'Осінь: гарбузи', hint: 'Гарбузове поле, ліхтарі-гарбузи й опудало', barColor: '#1a100c', swatches: ['#2a0f2e', '#ff8a1a', '#ffd24d', '#8a2a1a', '#4a5a20'], particles: 'leaves' },
   { id: 'autumn-lake', name: 'Осінь: озеро', hint: 'Клени над озером, пристань і човен', barColor: '#1a100c', swatches: ['#2a0f2e', '#a8322a', '#ff9100', '#8a3a1a', '#ffb600'], particles: 'leaves' },
   { id: 'autumn-mill', name: 'Осінь: млин', hint: 'Водяний млин з колесом над річкою', barColor: '#1a100c', swatches: ['#2a0f2e', '#7a3a1a', '#7a6a60', '#ffd24d', '#ff6d00'], particles: 'leaves' },
-  { id: 'autumn-hills', name: 'Осінь: пагорби', hint: 'Пагорби з гаями, хутір і ключ гусей', barColor: '#1a100c', swatches: ['#2a0f2e', '#6a2416', '#ff9100', '#d9b89a', '#ffb600'], particles: 'leaves' },
   { id: 'rain', name: 'Дощ', hint: 'Злива, калюжі й теплий ліхтар', barColor: '#011f38', swatches: ['#012a4a', '#01497c', '#2c7da0', '#61a5c2', '#a9d6e5'], particles: 'rain' },
+  { id: 'rain-street', name: 'Дощ: вулиця', hint: 'Нічна вулиця, неонова вивіска й парасольки', barColor: '#011f38', swatches: ['#011f38', '#13293f', '#ffd27a', '#ff6fa8', '#e2556b'], particles: 'rain' },
+  { id: 'rain-forest', name: 'Дощ: ліс', hint: 'Ялини в тумані й струмок', barColor: '#011f38', swatches: ['#12283f', '#2a4a66', '#173450', '#0b1f33', '#a9d6e5'], particles: 'rain' },
+  { id: 'rain-tram', name: 'Дощ: трамвай', hint: 'Трамвай їде мокрою вулицею', barColor: '#011f38', swatches: ['#011f38', '#102438', '#f2c14e', '#c8324a', '#ffd27a'], particles: 'rain' },
+  { id: 'rain-pond', name: 'Дощ: ставок', hint: 'Кола від крапель, латаття й жабка', barColor: '#011f38', swatches: ['#12283f', '#2a5070', '#3a8a5a', '#ffb3cc', '#a9d6e5'], particles: 'rain' },
+  { id: 'rain-garden', name: 'Дощ: сад', hint: 'Гортензії, світле вікно й равлик', barColor: '#011f38', swatches: ['#011f38', '#1f3e5c', '#7a8ae8', '#c07ad8', '#ffd27a'], particles: 'rain' },
   { id: 'sage', name: 'Шавлія', hint: 'Приглушені сіро-зелені відтінки', barColor: '#1f2a30', swatches: ['#2f3e46', '#354f52', '#52796f', '#84a98c', '#cad2c5'] },
   { id: 'sage-forest', name: 'Шавлія: туманний ліс', hint: 'Ряди ялин, туман і бліде сонце', barColor: '#1f2a30', swatches: ['#354f52', '#52796f', '#86a394', '#a9bdb0', '#e6ebe2'] },
   { id: 'sage-garden', name: 'Шавлія: дзен-сад', hint: 'Гравій, камені, кам\'яний ліхтар і бамбук', barColor: '#1f2a30', swatches: ['#2f3e46', '#52796f', '#84a98c', '#d9e0d4', '#ffd98a'], particles: 'sageLeaves' },
@@ -109,6 +113,7 @@ function read(): ThemeState {
     // першу літню тему прибрано — хто її обрав, отримує нову (id лишився summer2)
     if (saved.theme === 'summer') saved.theme = 'summer2';
     if (saved.theme === 'amber-synth') saved.theme = 'amber'; // варіант синтвейву прибрано
+    if ((saved.theme as string) === 'autumn-hills') saved.theme = 'autumn'; // варіант з пагорбами прибрано
     if ((saved.theme as string) === 'sakura-lanterns') saved.theme = 'sakura'; // варіант ханамі прибрано
     if ((saved.theme as string) === 'pastel-unicorn') saved.theme = 'pastel'; // варіант з єдинорогом прибрано
     const v: ThemeState = {
