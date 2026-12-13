@@ -21,6 +21,7 @@ import { pastelScene, type PastelScene } from './pastelScenes';
 import { sakuraScene, type SakuraScene } from './sakuraScenes';
 import { winterScene, type WinterScene } from './winterScenes';
 import { duskScene, type DuskScene } from './duskScenes';
+import { autumnScene, type AutumnScene } from './autumnScenes';
 
 const W = 160;
 const H = 60;
@@ -58,7 +59,7 @@ interface Park {
 }
 
 /** "Літо" і "Японія" малюються окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
-const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}` | `deep-${DeepScene}` | `sage-${SageScene}` | `mist-${MistScene}` | `latte-${LatteScene}` | `peach-${PeachScene}` | `pastel-${PastelScene}` | `sakura-${SakuraScene}` | `winter-${WinterScene}` | `dusk-${DuskScene}`>, Scene> = {
+const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}` | `deep-${DeepScene}` | `sage-${SageScene}` | `mist-${MistScene}` | `latte-${LatteScene}` | `peach-${PeachScene}` | `pastel-${PastelScene}` | `sakura-${SakuraScene}` | `winter-${WinterScene}` | `dusk-${DuskScene}` | `autumn-${AutumnScene}`>, Scene> = {
   dusk: {
     sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
     orb: ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'],
@@ -414,12 +415,19 @@ const isLatteVariant = (t: ThemeId): t is `latte-${LatteScene}` => t.startsWith(
 const isPeachVariant = (t: ThemeId): t is `peach-${PeachScene}` => t.startsWith('peach-');
 const isPastelVariant = (t: ThemeId): t is `pastel-${PastelScene}` => t.startsWith('pastel-');
 
+const isAutumnVariant = (t: ThemeId): t is `autumn-${AutumnScene}` => t.startsWith('autumn-');
 const isDuskVariant = (t: ThemeId): t is `dusk-${DuskScene}` => t.startsWith('dusk-');
 const isWinterVariant = (t: ThemeId): t is `winter-${WinterScene}` => t.startsWith('winter-') && t !== 'winter-park';
 const isSakuraVariant = (t: ThemeId): t is `sakura-${SakuraScene}` => t.startsWith('sakura-');
 
 export function PixelSunset({ className }: { className?: string }) {
   const { theme } = useTheme();
+  if (isAutumnVariant(theme))
+    return (
+      <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
+        {autumnScene(theme.slice(7) as AutumnScene)}
+      </svg>
+    );
   if (isDuskVariant(theme))
     return (
       <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>

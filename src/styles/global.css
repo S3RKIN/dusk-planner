@@ -827,6 +827,7 @@ select.input {
 [data-theme^='sakura-'] .hero::before,
 [data-theme^='winter-'] .hero::before,
 [data-theme^='dusk-'] .hero::before,
+[data-theme^='autumn-'] .hero::before,
 [data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
@@ -843,6 +844,7 @@ select.input {
   [data-theme^='sakura-'] .hero::before,
   [data-theme^='winter-'] .hero::before,
   [data-theme^='dusk-'] .hero::before,
+  [data-theme^='autumn-'] .hero::before,
   [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }
