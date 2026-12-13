@@ -9,6 +9,7 @@
  *  - "Шавлія": туманне світанкове небо, бліде сонце, сіро-зелені пагорби.
  */
 import { useTheme, type ThemeId } from '../lib/theme';
+import { summerPhotoScene } from './summerPhotoScene';
 
 const W = 160;
 const H = 60;
@@ -47,7 +48,8 @@ interface Park {
   puddles: boolean;
 }
 
-const SCENES: Record<ThemeId, Scene> = {
+/** "Літо 2" малюється окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
+const SCENES: Record<Exclude<ThemeId, 'summer2'>, Scene> = {
   dusk: {
     sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
     orb: ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'],
@@ -490,6 +492,12 @@ function stars() {
 
 export function PixelSunset({ className }: { className?: string }) {
   const { theme } = useTheme();
+  if (theme === 'summer2')
+    return (
+      <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
+        {summerPhotoScene()}
+      </svg>
+    );
   const s = SCENES[theme];
   const id = `sky-${theme}`;
   return (
