@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type ThemeId = 'dusk' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura';
+export type ThemeId = 'dusk' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'amber';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -25,6 +25,9 @@ export const THEMES: ThemeInfo[] = [
   { id: 'pastel', name: 'Пастель', hint: 'Світла: рожевий, лаванда, блакить', barColor: '#f8f1ff', swatches: ['#ffcbf2', '#ecbcfd', '#deaaff', '#d0d1ff', '#c0fdff'] },
   { id: 'latte', name: 'Латте', hint: 'Світла: вершки, карамель, кориця', barColor: '#f4ece4', swatches: ['#ede0d4', '#e6ccb2', '#ddb892', '#b08968', '#7f5539', '#9c6644'] },
   { id: 'sakura', name: 'Сакура', hint: 'Світла: ніжні рожеві відтінки', barColor: '#fff3f6', swatches: ['#ffe5ec', '#ffc2d1', '#ffb3c6', '#ff8fab', '#fb6f92'] },
+  { id: 'mist', name: 'Туман', hint: 'Світла: сіро-зелений і ліловий попіл', barColor: '#e7eeeb', swatches: ['#c2d3cd', '#afbfc0', '#9fa4a9', '#847e89', '#56494c'] },
+  { id: 'peach', name: 'Персик', hint: 'Світла: корал, персик, теплий крем', barColor: '#fbf1ee', swatches: ['#fec5bb', '#fcd5ce', '#f8edeb', '#d8e2dc', '#ffd7ba', '#fec89a'] },
+  { id: 'amber', name: 'Бурштин', hint: 'Контрастна: нічний синій і помаранчевий', barColor: '#05070d', swatches: ['#000000', '#14213d', '#fca311', '#e5e5e5', '#ffffff'] },
 ];
 
 export interface ThemeState {

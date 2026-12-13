@@ -206,3 +206,79 @@
   --bg-rgb: 255 243 246;
   --scheme: light;
 }
+
+/* Туман: світла приглушена тема — сіро-зелений, сизий, ліловий попіл */
+[data-theme='mist'] {
+  --bg: #e7eeeb;
+  --bg-elev: #eef3f1;
+  --surface: #f6f9f8;
+  --surface-hover: #dfe8e5;
+  --border: #c2d3cd;
+  --border-strong: #afbfc0;
+  --text: #2e2729;
+  --text-muted: #56494c;
+  --text-faint: #847e89;
+  --accent: #56494c;
+  --accent-hover: #6a5b5f;
+  --accent-soft: rgba(86, 73, 76, 0.12);
+  --accent-2: #9fa4a9;
+  --sun: #6b5b9a; /* час задач: приглушений фіолетовий */
+  --sun-deep: #574883;
+  --danger: #b9475a;
+  --danger-soft: rgba(185, 71, 90, 0.1);
+  --dusk-pink: #847e89;
+  --ok: #4f8a6e;
+  --bg-rgb: 231 238 235;
+  --scheme: light;
+}
+
+/* Персик: світла тема — корал, персик, теплий крем; на персикових кнопках темний текст */
+[data-theme='peach'] {
+  --bg: #fbf1ee;
+  --bg-elev: #fdf7f5;
+  --surface: #ffffff;
+  --surface-hover: #fae1dd;
+  --border: #fcd5ce;
+  --border-strong: #fec5bb;
+  --text: #3a2a28;
+  --text-muted: #7d625c;
+  --text-faint: #b59a93;
+  --accent: #fec89a;
+  --accent-hover: #fdb882;
+  --accent-soft: rgba(254, 200, 154, 0.3);
+  --accent-2: #f7a58f; /* трохи насиченіший корал, щоб прогрес-бар читався на світлому */
+  --on-accent: #3a2a28;
+  --sun: #c0603f; /* час задач: теракота */
+  --sun-deep: #a64d30;
+  --danger: #c8324a;
+  --danger-soft: rgba(200, 50, 74, 0.1);
+  --dusk-pink: #fec5bb;
+  --ok: #4f9a7a;
+  --bg-rgb: 251 241 238;
+  --scheme: light;
+}
+
+/* Бурштин: контрастна темна тема — майже чорний, нічний синій і помаранчевий акцент */
+[data-theme='amber'] {
+  --bg: #05070d;
+  --bg-elev: #0b1222;
+  --surface: #14213d;
+  --surface-hover: #1b2b4f;
+  --border: #22325a;
+  --border-strong: #2f4373;
+  --text: #ffffff;
+  --text-muted: #c9ccd3;
+  --text-faint: #7d869b;
+  --accent: #fca311;
+  --accent-hover: #ffb43a;
+  --accent-soft: rgba(252, 163, 17, 0.16);
+  --accent-2: #ffd27a;
+  --on-accent: #14213d;
+  --sun: #8ab8ff; /* час задач: світло-блакитний — помаранчевий уже зайнятий акцентом */
+  --sun-deep: #6a9ff0;
+  --danger: #ff5a5f;
+  --danger-soft: rgba(255, 90, 95, 0.14);
+  --dusk-pink: #2f4373;
+  --ok: #4ade80;
+  --bg-rgb: 5 7 13;
+}
