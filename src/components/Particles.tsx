@@ -25,7 +25,7 @@ interface Look {
 const LOOKS: Record<ParticleKind, Look> = {
   snow: { colors: ['#eef6ff'], density: 1, max: 90, speed: [0.25, 0.95], sway: 6, drift: 0, flutter: false, size: [2, 3] },
   leaves: { colors: ['#ffb600', '#ffaa00', '#ff9100', '#ff7900', '#ff6000', '#ffd24d'], density: 0.5, max: 45, speed: [0.45, 1.1], sway: 18, drift: 0.25, flutter: true, size: [3, 4] },
-  rain: { colors: ['#a9d6e5', '#89c2d9', '#c8e7f2'], density: 6, max: 420, speed: [9, 16], sway: 0, drift: -2.2, flutter: false, streak: true, size: [1, 1] },
+  rain: { colors: ['#a9d6e5', '#89c2d9', '#c8e7f2'], density: 3, max: 200, speed: [9, 16], sway: 0, drift: -2.2, flutter: false, streak: true, size: [1, 1] },
   petals: { colors: ['#ff8fab', '#fb6f92', '#ffb3c6', '#ff9fb8'], density: 0.6, max: 55, speed: [0.3, 0.8], sway: 22, drift: 0.35, flutter: true, size: [3, 4] },
 };
 
@@ -61,7 +61,7 @@ export function Particles({ kind }: { kind: ParticleKind }) {
         vy: look.speed[0] + depth * (look.speed[1] - look.speed[0]),
         phase: Math.random() * Math.PI * 2,
         spin: 0.04 + Math.random() * 0.08,
-        a: (kind === 'snow' ? 0.25 : kind === 'rain' ? 0.18 : 0.55) + depth * (kind === 'rain' ? 0.4 : 0.45),
+        a: (kind === 'snow' ? 0.25 : kind === 'rain' ? 0.1 : 0.55) + depth * (kind === 'rain' ? 0.25 : 0.45),
         color: look.colors[Math.floor(Math.random() * look.colors.length)],
       };
     };
@@ -95,11 +95,12 @@ export function Particles({ kind }: { kind: ParticleKind }) {
         ctx.globalAlpha = p.a;
         ctx.fillStyle = p.color;
         if (look.streak) {
-          // штрих уздовж напрямку руху: довжина ~ швидкість, нахил ~ вітер
+          // штрих уздовж напрямку руху: голова краплі в (x, y), "хвіст" тягнеться назад —
+          // вгору і проти вітру. Так нахил штриха збігається з напрямком падіння.
           const len = p.vy * 1.6;
           ctx.beginPath();
           ctx.moveTo(x, y);
-          ctx.lineTo(x - look.drift * (len / p.vy), y + len);
+          ctx.lineTo(x - look.drift * (len / p.vy), y - len);
           ctx.strokeStyle = p.color;
           ctx.lineWidth = 1;
           ctx.stroke();
