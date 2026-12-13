@@ -3,6 +3,11 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  build: {
+    // Сучасні браузери: інакше мініфікатор CSS замінює backdrop-filter (ефект скла)
+    // лише на -webkit-варіант, який Chrome не розуміє, — і скло перестає розмивати.
+    cssTarget: ['chrome120', 'edge120', 'firefox120', 'safari18'],
+  },
   plugins: [
     react(),
     // PWA: маніфест (іконка, назва, кольори) + service worker, що кешує сам застосунок.

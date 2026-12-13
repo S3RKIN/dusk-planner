@@ -561,6 +561,13 @@ select.input {
   --border: color-mix(in srgb, var(--text) 16%, transparent);
   background: rgb(var(--bg-rgb));
 }
+/* частинки "на фоні" під склом: вкладені поверхні (клітинки календаря, рядки задач)
+   майже прозорі — інакше шари напівпрозорості складаються й ховають частинки */
+[data-glass][data-particles='behind'] {
+  --bg-elev: rgb(var(--bg-rgb) / 0.42);
+  --surface: rgb(var(--bg-rgb) / 0.12);
+  --surface-hover: rgb(var(--bg-rgb) / 0.35);
+}
 [data-glass] body {
   background: transparent;
 }
@@ -581,7 +588,7 @@ select.input {
   inset: -24px; /* щоб розмиті краї не просвічували */
   width: calc(100% + 48px);
   height: calc(100% + 48px);
-  filter: blur(6px) saturate(1.1);
+  filter: blur(6px);
 }
 /* легке затемнення (або висвітлення у світлих темах) — щоб текст лишався читабельним */
 .backdrop::after {
@@ -594,14 +601,21 @@ select.input {
 [data-glass] .topbar,
 [data-glass] .bottom-nav,
 [data-glass] .toast {
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px);
+}
+/* скло + частинки "на фоні": будь-яке розмиття стирає дрібні частинки за картками,
+   тож тут скло без розмиття — лише напівпрозоре. Пейзаж і так уже розмитий
+   (.backdrop__scene), а сніжинки за склом лишаються видимими, трохи приглушеними. */
+[data-glass][data-particles='behind'] .card,
+[data-glass][data-particles='behind'] .topbar,
+[data-glass][data-particles='behind'] .bottom-nav,
+[data-glass][data-particles='behind'] .page__sidebar {
+  backdrop-filter: none;
 }
 [data-glass] .card {
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent);
 }
 [data-glass] .page__sidebar {
   background: rgb(var(--bg-rgb) / 0.4);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px);
 }
