@@ -73,43 +73,50 @@ function orchard(): ReactElement[] {
   // трава
   for (let y = 46; y < H; y++) for (let x = 0; x < W; x++) set(x, y, hash(x * 3, y * 7) > 0.9 ? '#b7d0a8' : ramp([[46, '#c3d9b4'], [H, '#a9c79a']], y));
   // персикові дерева: кругла крона, плоди й цвіт
+  // крона — з кількох кругів (два знизу, один зверху), тож верх заокруглений, а не пласкій
   const tree = (cx: number, base: number, r: number) => {
-    for (let y = base - Math.round(r * 0.8); y <= base; y++) set(cx, y, '#8a6a58');
-    set(cx + 1, base, '#8a6a58');
-    const cy = base - Math.round(r * 0.8) - r + 1;
-    for (let y = cy - r; y <= cy + r; y++)
-      for (let x = cx - r - 2; x <= cx + r + 2; x++) {
-        const d = Math.hypot((x - cx) / (r + 1.5), (y - cy) / r);
-        if (d > 1 - hash(x, y) * 0.12) continue;
+    const trunk = Math.max(2, Math.round(r * 0.7));
+    for (let y = base - trunk; y <= base; y++) set(cx, y, '#8a6a58');
+    const cy = base - trunk - r + 1;
+    const blobs: [number, number, number][] = [
+      [cx - r * 0.45, cy + r * 0.25, r * 0.75],
+      [cx + r * 0.45, cy + r * 0.25, r * 0.75],
+      [cx, cy - r * 0.3, r * 0.8],
+    ];
+    for (let y = Math.floor(cy - r * 1.2); y <= cy + r; y++)
+      for (let x = Math.floor(cx - r * 1.3); x <= cx + r * 1.3; x++) {
+        const d = Math.min(...blobs.map(([bx, by, br]) => Math.hypot(x - bx, y - by) / br));
+        if (d > 1 - hash(x, y) * 0.1) continue;
         const n = hash(x * 5, y * 3);
-        set(x, y, n > 0.93 ? CORAL : n > 0.86 ? SALMON : x < cx && y < cy ? LEAF : LEAF_DARK);
+        const lit = x - cx + (y - cy) < -r * 0.3; // світло зліва згори
+        set(x, y, n > 0.93 ? CORAL : n > 0.86 ? SALMON : lit ? LEAF : LEAF_DARK);
       }
   };
   for (let x = 6; x < W; x += 13) if (x < 84 || x > 124) tree(x + Math.round(hash(x, 1) * 3), 44, 3);
   for (const x of [14, 40, 64, 136, 156]) tree(x, 50, 5);
   // велике дерево з гойдалкою
   const BX = 104;
-  for (let y = 34; y < 51; y++) for (let dx = -1; dx <= 1; dx++) set(BX + dx, y, dx === 1 ? '#6f5444' : '#8a6a58');
+  for (let y = 31; y < 51; y++) for (let dx = -1; dx <= 1; dx++) set(BX + dx, y, dx === 1 ? '#6f5444' : '#8a6a58');
   for (let i = 0; i < 18; i++) {
-    set(BX - 1 - i, 35 - Math.round(i * 0.15), '#8a6a58'); // гілка для гойдалки
-    set(BX - 1 - i, 36 - Math.round(i * 0.15), '#6f5444');
+    set(BX - 1 - i, 32 - Math.round(i * 0.15), '#8a6a58'); // гілка для гойдалки
+    set(BX - 1 - i, 33 - Math.round(i * 0.15), '#6f5444');
   }
-  for (let y = 21; y < 38; y++)
+  for (let y = 18; y < 35; y++)
     for (let x = BX - 24; x <= BX + 16; x++) {
-      const d = Math.min(Math.hypot((x - BX + 4) / 20, (y - 28.5) / 6.5), Math.hypot((x - BX - 8) / 9, (y - 31) / 5.5));
+      const d = Math.min(Math.hypot((x - BX + 4) / 20, (y - 26) / 7), Math.hypot((x - BX - 8) / 9, (y - 28) / 6));
       if (d > 1 - hash(x, y) * 0.12) continue;
-      if (y > 33 && x < BX - 6 && x > BX - 20) continue; // просвіт під гілкою
+      if (y > 30 && x < BX - 6 && x > BX - 20) continue; // просвіт під гілкою
       const n = hash(x * 5, y * 3);
-      set(x, y, n > 0.94 ? CORAL : n > 0.87 ? SALMON : x < BX - 4 && y < 29 ? LEAF : LEAF_DARK);
+      set(x, y, n > 0.94 ? CORAL : n > 0.87 ? SALMON : x < BX - 4 && y < 26 ? LEAF : LEAF_DARK);
     }
   // гойдалка: мотузки й сидіння — векторні, хитаються навколо гілки (.scene-swing)
   const PX = BX - 12;
-  const PY = 34.5;
+  const PY = 31.5;
   const swing = (
     <g key="swing" className="scene-swing" shapeRendering="geometricPrecision" style={{ transformBox: 'view-box', transformOrigin: `${PX}px ${PY}px` }}>
-      <rect x={PX - 4.3} y={PY} width={0.5} height={11} fill="#8a6a58" />
-      <rect x={PX + 3.8} y={PY} width={0.5} height={11} fill="#8a6a58" />
-      <rect x={PX - 5} y={PY + 11} width={10} height={1.3} fill={TERRACOTTA} />
+      <rect x={PX - 4.3} y={PY} width={0.5} height={13} fill="#8a6a58" />
+      <rect x={PX + 3.8} y={PY} width={0.5} height={13} fill="#8a6a58" />
+      <rect x={PX - 5} y={PY + 13} width={10} height={1.3} fill={TERRACOTTA} />
     </g>
   );
   // метелики, що пурхають
