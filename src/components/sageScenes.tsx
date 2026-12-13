@@ -7,6 +7,7 @@
  */
 import type { ReactElement } from 'react';
 import { type Grid, W, H, emptyGrid, hash, mix, ramp, toRects } from './pixelRaster';
+import { canvas, fogBand as kitFog, gradient, layer, pine, ridge, setter } from './sceneKit';
 
 export type SageScene = 'forest' | 'garden' | 'lake' | 'falls';
 
@@ -19,46 +20,8 @@ const S4 = '#84a98c';
 const S5 = '#cad2c5';
 const FOG = '202, 210, 197'; // S5 у вигляді rgb для напівпрозорого туману
 
-const layer = (key: string, className: string, g: Grid) => (
-  <g key={key} className={className}>
-    {toRects(g)}
-  </g>
-);
-const canvas = (fill: string): Grid => Array.from({ length: H }, () => Array<string>(W).fill(fill));
-const setter = (g: Grid) => (x: number, y: number, c: string) => {
-  x = Math.round(x);
-  y = Math.round(y);
-  if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c;
-};
-const gradient = (g: Grid, from: number, to: number, stops: [number, string][]) => {
-  for (let y = from; y < to; y++) for (let x = 0; x < W; x++) g[y][x] = ramp(stops, y);
-};
-
-/** Хвиляста лінія хребта: висота залежить від x через кілька синусоїд. */
-const ridge = (x: number, base: number, amp: number, seed: number) =>
-  Math.round(base - amp * (0.55 * Math.sin(x / 17 + seed) + 0.3 * Math.sin(x / 7.3 + seed * 2) + 0.15 * Math.sin(x / 3.1 + seed * 3)));
-
-/** Піксельна ялина: ярусами, що ширшають донизу, зі світлим краєм з одного боку. */
-const pine = (set: ReturnType<typeof setter>, cx: number, base: number, h: number, col: string, edge?: string) => {
-  for (let t = 0; t < h; t++) {
-    const half = Math.round((t % 5) * 0.45 + t * 0.24);
-    for (let dx = -half; dx <= half; dx++) set(cx + dx, base - h + t, edge && dx === -half ? edge : col);
-  }
-  set(cx, base, col);
-  set(cx, base + 1, col);
-};
-
-/** Смуга туману: напівпрозора, з м'якими "клаптями" по x. */
-const fogBand = (g: Grid, y0: number, y1: number, alpha: number, seed: number) => {
-  const mid = (y0 + y1) / 2;
-  const half = (y1 - y0) / 2;
-  for (let y = y0; y <= y1; y++)
-    for (let x = 0; x < W; x++) {
-      const v = 0.55 + 0.45 * Math.sin(x / 11 + seed) * Math.sin(x / 5.7 + seed * 1.7);
-      const a = alpha * v * (1 - Math.abs(y - mid) / (half + 1));
-      if (a > 0.02 && y >= 0 && y < H) g[y][x] = `rgba(${FOG}, ${a.toFixed(3)})`;
-    }
-};
+/** Туман у кольорах "Шавлії". */
+const fogBand = (g: Grid, y0: number, y1: number, alpha: number, seed: number) => kitFog(g, y0, y1, alpha, seed, FOG);
 
 // ───────────────────────── 1. Туманний ліс ─────────────────────────
 function forest(): ReactElement[] {

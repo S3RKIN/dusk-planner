@@ -208,7 +208,7 @@
 }
 
 /* Туман: світла приглушена тема — сіро-зелений, сизий, ліловий попіл */
-[data-theme='mist'] {
+[data-theme^='mist'] {
   --bg: #e7eeeb;
   --bg-elev: #eef3f1;
   --surface: #f6f9f8;

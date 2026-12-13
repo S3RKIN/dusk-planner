@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -44,6 +44,10 @@ export const THEMES: ThemeInfo[] = [
   { id: 'latte', name: 'Латте', hint: 'Світла: вершки, карамель, кориця', barColor: '#f4ece4', swatches: ['#ede0d4', '#e6ccb2', '#ddb892', '#b08968', '#7f5539', '#9c6644'] },
   { id: 'sakura', name: 'Сакура', hint: 'Світла: ніжні рожеві відтінки й пелюстки', barColor: '#fff3f6', swatches: ['#ffe5ec', '#ffc2d1', '#ffb3c6', '#ff8fab', '#fb6f92'], particles: 'petals' },
   { id: 'mist', name: 'Туман', hint: 'Світла: сіро-зелений і ліловий попіл', barColor: '#e7eeeb', swatches: ['#c2d3cd', '#afbfc0', '#9fa4a9', '#847e89', '#56494c'] },
+  { id: 'mist-moor', name: 'Туман: вересова пустка', hint: 'Верес, стоячі камені й самотнє дерево', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#c2d3cd', '#988fa0', '#6f6677', '#56494c'] },
+  { id: 'mist-bridge', name: 'Туман: старий міст', hint: 'Кам\'яний міст над річкою і ліхтар', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#c2d3cd', '#847e89', '#56494c', '#ffd27a'] },
+  { id: 'mist-harbor', name: 'Туман: гавань', hint: 'Пірс, вітрильник, маяк і чайки', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#c9d5d2', '#8f9da0', '#56494c', '#fff4c2'] },
+  { id: 'mist-windmill', name: 'Туман: вітряк', hint: 'Лавандове поле і вітряк, що крутиться', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#a3ad9f', '#a99bbf', '#7b6a96', '#56494c'] },
   { id: 'peach', name: 'Персик', hint: 'Світла: корал, персик, теплий крем', barColor: '#fbf1ee', swatches: ['#fec5bb', '#fcd5ce', '#f8edeb', '#d8e2dc', '#ffd7ba', '#fec89a'] },
   { id: 'amber', name: 'Бурштин', hint: 'Контрастна: нічний синій і помаранчевий', barColor: '#05070d', swatches: ['#000000', '#14213d', '#fca311', '#e5e5e5', '#ffffff'] },
   // варіанти "Бурштину" з живими пейзажами — щоб обрати, який лишити

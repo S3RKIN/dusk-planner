@@ -14,6 +14,7 @@ import { japanScene } from './japanScene';
 import { amberScene, type AmberScene } from './amberScenes';
 import { deepScene, type DeepScene } from './deepScenes';
 import { sageScene, type SageScene } from './sageScenes';
+import { mistScene, type MistScene } from './mistScenes';
 
 const W = 160;
 const H = 60;
@@ -51,7 +52,7 @@ interface Park {
 }
 
 /** "Літо" і "Японія" малюються окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
-const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}` | `deep-${DeepScene}` | `sage-${SageScene}`>, Scene> = {
+const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}` | `deep-${DeepScene}` | `sage-${SageScene}` | `mist-${MistScene}`>, Scene> = {
   dusk: {
     sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
     orb: ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'],
@@ -387,9 +388,16 @@ function stars() {
 const isAmberVariant = (t: ThemeId): t is `amber-${AmberScene}` => t.startsWith('amber-');
 const isDeepVariant = (t: ThemeId): t is `deep-${DeepScene}` => t.startsWith('deep-');
 const isSageVariant = (t: ThemeId): t is `sage-${SageScene}` => t.startsWith('sage-');
+const isMistVariant = (t: ThemeId): t is `mist-${MistScene}` => t.startsWith('mist-');
 
 export function PixelSunset({ className }: { className?: string }) {
   const { theme } = useTheme();
+  if (isMistVariant(theme))
+    return (
+      <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
+        {mistScene(theme.slice(5) as MistScene)}
+      </svg>
+    );
   if (isSageVariant(theme))
     return (
       <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
