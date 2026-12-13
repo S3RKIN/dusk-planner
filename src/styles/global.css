@@ -546,3 +546,62 @@ select.input {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }
 }
+
+/* ── Ефект скла (<html data-glass="on">) ──
+   Пейзаж теми лежить фіксованим шаром під усім застосунком (як частинки в режимі
+   "на фоні"), а поверхні стають напівпрозорими. Кольори поверхонь перевизначаємо
+   через --bg-rgb, а не через самих себе — так немає циклу змінних, і це працює
+   в будь-якій темі. Розмиття (backdrop-filter) — лише на великих блоках,
+   щоб не навантажувати телефон. */
+[data-glass] {
+  --bg: rgb(var(--bg-rgb) / 0.55);
+  --bg-elev: rgb(var(--bg-rgb) / 0.5);
+  --surface: rgb(var(--bg-rgb) / 0.38);
+  --surface-hover: rgb(var(--bg-rgb) / 0.6);
+  --border: color-mix(in srgb, var(--text) 16%, transparent);
+  background: rgb(var(--bg-rgb));
+}
+[data-glass] body {
+  background: transparent;
+}
+[data-glass] .shell {
+  position: relative;
+  z-index: 0;
+  background: transparent;
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.backdrop__scene {
+  position: absolute;
+  inset: -24px; /* щоб розмиті краї не просвічували */
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  filter: blur(6px) saturate(1.1);
+}
+/* легке затемнення (або висвітлення у світлих темах) — щоб текст лишався читабельним */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--bg-rgb) / 0.3);
+}
+[data-glass] .card,
+[data-glass] .topbar,
+[data-glass] .bottom-nav,
+[data-glass] .toast {
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+[data-glass] .card {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent);
+}
+[data-glass] .page__sidebar {
+  background: rgb(var(--bg-rgb) / 0.4);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}

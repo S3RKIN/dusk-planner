@@ -109,6 +109,11 @@ export function SettingsPage() {
             Тільки на фоні
             <span className="muted">(падають за картками й панелями, не поверх них)</span>
           </label>
+          <label className="row settings__toggle">
+            <input type="checkbox" checked={theme.glass} onChange={(e) => setTheme({ glass: e.target.checked })} />
+            Ефект скла
+            <span className="muted">(пейзаж теми — розмитим фоном на весь екран, картки й панелі напівпрозорі)</span>
+          </label>
           <p className="muted settings__note">Тема зберігається окремо на кожному пристрої.</p>
         </section>
 

@@ -5,14 +5,16 @@ import './AppShell.css';
 import { useNetwork } from '../hooks/useNetwork';
 import { Toasts } from './Toasts';
 import { Particles } from './Particles';
+import { PixelSunset } from './PixelSunset';
 import { THEMES, useTheme } from '../lib/theme';
-import { IconChart, IconGear, IconPlan, IconProject, IconSun, IconTemplate } from './icons';
+import { IconCalendar, IconChart, IconGear, IconPlan, IconProject, IconSun, IconTemplate } from './icons';
 
 /** Розділи застосунку. */
 const NAV = [
   { to: '/', label: 'Сьогодні', icon: IconSun, end: true },
   { to: '/templates', label: 'Шаблони', icon: IconTemplate },
   { to: '/projects', label: 'Проєкти', icon: IconProject },
+  { to: '/calendar', label: 'Календар', icon: IconCalendar },
   { to: '/plans', label: 'Плани', icon: IconPlan },
   { to: '/dashboard', label: 'Дашборд', icon: IconChart },
 ];
@@ -34,6 +36,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const particles = THEMES.find((t) => t.id === theme.theme)?.particles;
   return (
     <div className="shell">
+      {theme.glass && (
+        <div className="backdrop" aria-hidden>
+          <PixelSunset className="backdrop__scene" />
+        </div>
+      )}
       <header className="topbar">
         <NavLink to="/" className="brand">
           <Logo /> Dusk

@@ -44,10 +44,12 @@ export interface ThemeState {
   particles: boolean;
   /** частинки лише на фоні: за картками, панелями й шапкою дня, а не поверх них */
   particlesBehind: boolean;
+  /** ефект скла: пейзаж теми — розмитим фоном на весь екран, картки напівпрозорі */
+  glass: boolean;
 }
 
 const KEY = 'dusk-planner:theme';
-const DEFAULT: ThemeState = { theme: 'dusk', particles: true, particlesBehind: false };
+const DEFAULT: ThemeState = { theme: 'dusk', particles: true, particlesBehind: false, glass: false };
 
 function read(): ThemeState {
   try {
@@ -60,6 +62,7 @@ function read(): ThemeState {
       theme: saved.theme ?? DEFAULT.theme,
       particles: saved.particles ?? DEFAULT.particles,
       particlesBehind: saved.particlesBehind ?? DEFAULT.particlesBehind,
+      glass: saved.glass ?? DEFAULT.glass,
     };
     return THEMES.some((t) => t.id === v.theme) ? v : DEFAULT;
   } catch {
@@ -78,6 +81,8 @@ export function applyTheme(s: ThemeState = state) {
   // режим "частинки на фоні" вмикається CSS-правилами за цим атрибутом (global.css)
   if (s.particlesBehind) root.dataset.particles = 'behind';
   else delete root.dataset.particles;
+  if (s.glass) root.dataset.glass = 'on';
+  else delete root.dataset.glass;
   const bar = THEMES.find((t) => t.id === s.theme)!.barColor;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
 }

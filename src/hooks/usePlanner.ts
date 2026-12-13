@@ -21,6 +21,8 @@ export const keys = {
   templateTasks: ['templateTasks'] as const,
   day: (date: ISODate) => ['day', date] as const,
   allDays: ['day'] as const,
+  /** Усі разові задачі — для календаря. Під ['day'], тож зміна задачі оновить і його. */
+  allTasks: ['day', 'tasks'] as const,
   projects: ['projects'] as const,
   steps: ['steps'] as const,
   stepCompletions: ['stepCompletions'] as const,
@@ -47,6 +49,7 @@ export const useStepCompletions = () =>
 export const useWidgets = () => useQuery({ queryKey: keys.widgets, queryFn: () => repo.listWidgets() });
 export const useRangeEntries = (from: ISODate, to: ISODate) =>
   useQuery({ queryKey: keys.rangeEntries(from, to), queryFn: () => repo.listDayEntriesBetween(from, to) });
+export const useAllTasks = () => useQuery({ queryKey: keys.allTasks, queryFn: () => repo.listTasks() });
 export const useGoals = () => useQuery({ queryKey: keys.goals, queryFn: () => repo.listGoals() });
 export const useRangeCompletions = (from: ISODate, to: ISODate) =>
   useQuery({ queryKey: keys.rangeCompletions(from, to), queryFn: () => repo.listCompletionsBetween(from, to) });
@@ -144,7 +147,7 @@ export function useToggleItem(date: ISODate) {
       if (item.kind === 'recurring') await repo.setCompletion(item.id, date, done);
       else if (item.kind === 'oneoff') await repo.saveTask({ ...item.task, doneAt: done ? new Date().toISOString() : null });
     },
-    affects: () => [[...keys.day(date)], [...keys.allRangeCompletions]],
+    affects: () => [[...keys.day(date)], [...keys.allRangeCompletions], [...keys.allTasks]],
     optimistic: (_qc, { item, done }) =>
       patchDay(qc, date, (d) => {
         if (item.kind === 'recurring') {
