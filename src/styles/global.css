@@ -221,7 +221,7 @@ select.input {
 .input.time-input {
   flex: none;
   width: 130px;
-  color-scheme: dark; /* темна іконка годинника і спливне вікно вибору */
+  color-scheme: var(--scheme); /* темна іконка годинника і спливне вікно вибору */
 }
 
 .login-bg {
@@ -360,7 +360,7 @@ select.input {
 }
 .input.schedule-form__date {
   width: 160px;
-  color-scheme: dark;
+  color-scheme: var(--scheme);
 }
 .hint {
   font-size: 13px;

@@ -35,6 +35,9 @@
   --on-accent: #fff;
   /* --bg у вигляді "r g b" — для напівпрозорих підкладок: rgb(var(--bg-rgb) / 0.9) */
   --bg-rgb: 18 17 42;
+  /* світла чи темна тема для вбудованих елементів браузера (вибір дати, прокрутка) */
+  --scheme: dark;
+  color-scheme: var(--scheme);
 
   /* шрифти */
   --font-pixel: 'Tiny5', ui-monospace, monospace;
@@ -102,4 +105,53 @@
   --dusk-pink: #84a98c;
   --ok: #9cc9a3;
   --bg-rgb: 31 42 48;
+}
+
+/* Пастель: світла тема — рожевий → лавандовий → блакитний; текст темно-фіолетовий */
+[data-theme='pastel'] {
+  --bg: #f8f1ff;
+  --bg-elev: #fdf9ff;
+  --surface: #ffffff;
+  --surface-hover: #f6ebff;
+  --border: #ead8fb;
+  --border-strong: #d8bbff;
+  --text: #2c2142;
+  --text-muted: #67578a;
+  --text-faint: #9a8bb8;
+  --accent: #8b5ce6;
+  --accent-hover: #7b4cd8;
+  --accent-soft: rgba(139, 92, 230, 0.14);
+  --accent-2: #7fc7ff;
+  --sun: #c2418f; /* час задач: насичений рожевий, щоб читався на світлому */
+  --sun-deep: #b0357e;
+  --danger: #d9365f;
+  --danger-soft: rgba(217, 54, 95, 0.1);
+  --dusk-pink: #e2afff;
+  --ok: #1f9d6b;
+  --bg-rgb: 248 241 255;
+  --scheme: light;
+}
+
+/* Глибина: від бірюзових морських глибин до фіолетової ночі */
+[data-theme='deep'] {
+  --bg: #191d30;
+  --bg-elev: #1e2539;
+  --surface: #212f45;
+  --surface-hover: #272f4d;
+  --border: #2f3d58;
+  --border-strong: #144552;
+  --text: #e9eef7;
+  --text-muted: #a7b3c9;
+  --text-faint: #6c7893;
+  --accent: #087a7e;
+  --accent-hover: #0b8d92;
+  --accent-soft: rgba(8, 122, 126, 0.22);
+  --accent-2: #b06ab3;
+  --sun: #e9b0f0;
+  --sun-deep: #c77dd0;
+  --danger: #ff7092;
+  --danger-soft: rgba(255, 112, 146, 0.14);
+  --dusk-pink: #4d194d;
+  --ok: #4fd1a5;
+  --bg-rgb: 25 29 48;
 }

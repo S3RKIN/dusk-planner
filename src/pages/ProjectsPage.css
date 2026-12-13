@@ -159,7 +159,7 @@
   flex: none;
   width: 160px;
   min-width: 0;
-  color-scheme: dark;
+  color-scheme: var(--scheme);
 }
 .btn.back-link {
   display: none; /* лише на телефоні; .btn.back-link сильніше за .btn */
