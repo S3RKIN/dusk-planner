@@ -9,7 +9,7 @@ import type { ReactElement } from 'react';
 import { type Grid, W, H, emptyGrid, hash, mix, toRects } from './pixelRaster';
 import { canvas, gradient, layer, ridge, setter, type Set } from './sceneKit';
 
-export type PastelScene = 'islands' | 'town' | 'night' | 'whale';
+export type PastelScene = 'islands' | 'town' | 'night' | 'whale' | 'unicorn';
 
 const WHITE = '#ffffff';
 const SKY = '#c0fdff';
@@ -321,12 +321,15 @@ function whale(): ReactElement[] {
   // кит: тіло-крапля, світле черево зі смугами, плавник і хвіст
   const wh = emptyGrid();
   const ws = setter(wh);
-  const WX = 20; // ніс (кит пливе праворуч)
+  // Кит малюється цілком усередині сітки (ніс на x = 60, хвіст ~x = 13), інакше частина,
+  // що виходила за лівий край, губилася й кит виглядав обрізаним. Рух задає CSS.
+  const WX = 60; // ніс (кит пливе праворуч)
   const WY = 33;
   const LEN = 40;
   for (let i = 0; i <= LEN; i++) {
     const t = i / LEN;
-    const half = 7.2 * Math.sin(Math.PI * Math.min(1, t * 1.15) ** 0.7) * (1 - t * 0.45);
+    // кругла голова спереду, далі тіло плавно звужується до хвоста
+    const half = t < 0.3 ? 7 * Math.sqrt(1 - ((0.3 - t) / 0.3) ** 2) : 1 + 6 * (1 - ((t - 0.3) / 0.7) ** 1.6);
     const cx = WX - i;
     const cy = WY + Math.sin(t * 2.6) * 1.2;
     for (let y = Math.round(cy - half); y <= cy + half; y++) {
@@ -366,7 +369,137 @@ function whale(): ReactElement[] {
   ];
 }
 
-const PAINTERS: Record<PastelScene, () => ReactElement[]> = { islands, town, night, whale };
+// ───────────────────────── 5. Єдиноріг ─────────────────────────
+function unicorn(): ReactElement[] {
+  const g = canvas(PERI);
+  const set = setter(g);
+  const GROUND = 55;
+  gradient(g, 0, GROUND, [
+    [0, SKY],
+    [26, PERI],
+    [GROUND, PINK],
+  ]);
+  // веселка позаду
+  const rainbow = emptyGrid();
+  const RB = ['#ffc6d9', '#ffe1b8', '#fff6b8', '#c8f5d4', '#c6e4ff', '#dccbff'];
+  for (let y = 0; y < GROUND; y++)
+    for (let x = 0; x < W; x++) {
+      const band = Math.floor(Math.hypot(x - 62, (y - 61) * 1.1) - 30);
+      if (band >= 0 && band < RB.length) rainbow[y][x] = RB[band];
+    }
+  const clouds = emptyGrid();
+  const cs = setter(clouds);
+  puff(cs, 30, 27, 18);
+  puff(cs, 148, 25, 14);
+  // пагорби й лука з квітами
+  for (let x = 0; x < W; x++) for (let y = ridge(x, 50, 3, 4); y < H; y++) set(x, y, '#c8f0dc');
+  for (let x = 0; x < W; x++)
+    for (let y = ridge(x, GROUND, 2, 8); y < H; y++) {
+      const n = hash(x * 3, y * 7);
+      set(x, y, n > 0.95 ? ['#ffb8de', '#fff3a8', '#c9b6ff'][Math.floor(hash(x, y) * 3)] : n > 0.85 ? '#a6e3c4' : '#b4ead0');
+    }
+  // єдиноріг: тіло, ноги, шия, голова, вушко, ріг. Малюємо в окрему сітку, щоб обвести
+  // контуром — інакше білий єдиноріг губиться на світлому небі. Він стоїть спокійно.
+  const u = emptyGrid();
+  const us = setter(u);
+  const BODY = '#fffafe';
+  const SHADE = '#ecdcf7';
+  const HOOF = '#b99ae0';
+  const BX = 96; // центр тулуба
+  const BY = 45;
+  for (let y = BY - 5; y <= BY + 5; y++)
+    for (let x = BX - 11; x <= BX + 11; x++) {
+      const d = Math.hypot((x - BX) / 11.5, (y - BY) / 5.2);
+      if (d <= 1) us(x, y, y > BY + 2 || d > 0.88 ? SHADE : BODY);
+    }
+  for (const lx of [BX - 8, BX - 4, BX + 5, BX + 9]) {
+    const far = lx === BX - 4 || lx === BX + 9;
+    for (let y = BY + 4; y < GROUND + 1; y++) {
+      us(lx, y, y >= GROUND - 1 ? HOOF : far ? SHADE : BODY);
+      us(lx + 1, y, y >= GROUND - 1 ? HOOF : SHADE);
+    }
+  }
+  // шия — навскіс угору праворуч
+  for (let i = 0; i < 9; i++) for (let w = -3; w <= 2; w++) us(BX + 7 + i * 0.65 + w, BY - 2 - i, w === 2 ? SHADE : BODY);
+  // голова з мордочкою
+  const HX = 113;
+  const HY = 34;
+  for (let y = HY - 3; y <= HY + 3; y++)
+    for (let x = HX - 4; x <= HX + 6; x++) {
+      const d = Math.min(Math.hypot((x - HX) / 4.2, (y - HY) / 3.4), Math.hypot((x - HX - 4) / 2.8, (y - HY - 1) / 2.4));
+      if (d <= 1) us(x, y, y > HY + 1 ? SHADE : BODY);
+    }
+  us(HX + 6, HY + 1, '#ffc6e6'); // ніздря-рум'янець
+  us(HX + 1, HY - 1, INK); // око
+  us(HX + 1, HY, INK);
+  us(HX, HY + 1, '#ffb8de'); // щічка
+  us(HX + 2, HY + 1, '#ffb8de');
+  for (const [dx, dy] of [[-2, -4], [-1, -5], [-1, -4]] as const) us(HX + dx, HY + dy, BODY); // вушко
+  us(HX - 1, HY - 4, '#ffc6e6');
+  // ріг: золотисто-перламутровий, зі смужками
+  for (let i = 0; i < 6; i++) {
+    const x = HX + 1 + Math.round(i * 0.55);
+    const y = HY - 4 - i;
+    us(x, y, i % 2 ? '#ffe9a8' : '#ffd36e');
+    if (i < 3) us(x + 1, y, '#f6c45a');
+  }
+  // контур навколо силуету
+  const OUT = '#b9a2e6';
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (!u[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => u[y + dy]?.[x + dx] && !u[y + dy][x + dx].startsWith('#ff'))) set(x, y, OUT);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (u[y][x]) set(x, y, u[y][x]);
+  // грива й хвіст — окремими шарами, що гойдаються (.scene-sway); кольори веселки
+  const MANE = ['#ffb8de', '#c9b6ff', '#9fd8ff', '#a6e3c4', '#fff3a8'];
+  const mane = emptyGrid();
+  const ms = setter(mane);
+  for (let i = 0; i < 12; i++) {
+    const x = HX - 3 - i * 0.7;
+    const y = HY - 3 + i * 0.95;
+    for (let k = 0; k < 4; k++) ms(x - k + Math.round(Math.sin(i / 2 + k) * 0.6), y + k * 0.5, MANE[(i + k) % MANE.length]);
+  }
+  for (let k = 0; k < 4; k++) ms(HX + 2 + k * 0.5, HY - 3 + k, MANE[k]); // чубчик
+  const tail = emptyGrid();
+  const ts = setter(tail);
+  for (let i = 0; i < 14; i++) {
+    const x = BX - 11 - Math.sin(i / 5) * 4 - i * 0.25;
+    const y = BY - 3 + i;
+    for (let k = 0; k < 3; k++) ts(x - k, y + Math.round(k * 0.3), MANE[(i + k) % MANE.length]);
+  }
+  // іскорки біля рогу
+  const sparkle = emptyGrid();
+  for (const [dx, dy] of [[6, -9], [9, -6], [3, -11], [10, -11], [-3, -8]] as const) {
+    const x = HX + dx;
+    const y = HY + dy;
+    sparkle[y][x] = WHITE;
+    sparkle[y - 1][x] = 'rgba(255, 255, 255, 0.6)';
+    sparkle[y + 1][x] = 'rgba(255, 255, 255, 0.6)';
+    sparkle[y][x - 1] = 'rgba(255, 255, 255, 0.6)';
+    sparkle[y][x + 1] = 'rgba(255, 255, 255, 0.6)';
+  }
+  // метелики
+  const bf = (x: number, y: number, c: string) => {
+    const b = emptyGrid();
+    b[y][x] = INK;
+    b[y - 1][x - 1] = c;
+    b[y - 1][x + 1] = c;
+    b[y][x - 1] = c;
+    b[y][x + 1] = c;
+    return b;
+  };
+  return [
+    ...toRects(g),
+    layer('rb', 'scene-breathe', rainbow),
+    layer('clouds', 'scene-drift scene-drift--1', clouds),
+    layer('tail', 'scene-sway', tail),
+    layer('mane', 'scene-sway scene-sway--late', mane),
+    layer('sp', 'scene-sparkle', sparkle),
+    layer('bf1', 'scene-flutter', bf(56, 43, '#ffb8de')),
+    layer('bf2', 'scene-flutter scene-flutter--1', bf(138, 41, '#9fd8ff')),
+  ];
+}
+
+const PAINTERS: Record<PastelScene, () => ReactElement[]> = { islands, town, night, whale, unicorn };
 const cache: Partial<Record<PastelScene, ReactElement[]>> = {};
 export function pastelScene(kind: PastelScene): ReactElement[] {
   return (cache[kind] ??= PAINTERS[kind]());

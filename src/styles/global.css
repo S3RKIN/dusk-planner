@@ -658,6 +658,7 @@ select.input {
 .scene-sway {
   animation: scene-sway 3.5s ease-in-out infinite alternate;
 }
+.scene-sway--late { animation-duration: 4.2s; animation-delay: -2s; }
 @keyframes scene-sway {
   from { transform: translate(-0.6px, 0); }
   to { transform: translate(0.6px, 0); }
@@ -708,8 +709,8 @@ select.input {
   animation-delay: -30s;
 }
 @keyframes scene-cruise {
-  from { transform: translate(-20px, 0); }
-  to { transform: translate(200px, 0); }
+  from { transform: translate(-75px, 0); }
+  to { transform: translate(165px, 0); }
 }
 /* промінь маяка: то вліво, то вправо, з плавним наростанням */
 .scene-beam {

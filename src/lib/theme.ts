@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'pastel-islands' | 'pastel-town' | 'pastel-night' | 'pastel-whale' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'pastel-islands' | 'pastel-town' | 'pastel-night' | 'pastel-whale' | 'pastel-unicorn' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -45,6 +45,7 @@ export const THEMES: ThemeInfo[] = [
   { id: 'pastel-town', name: 'Пастель: містечко', hint: 'Кольорові будиночки над каналом і човники', barColor: '#f8f1ff', swatches: ['#ffcbf2', '#d0d1ff', '#b8f2d8', '#ffe1b8', '#bfe3ff'] },
   { id: 'pastel-night', name: 'Пастель: зоряна ніч', hint: 'Лавандова ніч, місяць, падаючі зорі й світлячки', barColor: '#f8f1ff', swatches: ['#7e78c2', '#a796dc', '#e3b8ea', '#9d7fc9', '#ffe08a'], particles: 'fireflies' },
   { id: 'pastel-whale', name: 'Пастель: кит у хмарах', hint: 'Лавандовий кит пливе крізь хмари', barColor: '#f8f1ff', swatches: ['#c0fdff', '#d0d1ff', '#b3a6ef', '#fff0fb', '#ffcbf2'] },
+  { id: 'pastel-unicorn', name: 'Пастель: єдиноріг', hint: 'Єдиноріг з веселковою гривою на квітковій луці', barColor: '#f8f1ff', swatches: ['#c0fdff', '#ffcbf2', '#fffafe', '#c9b6ff', '#ffd36e'], particles: 'stardust' },
   { id: 'latte', name: 'Латте', hint: 'Світла: вершки, карамель, кориця', barColor: '#f4ece4', swatches: ['#ede0d4', '#e6ccb2', '#ddb892', '#b08968', '#7f5539', '#9c6644'] },
   { id: 'latte-cafe', name: 'Латте: кав\'ярня', hint: 'Вітрина, маркіза, гірлянда й пара над чашками', barColor: '#f4ece4', swatches: ['#f1dcc4', '#ffe3b0', '#b57d58', '#9c6644', '#3b2a1e'] },
   { id: 'latte-dunes', name: 'Латте: дюни', hint: 'Карамельні дюни, низьке сонце й караван', barColor: '#f4ece4', swatches: ['#fbe6c8', '#e9c497', '#ddb085', '#b88a5f', '#3b2a1e'] },
