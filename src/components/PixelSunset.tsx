@@ -34,8 +34,6 @@ interface Scene {
   stars?: boolean;
   /** "парк": рівна земля, дерево, лавочка й ліхтар (теми "Осінь" і "Дощ") */
   park?: Park;
-  /** літнє озеро: дерева на тому березі, відображення у воді, трава й плед для пікніка */
-  lake?: boolean;
 }
 
 interface Park {
@@ -48,7 +46,7 @@ interface Park {
   puddles: boolean;
 }
 
-/** "Літо 2" малюється окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
+/** "Літо" малюється окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
 const SCENES: Record<Exclude<ThemeId, 'summer2'>, Scene> = {
   dusk: {
     sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
@@ -237,28 +235,6 @@ const SCENES: Record<Exclude<ThemeId, 'summer2'>, Scene> = {
     hillFront: '#01182b',
     park: { leaves: ['#61a5c2', '#468faf', '#2c7da0', '#2a6f97', '#1f5f80', '#174e6b'], trunk: '#0b1a26', ground: '#01182b', fallen: false, puddles: true },
   },
-  summer: {
-    // рожево-лавандове небо на заході; сонце й решту малює lake()
-    sky: ['#b9a2dc', '#e3a6cf', '#f5aab9', '#ffc59c'],
-    orb: [],
-    orbX: 0,
-    orbBottom: 0,
-    orbR: 0,
-    stripes: false,
-    clouds: [
-      [4, 18, 30, '#f7c3d6'],
-      [12, 20, 40, '#e9a8cc'],
-      [44, 22, 36, '#f9cfdc'],
-      [96, 18, 44, '#f3b5d0'],
-      [108, 20, 40, '#d9a0d0'],
-      [60, 28, 40, '#ffd0c4'],
-      [120, 28, 36, '#fbc2c8'],
-      [20, 32, 30, '#ffd6b8'],
-    ],
-    hillBack: '#4f6b45',
-    hillFront: '#7f9a52',
-    lake: true,
-  },
   sage: {
     sky: ['#2f3e46', '#354f52', '#52796f', '#84a98c'],
     orb: ['#eef1ea', '#e2e8dd', '#d6ddd0', '#cad2c5'],
@@ -388,97 +364,6 @@ function park(p: Park) {
   return els;
 }
 
-const SHORE = 42; // лінія дальнього берега
-const WATER_END = 50; // де починається ближній берег з травою
-
-/**
- * Літнє озеро на заході (тема "Літо"). Усе — з прямокутників 2×2:
- * дерева — кола-крони, верба — крона з довгими "пасмами", відображення —
- * ті самі дерева, віддзеркалені вниз і порізані "брижами".
- */
-function lake() {
-  const els = [];
-  const sunX = 66; // правіше від заголовка, щоб не ховалося за текстом
-  // сонце низько над берегом + м'яке сяйво
-  els.push(<circle key="sunglow" cx={sunX} cy={SHORE - 3} r={12} fill="url(#sunglow)" />);
-  els.push(<rect key="sun1" x={sunX - 3} y={SHORE - 7} width={6} height={2} fill="#fff4c8" />);
-  els.push(<rect key="sun2" x={sunX - 4} y={SHORE - 5} width={8} height={4} fill="#ffe7a3" />);
-
-  // дерева на тому березі: [центр x, радіус крони, колір]
-  const trees: [number, number, string][] = [
-    [6, 4, '#4a6640'], [16, 5, '#3f5a3a'], [26, 4, '#557048'],
-    [80, 5, '#4a6640'], [104, 5, '#46613e'], [114, 6, '#3a5236'], [124, 5, '#4f6b45'],
-    [134, 7, '#3f5a3a'], [145, 6, '#4a6640'], [155, 7, '#3a5236'],
-  ];
-  const crowns: { x: number; y: number; c: string }[] = [];
-  for (const [cx, r, c] of trees) {
-    const cy = SHORE - r - 3;
-    for (let y = cy - r; y < cy + r; y += PX)
-      for (let x = cx - r; x < cx + r; x += PX)
-        if ((x + 1 - cx) ** 2 + (y + 1 - cy) ** 2 < r * r) crowns.push({ x, y, c: hash(x, y) > 0.88 ? '#6a8a52' : c });
-    els.push(<rect key={`tr${cx}`} x={cx - 1} y={cy + r - 2} width={2} height={SHORE - (cy + r - 2)} fill="#2f3d2a" />);
-  }
-  crowns.forEach(({ x, y, c }, i) => els.push(<rect key={`cr${i}`} x={x} y={y} width={PX} height={PX} fill={c} />));
-  // плакуча верба: світліша крона й пасма до самої води
-  const wx = 92;
-  for (let y = SHORE - 14; y < SHORE - 7; y += PX)
-    for (let x = wx - 6; x < wx + 6; x += PX)
-      if ((x + 1 - wx) ** 2 + (y + 1 - (SHORE - 9)) ** 2 < 36) els.push(<rect key={`wc${x}-${y}`} x={x} y={y} width={PX} height={PX} fill={hash(x, y) > 0.5 ? '#9db56e' : '#89a45e'} />);
-  for (let x = wx - 7; x <= wx + 6; x += 2) {
-    const len = 5 + Math.round(hash(x, 7) * 3);
-    els.push(<rect key={`ws${x}`} x={x} y={SHORE - 9} width={1} height={len} fill={hash(x, 9) > 0.5 ? '#9db56e' : '#7f9a52'} />);
-  }
-  // смужка трави на тому березі
-  els.push(<rect key="farbank" x={0} y={SHORE} width={W} height={1} fill="#6f8a4c" />);
-
-  // вода: рожеве небо в ній + темні віддзеркалені крони, порізані брижами
-  els.push(<rect key="water" x={0} y={SHORE + 1} width={W} height={WATER_END - SHORE - 1} fill="url(#water)" />);
-  crowns.forEach(({ x, y }, i) => {
-    const ry = SHORE + (SHORE - y); // дзеркально від лінії берега
-    if (ry < WATER_END && hash(x, ry) > 0.25) els.push(<rect key={`rf${i}`} x={x} y={ry} width={PX} height={1} fill="#4d4a5a" opacity={0.45} />);
-  });
-  // сонячна доріжка
-  for (let y = SHORE + 2; y < WATER_END; y += 2) {
-    const w = 2 + Math.round(hash(y, 5) * 4);
-    els.push(<rect key={`sp${y}`} x={sunX - w / 2} y={y} width={w} height={1} fill="#fff1c2" opacity={0.85} />);
-  }
-  // брижі
-  for (let i = 0; i < 14; i++) {
-    const x = Math.round(hash(i, 11) * (W / 2)) * 2;
-    const y = SHORE + 3 + Math.round(hash(i, 13) * 3) * 2;
-    els.push(<rect key={`rp${i}`} x={x} y={y} width={6} height={1} fill="#fbe0ea" opacity={0.6} />);
-  }
-
-  // ближній берег: трава з нерівним краєм і рожевими квіточками
-  els.push(<rect key="grass" x={0} y={WATER_END} width={W} height={H - WATER_END} fill="#7f9a52" />);
-  for (let x = 0; x < W; x += 2) {
-    const up = Math.round(hash(x, 21) * 2) * 1;
-    els.push(<rect key={`gb${x}`} x={x} y={WATER_END - up} width={2} height={up + 1} fill={hash(x, 23) > 0.5 ? '#9ab868' : '#8aa85c'} />);
-    if (hash(x, 25) > 0.78) els.push(<rect key={`fl${x}`} x={x} y={WATER_END + 2 + Math.round(hash(x, 27) * 3) * 2} width={1} height={1} fill={hash(x, 29) > 0.5 ? '#ffc2d6' : '#ffffff'} />);
-  }
-
-  // плед для пікніка (трохи в перспективі) з книжкою, чашкою, тюльпанами й випічкою.
-  // Стоїть у нижньому центрі: зліва внизу шапки — прогрес дня, справа — кнопки.
-  for (let y = 53; y < H; y++) {
-    const x0 = 76 - (y - 53);
-    els.push(<rect key={`bl${y}`} x={x0} y={y} width={34} height={1} fill={y % 3 === 0 ? '#f3dbe5' : '#fdf1f5'} />);
-  }
-  els.push(<rect key="book" x={76} y={55} width={7} height={2} fill="#f5e6cc" />);
-  els.push(<rect key="book2" x={79} y={55} width={1} height={2} fill="#d9c3a0" />);
-  els.push(<rect key="cup" x={86} y={55} width={3} height={3} fill="#ffffff" />);
-  els.push(<rect key="coffee" x={86} y={55} width={3} height={1} fill="#c58a5a" />);
-  const tulips: [number, number, string][] = [
-    [92, 54, '#f48fb1'], [94, 55, '#ffd1dc'], [96, 54, '#f7a1c0'], [98, 55, '#ffe3ea'], [100, 54, '#f48fb1'],
-  ];
-  tulips.forEach(([x, y, c], i) => {
-    els.push(<rect key={`ts${i}`} x={x + 1} y={y + 2} width={1} height={3} fill="#6f9a52" />);
-    els.push(<rect key={`tp${i}`} x={x} y={y} width={2} height={2} fill={c} />);
-  });
-  els.push(<rect key="cake" x={103} y={56} width={5} height={2} fill="#f2c9a0" />);
-  els.push(<rect key="cake2" x={104} y={58} width={3} height={1} fill="#ffffff" />);
-  return els;
-}
-
 /** Зорі: фіксовані псевдовипадкові точки у верхній частині неба. */
 function stars() {
   const rects = [];
@@ -509,15 +394,6 @@ export function PixelSunset({ className }: { className?: string }) {
           <stop offset="0.8" stopColor={s.sky[2]} />
           <stop offset="1" stopColor={s.sky[3]} />
         </linearGradient>
-        <radialGradient id="sunglow">
-          <stop offset="0" stopColor="#fff2c0" stopOpacity="0.9" />
-          <stop offset="0.5" stopColor="#ffd59a" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#ffc59c" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f2b3c4" />
-          <stop offset="1" stopColor="#c99bc4" />
-        </linearGradient>
         <radialGradient id="lamp">
           <stop offset="0" stopColor="#ffe066" stopOpacity="0.75" />
           <stop offset="0.4" stopColor="#ffcf33" stopOpacity="0.3" />
@@ -530,8 +406,8 @@ export function PixelSunset({ className }: { className?: string }) {
         <rect key={`c${i}`} x={x} y={y} width={w} height={PX} fill={c} opacity={0.85} />
       ))}
       {orbRects(s)}
-      {!s.lake && hills(HORIZON + 2, 4, 1.3, s.hillBack, s.snowCap)}
-      {s.lake ? lake() : s.park ? park(s.park) : hills(H, 5, 4.1, s.hillFront, s.snowCap)}
+      {hills(HORIZON + 2, 4, 1.3, s.hillBack, s.snowCap)}
+      {s.park ? park(s.park) : hills(H, 5, 4.1, s.hillFront, s.snowCap)}
     </svg>
   );
 }
