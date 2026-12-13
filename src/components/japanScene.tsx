@@ -8,7 +8,7 @@
  * Верхні ~18 рядків на широкому екрані обрізаються, тому важливе — нижче.
  */
 import type { ReactElement } from 'react';
-import { type Grid, W, H, hash, mix, ramp, toRects } from './pixelRaster';
+import { type Grid, W, H, emptyGrid, hash, mix, ramp, toRects } from './pixelRaster';
 
 const SHORE = 41; // лінія дальнього берега, далі — вода
 const SUN_X = 50;
@@ -20,6 +20,15 @@ const PEAK_Y = 19;
 const BLOSSOM = ['#fbd3d3', '#f6b2b6', '#ef9aa4', '#e57f8e', '#d56478'];
 const BLOSSOM_SHADE = '#b14e66';
 const BARK = '#3b2a2f';
+
+/**
+ * Анімовані шари: малюються поверх основної картинки окремими групами, і CSS
+ * (global.css, .scene-*) блимає ними з різним ритмом — так сонце "мерехтить" на воді.
+ */
+const shimmerA = emptyGrid(); // половина сонячної доріжки
+const shimmerB = emptyGrid(); // друга половина — у протифазі
+const sparkle = emptyGrid(); // поодинокі відблиски на брижах
+const halo = emptyGrid(); // ореол сонця, що повільно "дихає"
 
 function paint(): Grid {
   const g: Grid = Array.from({ length: H }, () => Array<string>(W).fill('#5d6878'));
@@ -55,6 +64,11 @@ function paint(): Grid {
       const d = Math.hypot(x - SUN_X, (y - SUN_Y) * 1.05);
       if (d <= 2.6) set(x, y, d < 1.4 ? '#fff8de' : '#fbeec2');
       else if (d <= 3.6) set(x, y, mix(get(x, y), '#ffd7b0', 0.5));
+    }
+  for (let y = SUN_Y - 6; y <= SUN_Y + 6; y++)
+    for (let x = SUN_X - 8; x <= SUN_X + 8; x++) {
+      const d = Math.hypot(x - SUN_X, (y - SUN_Y) * 1.05);
+      if (d > 3.6 && d <= 5.6 && hash(x, y) > 0.35) halo[y][x] = d < 4.6 ? '#ffd9b5' : '#ffc0a8';
     }
 
   // ── 3. гора: увігнуті схили, сніг зверху з "язиками" вниз, тінь на правому боці
@@ -119,9 +133,22 @@ function paint(): Grid {
     for (let x = Math.floor(cx - half - 1); x <= Math.ceil(cx + half + 1); x++) {
       const dx = Math.abs(x - cx);
       if (dx > half || (y % 2 === 0 && dx > half * 0.5) || hash(x, y * 3) < 0.12 + (dx / half) * 0.4) continue;
-      set(x, y, hash(x + 5, y) > 0.55 ? '#ff6b73' : dx < half * 0.4 ? '#ffa1a1' : '#e2525f');
+      const c = hash(x + 5, y) > 0.55 ? '#ff6b73' : dx < half * 0.4 ? '#ffa1a1' : '#e2525f';
+      // ядро доріжки — завжди видне (тьмяніше), а яскраві мазки по черзі спалахують у двох шарах
+      if (dx < half * 0.35) set(x, y, '#d9575f');
+      (hash(x * 7, y) > 0.5 ? shimmerA : shimmerB)[y][x] = c;
     }
   }
+
+  // відблиски на брижах: світлі риски по всьому озеру, ближче до доріжки — густіше
+  for (let y = SHORE + 2; y < H; y++)
+    for (let x = 0; x < 112; x++) {
+      const near = Math.max(0, 1 - Math.abs(x - SUN_X) / 40);
+      if (hash(x * 13, y * 5) > 0.985 - near * 0.03) {
+        sparkle[y][x] = near > 0.6 ? '#ffb3a8' : '#c3cad6';
+        if (x + 1 < W) sparkle[y][x + 1] = near > 0.6 ? '#ff8f8f' : '#a4adbd';
+      }
+    }
 
   // ── інструменти для сакури
   const blossomBlob = (cx: number, cy: number, r: number, seed: number) => {
@@ -192,5 +219,16 @@ function paint(): Grid {
 
 let cache: ReactElement[] | null = null;
 export function japanScene(): ReactElement[] {
-  return (cache ??= toRects(paint()));
+  if (!cache) {
+    const base = toRects(paint()); // paint() заповнює й анімовані шари
+    // гілки й крона сакури лежать на сітці поверх доріжки — їх не перекриваємо
+    cache = [
+      ...base,
+      <g key="halo" className="scene-breathe">{toRects(halo)}</g>,
+      <g key="sa" className="scene-shimmer">{toRects(shimmerA)}</g>,
+      <g key="sb" className="scene-shimmer scene-shimmer--late">{toRects(shimmerB)}</g>,
+      <g key="sp" className="scene-sparkle">{toRects(sparkle)}</g>,
+    ];
+  }
+  return cache;
 }

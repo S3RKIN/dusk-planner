@@ -39,10 +39,13 @@ export function toRects(g: Grid): ReactElement[] {
     let start = 0;
     for (let x = 1; x <= W; x++) {
       if (x < W && g[y][x] === g[y][start]) continue;
-      rects.push(<rect key={`${y}-${start}`} x={start} y={y} width={x - start} height={1} fill={g[y][start]} />);
+      if (g[y][start]) rects.push(<rect key={`${y}-${start}`} x={start} y={y} width={x - start} height={1} fill={g[y][start]} />);
       start = x;
     }
   }
   return rects;
 }
 
+
+/** Порожня сітка для анімованого шару: '' — прозорий піксель. */
+export const emptyGrid = (): Grid => Array.from({ length: H }, () => Array<string>(W).fill(''));

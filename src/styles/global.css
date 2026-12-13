@@ -467,6 +467,40 @@ select.input {
 .lamp-glow {
   animation: lamp-flicker 5s ease-in-out infinite;
 }
+/* Живі пейзажі ("Японія", "Літо: ніч"): сонце мерехтить на воді, ореол дихає,
+   відблиски спалахують. steps() — щоб мерехтіння було "піксельним", без плавних переходів. */
+.scene-shimmer {
+  animation: scene-shimmer 1.8s steps(3, jump-none) infinite;
+}
+.scene-shimmer--late {
+  animation-duration: 2.3s;
+  animation-delay: -0.9s;
+}
+@keyframes scene-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+.scene-sparkle {
+  animation: scene-sparkle 3.2s steps(4, jump-none) infinite;
+}
+@keyframes scene-sparkle {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 1; }
+  45% { opacity: 0.2; }
+  70% { opacity: 0.9; }
+}
+.scene-breathe {
+  animation: scene-breathe 6s ease-in-out infinite;
+}
+@keyframes scene-breathe {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-shimmer, .scene-sparkle, .scene-breathe {
+    animation: none;
+  }
+}
 @keyframes lamp-flicker {
   0%, 100% { opacity: 1; }
   45% { opacity: 0.85; }
@@ -501,11 +535,13 @@ select.input {
 
 /* "Літо": пейзаж — головне, тому підкладка під текстом легша, ніж в інших темах */
 [data-theme='summer2'] .hero::before,
+[data-theme='summerNight'] .hero::before,
 [data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
 @media (max-width: 760px) {
   [data-theme='summer2'] .hero::before,
+  [data-theme='summerNight'] .hero::before,
   [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }

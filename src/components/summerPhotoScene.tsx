@@ -10,36 +10,62 @@
  * Рахується один раз при першому показі й кешується.
  */
 import type { ReactElement } from 'react';
-import { type Grid, W, H, hash, mix, ramp, toRects } from './pixelRaster';
+import { type Grid, W, H, emptyGrid, hash, mix, ramp, toRects } from './pixelRaster';
 
 // Верхні ~18 рядків на широкому екрані обрізаються (сцена масштабується по ширині),
 // тому горизонт нижче, а хмари — у видимій смузі.
 const SHORE = 36; // лінія дальнього берега
 const SUN_X = 48;
 const SUN_Y = 34;
+// "Літо: ніч" — сонце вже сіло (лишилось сяйво над обрієм), місяць вище й лівіше
+const MOON_X = 30;
+const MOON_Y = 22;
 
-function paint(): Grid {
+/** Анімовані шари нічної версії: місячна доріжка мерехтить, ліхтарик на пледі тремтить. */
+interface Layers {
+  shimmerA: Grid;
+  shimmerB: Grid;
+  lantern: Grid;
+}
+
+function paint(night: boolean, layers: Layers): Grid {
   // початковий колір — трава: якщо якийсь піксель жоден шар не зафарбує, не буде чорних дірок
   const g: Grid = Array.from({ length: H }, () => Array<string>(W).fill('#7a944d'));
   const set = (x: number, y: number, c: string) => {
     x = Math.round(x);
     y = Math.round(y);
-    if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c;
+    if (x >= 0 && x < W && y >= 0 && y < H) {
+      g[y][x] = c;
+      raw[y][x] = rawMode;
+    }
   };
+  // Вночі все, крім неба й води, наприкінці затемнюється й синіє (див. кінець функції).
+  // raw позначає пікселі, які вже намальовані "нічними" кольорами і чіпати їх не треба.
+  const raw: boolean[][] = Array.from({ length: H }, () => Array<boolean>(W).fill(false));
+  let rawMode = night;
   const sunDist = (x: number, y: number) => Math.hypot((x - SUN_X) * 0.8, (y - SUN_Y) * 1.6);
 
   // ── 1. небо: лаванда згори → рожевий → лососевий → персикове сяйво біля сонця
-  const SKY: [number, string][] = [
-    [0, '#a993d2'],
-    [12, '#cf9bd2'],
-    [24, '#ee9fc2'],
-    [30, '#f6a5ae'],
-    [36, '#ffbc8e'],
-  ];
+  const SKY: [number, string][] = night
+    ? [
+        [0, '#14163a'],
+        [12, '#232456'],
+        [22, '#3d2d6a'],
+        [30, '#6e4277'],
+        [36, '#b4637c'], // останнє рожеве сяйво над обрієм
+      ]
+    : [
+        [0, '#a993d2'],
+        [12, '#cf9bd2'],
+        [24, '#ee9fc2'],
+        [30, '#f6a5ae'],
+        [36, '#ffbc8e'],
+      ];
+  const GLOW = night ? '#d77a86' : '#ffd9a0';
   for (let y = 0; y <= SHORE; y++)
     for (let x = 0; x < W; x++) {
       const glow = Math.max(0, 1 - sunDist(x, y) / 34);
-      set(x, y, mix(ramp(SKY, y), '#ffd9a0', glow * 0.75));
+      set(x, y, mix(ramp(SKY, y), GLOW, glow * (night ? 0.45 : 0.75)));
     }
 
   // ── 2. хмари: "пухнастий" шум, густіші вгорі; підсвічені знизу біля сонця
@@ -51,20 +77,36 @@ function paint(): Grid {
       const n = noise(x, y);
       if (n < t) continue;
       const glow = Math.max(0, 1 - sunDist(x, y) / 40);
-      let c = '#f3b8d3';
-      if (n > t + 0.9) c = '#ffdbe8'; // світлі верхівки
-      else if (noise(x, y + 1) < t) c = '#dc92bd'; // тінь знизу хмари
-      else if (noise(x, y - 1) < t) c = '#ffe6ee'; // світлий верхній край
-      set(x, y, mix(c, '#ffcf9e', glow * 0.6));
+      // вночі хмари темно-фіолетові, з підсвіченим місяцем верхнім краєм
+      const C = night ? ['#3b3366', '#55497f', '#2a2550', '#7a6aa3', '#c97a8f'] : ['#f3b8d3', '#ffdbe8', '#dc92bd', '#ffe6ee', '#ffcf9e'];
+      let c = C[0];
+      if (n > t + 0.9) c = C[1]; // світлі верхівки
+      else if (noise(x, y + 1) < t) c = C[2]; // тінь знизу хмари
+      else if (noise(x, y - 1) < t) c = C[3]; // світлий верхній край
+      set(x, y, mix(c, C[4], glow * 0.6));
     }
 
-  // ── 3. сонце низько над деревами
-  for (let y = SUN_Y - 4; y <= SUN_Y + 2; y++)
-    for (let x = SUN_X - 4; x <= SUN_X + 4; x++) {
-      const d = Math.hypot(x - SUN_X, y - SUN_Y);
-      if (d < 2.2) set(x, y, '#ffffff');
-      else if (d < 3.4) set(x, y, '#fff3c4');
-    }
+  // ── 3. сонце низько над деревами (вдень) або місяць і зорі (вночі)
+  if (!night) {
+    for (let y = SUN_Y - 4; y <= SUN_Y + 2; y++)
+      for (let x = SUN_X - 4; x <= SUN_X + 4; x++) {
+        const d = Math.hypot(x - SUN_X, y - SUN_Y);
+        if (d < 2.2) set(x, y, '#ffffff');
+        else if (d < 3.4) set(x, y, '#fff3c4');
+      }
+  } else {
+    for (let y = 0; y < 31; y++)
+      for (let x = 0; x < W; x++)
+        if (hash(x * 3, y * 7) > 0.985 && g[y][x] === mix(ramp(SKY, y), GLOW, Math.max(0, 1 - sunDist(x, y) / 34) * 0.45))
+          set(x, y, hash(x, y) > 0.5 ? '#fff6d8' : '#cfd3ff'); // зорі лише в чистому небі
+    for (let y = MOON_Y - 5; y <= MOON_Y + 5; y++)
+      for (let x = MOON_X - 6; x <= MOON_X + 6; x++) {
+        const d = Math.hypot(x - MOON_X, y - MOON_Y);
+        if (d < 2.6) set(x, y, Math.hypot(x - MOON_X - 0.8, y - MOON_Y + 0.6) < 1 ? '#e8e2c4' : '#fbf6e0');
+        else if (d < 4.2) set(x, y, mix(g[y][x], '#c9c3e6', 0.35)); // ореол
+      }
+  }
+  rawMode = false;
 
   // ── 4. дерева на тому березі
   const tree = new Set<string>(); // де стоять крони — для відображення у воді
@@ -134,23 +176,34 @@ function paint(): Grid {
   // ── 5. вода: віддзеркалене небо + темні відображення дерев, брижі, сонячна доріжка
   const WATER_TOP = SHORE + 2;
   const WATER_END = 48;
+  rawMode = night;
   for (let y = WATER_TOP; y < WATER_END; y++)
     for (let x = 0; x < W; x++) {
       const depth = y - WATER_TOP;
       const my = SHORE - 1 - depth * 2.2; // дзеркальний рядок неба/дерев (стиснутий)
       const sx = x + (y % 2 === 0 ? 1 : 0); // брижі зсувають відображення
-      let c = mix(ramp(SKY, Math.max(0, my)), '#d998b6', 0.35);
+      let c = mix(ramp(SKY, Math.max(0, my)), night ? '#2e2a5a' : '#d998b6', 0.35);
       const glow = Math.max(0, 1 - Math.hypot((x - SUN_X) * 0.9, depth * 3) / 30);
-      c = mix(c, '#ffc89c', glow * 0.7);
-      if (tree.has(`${sx},${Math.round(my)}`) && hash(x, y) > 0.12) c = mix(c, '#3a3a42', 0.62);
-      if (hash(x * 3, y) > 0.93) c = mix(c, '#ffe4ec', 0.6); // відблиски на брижах
+      c = mix(c, night ? '#b4637c' : '#ffc89c', glow * (night ? 0.45 : 0.7));
+      if (tree.has(`${sx},${Math.round(my)}`) && hash(x, y) > 0.12) c = mix(c, night ? '#0e1024' : '#3a3a42', 0.62);
+      if (hash(x * 3, y) > 0.93) c = mix(c, night ? '#8f8cc4' : '#ffe4ec', 0.6); // відблиски на брижах
       set(x, y, c);
     }
   // сонячна доріжка — розширюється до глядача, переривчаста
-  for (let y = WATER_TOP; y < WATER_END; y++) {
-    const half = 1 + (y - WATER_TOP) * 0.35;
-    for (let x = Math.round(SUN_X - half); x <= SUN_X + half; x++) if (hash(x, y) > 0.3) set(x, y, y % 2 ? '#fff0c4' : '#ffd79a');
-  }
+  if (!night)
+    for (let y = WATER_TOP; y < WATER_END; y++) {
+      const half = 1 + (y - WATER_TOP) * 0.35;
+      for (let x = Math.round(SUN_X - half); x <= SUN_X + half; x++) if (hash(x, y) > 0.3) set(x, y, y % 2 ? '#fff0c4' : '#ffd79a');
+    }
+  else
+    // місячна доріжка: бліді мазки в двох шарах, що мерехтять у протифазі
+    for (let y = WATER_TOP; y < WATER_END; y++) {
+      const half = 0.6 + (y - WATER_TOP) * 0.22;
+      for (let x = Math.round(MOON_X - half); x <= MOON_X + half; x++)
+        if (hash(x, y) > 0.45 && (y % 2 === 1 || Math.abs(x - MOON_X) < half * 0.6))
+          (hash(x * 7, y) > 0.5 ? layers.shimmerA : layers.shimmerB)[y][x] = y % 2 ? '#e6dfc2' : '#a49ed0';
+    }
+  rawMode = false;
 
   // ── 6. ближній берег: схил з травою, високими стеблинами й квітами
   const grassTop = (x: number) => 49 - Math.round(x * 0.03) - (hash(x, 1) > 0.7 ? 1 : 0);
@@ -228,10 +281,46 @@ function paint(): Grid {
       for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1]]) set(lx + dx, ly + dy, c);
     }
   }
+
+  if (night) {
+    // ── 10. сутінки: усе на землі темніє й синіє; небо й вода вже "нічні"
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) if (!raw[y][x]) g[y][x] = mix(mix(g[y][x], '#1b1e3e', 0.6), '#262a52', 0.15);
+    // ліхтарик на пледі праворуч від торта: тепле скло, темна кришка й ручка
+    const LX = 111;
+    for (let y = 53; y <= 56; y++) for (let x = LX; x <= LX + 2; x++) set(x, y, y === 54 || x === LX + 1 ? '#ffe9a8' : '#ffc95c');
+    for (let x = LX - 1; x <= LX + 3; x++) {
+      set(x, 52, '#2c2433');
+      set(x, 57, '#2c2433');
+    }
+    set(LX + 1, 51, '#2c2433');
+    set(LX + 1, 50, '#2c2433');
+    // тепле світло навколо — окремим шаром, що мерехтить як ліхтар в "Осені"
+    for (let y = 44; y < H; y++)
+      for (let x = LX - 14; x <= LX + 16; x++) {
+        const d = Math.hypot(x - LX - 1, (y - 54.5) * 1.4);
+        if (d < 3 || d > 14) continue;
+        layers.lantern[y][x] = d < 7 ? 'rgba(255, 196, 92, 0.32)' : d < 10.5 ? 'rgba(255, 186, 84, 0.18)' : 'rgba(255, 176, 80, 0.08)';
+      }
+  }
   return g;
 }
 
-let cache: ReactElement[] | null = null;
-export function summerPhotoScene(): ReactElement[] {
-  return (cache ??= toRects(paint()));
+const cache: Partial<Record<'day' | 'night', ReactElement[]>> = {};
+/** Пейзаж "Літа": денний або нічний (для "Літо: ніч"). */
+export function summerPhotoScene(night = false): ReactElement[] {
+  const k = night ? 'night' : 'day';
+  if (!cache[k]) {
+    const layers: Layers = { shimmerA: emptyGrid(), shimmerB: emptyGrid(), lantern: emptyGrid() };
+    const base = toRects(paint(night, layers));
+    cache[k] = night
+      ? [
+          ...base,
+          <g key="ln" className="lamp-glow">{toRects(layers.lantern)}</g>,
+          <g key="sa" className="scene-shimmer">{toRects(layers.shimmerA)}</g>,
+          <g key="sb" className="scene-shimmer scene-shimmer--late">{toRects(layers.shimmerB)}</g>,
+        ]
+      : base;
+  }
+  return cache[k];
 }

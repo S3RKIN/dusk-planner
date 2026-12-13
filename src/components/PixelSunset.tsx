@@ -48,7 +48,7 @@ interface Park {
 }
 
 /** "Літо" і "Японія" малюються окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
-const SCENES: Record<Exclude<ThemeId, 'summer2' | 'japan'>, Scene> = {
+const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan'>, Scene> = {
   dusk: {
     sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
     orb: ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'],
@@ -378,10 +378,10 @@ function stars() {
 
 export function PixelSunset({ className }: { className?: string }) {
   const { theme } = useTheme();
-  if (theme === 'summer2' || theme === 'japan')
+  if (theme === 'summer2' || theme === 'summerNight' || theme === 'japan')
     return (
       <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
-        {theme === 'japan' ? japanScene() : summerPhotoScene()}
+        {theme === 'japan' ? japanScene() : summerPhotoScene(theme === 'summerNight')}
       </svg>
     );
   const s = SCENES[theme];

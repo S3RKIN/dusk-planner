@@ -381,3 +381,28 @@
   --ok: #9fd3b0;
   --bg-rgb: 31 37 48;
 }
+
+/* Літо: ніч — сутінки над озером; акцент рожевий від останнього сяйва, час задач — жовтий, як світлячки */
+[data-theme='summerNight'] {
+  --bg: #12142e;
+  --bg-elev: #171a3a;
+  --surface: #1d2044;
+  --surface-hover: #262a52;
+  --border: #2e3260;
+  --border-strong: #454a80;
+  --text: #f1edf7;
+  --text-muted: #b3aed0;
+  --text-faint: #7f7ba3;
+  --accent: #d36a8e;
+  --accent-hover: #e07fa0;
+  --accent-soft: rgba(211, 106, 142, 0.16);
+  --accent-2: #ffc95c;
+  --on-accent: #ffffff;
+  --sun: #e8e36a; /* час задач: світлячки */
+  --sun-deep: #d6cf4f;
+  --danger: #ff6b7d;
+  --danger-soft: rgba(255, 107, 125, 0.14);
+  --dusk-pink: #b4637c;
+  --ok: #8fd6a8;
+  --bg-rgb: 18 20 46;
+}
