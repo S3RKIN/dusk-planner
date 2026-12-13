@@ -182,7 +182,7 @@
 }
 
 /* Сакура: світла рожева тема; на рожевих кнопках темний текст — білий там погано читається */
-[data-theme='sakura'] {
+[data-theme^='sakura'] {
   --bg: #fff3f6;
   --bg-elev: #fff8fa;
   --surface: #ffffff;

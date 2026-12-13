@@ -658,7 +658,6 @@ select.input {
 .scene-sway {
   animation: scene-sway 3.5s ease-in-out infinite alternate;
 }
-.scene-sway--late { animation-duration: 4.2s; animation-delay: -2s; }
 @keyframes scene-sway {
   from { transform: translate(-0.6px, 0); }
   to { transform: translate(0.6px, 0); }
@@ -704,6 +703,20 @@ select.input {
   to { transform: translate(0, 4px); }
 }
 /* кит: дуже повільно перепливає небо зліва направо */
+.scene-train {
+  animation: scene-train 26s linear infinite;
+}
+@keyframes scene-train {
+  from { transform: translate(-70px, 0); }
+  to { transform: translate(170px, 0); }
+}
+.scene-current {
+  animation: scene-current 40s linear infinite;
+}
+@keyframes scene-current {
+  from { transform: translate(0, 0); }
+  to { transform: translate(160px, 0); }
+}
 .scene-cruise {
   animation: scene-cruise 90s linear infinite;
   animation-delay: -30s;
@@ -737,7 +750,7 @@ select.input {
   100% { opacity: 0; transform: translate(-26px, 13px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate, .scene-steam, .scene-walk, .scene-snowfall, .scene-swing, .scene-sway, .scene-wave, .scene-flutter, .scene-swim, .scene-flowdown, .scene-cruise {
+  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate, .scene-steam, .scene-walk, .scene-snowfall, .scene-swing, .scene-sway, .scene-wave, .scene-flutter, .scene-swim, .scene-flowdown, .scene-cruise, .scene-train, .scene-current {
     animation: none;
   }
   .scene-flow--1, .scene-flow--2, .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
@@ -795,6 +808,7 @@ select.input {
 [data-theme^='latte-'] .hero::before,
 [data-theme^='peach-'] .hero::before,
 [data-theme^='pastel-'] .hero::before,
+[data-theme^='sakura-'] .hero::before,
 [data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
@@ -808,6 +822,7 @@ select.input {
   [data-theme^='latte-'] .hero::before,
   [data-theme^='peach-'] .hero::before,
   [data-theme^='pastel-'] .hero::before,
+  [data-theme^='sakura-'] .hero::before,
   [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }
