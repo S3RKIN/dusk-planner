@@ -10,39 +10,13 @@
  * Рахується один раз при першому показі й кешується.
  */
 import type { ReactElement } from 'react';
+import { type Grid, W, H, hash, mix, ramp, toRects } from './pixelRaster';
 
-const W = 160;
-const H = 60;
 // Верхні ~18 рядків на широкому екрані обрізаються (сцена масштабується по ширині),
 // тому горизонт нижче, а хмари — у видимій смузі.
 const SHORE = 36; // лінія дальнього берега
 const SUN_X = 48;
 const SUN_Y = 34;
-
-type Grid = string[][];
-
-/** Детермінований "випадковий" шум: однаковий при кожному запуску. */
-const hash = (x: number, y: number) => Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
-
-const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-const toHex = (v: number[]) => '#' + v.map((n) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0')).join('');
-/** Змішати два кольори: t = 0 → a, t = 1 → b. */
-function mix(a: string, b: string, t: number): string {
-  const A = hex(a);
-  const B = hex(b);
-  return toHex(A.map((v, i) => v + (B[i] - v) * t));
-}
-/** Колір градієнта за набором зупинок [позиція, колір]. */
-function ramp(stops: [number, string][], p: number): string {
-  for (let i = 1; i < stops.length; i++) {
-    if (p <= stops[i][0]) {
-      const [p0, c0] = stops[i - 1];
-      const [p1, c1] = stops[i];
-      return mix(c0, c1, (p - p0) / (p1 - p0));
-    }
-  }
-  return stops[stops.length - 1][1];
-}
 
 function paint(): Grid {
   // початковий колір — трава: якщо якийсь піксель жоден шар не зафарбує, не буде чорних дірок
@@ -255,20 +229,6 @@ function paint(): Grid {
     }
   }
   return g;
-}
-
-/** Склеює однакові пікселі в рядку в один <rect>. */
-function toRects(g: Grid): ReactElement[] {
-  const rects: ReactElement[] = [];
-  for (let y = 0; y < H; y++) {
-    let start = 0;
-    for (let x = 1; x <= W; x++) {
-      if (x < W && g[y][x] === g[y][start]) continue;
-      rects.push(<rect key={`${y}-${start}`} x={start} y={y} width={x - start} height={1} fill={g[y][start]} />);
-      start = x;
-    }
-  }
-  return rects;
 }
 
 let cache: ReactElement[] | null = null;

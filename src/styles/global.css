@@ -500,11 +500,13 @@ select.input {
 }
 
 /* "Літо": пейзаж — головне, тому підкладка під текстом легша, ніж в інших темах */
-[data-theme='summer2'] .hero::before {
+[data-theme='summer2'] .hero::before,
+[data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
 @media (max-width: 760px) {
-  [data-theme='summer2'] .hero::before {
+  [data-theme='summer2'] .hero::before,
+  [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }
 }

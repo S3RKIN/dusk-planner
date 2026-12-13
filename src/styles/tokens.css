@@ -356,3 +356,28 @@
   --bg-rgb: 251 240 243;
   --scheme: light;
 }
+
+/* Японія: сизі вечірні гори й вода, рожевий сакури як акцент, кремове сонце в часі задач */
+[data-theme='japan'] {
+  --bg: #1f2530;
+  --bg-elev: #252c38;
+  --surface: #2a313d;
+  --surface-hover: #333b49;
+  --border: #3a4250;
+  --border-strong: #4d5867;
+  --text: #f4ece8;
+  --text-muted: #b8b4bd;
+  --text-faint: #858a96;
+  --accent: #e57f8e;
+  --accent-hover: #ef9aa4;
+  --accent-soft: rgba(229, 127, 142, 0.16);
+  --accent-2: #f6b2b6;
+  --on-accent: #2a1a20;
+  --sun: #fbeec2; /* час задач: бліде кремове сонце */
+  --sun-deep: #f0d8a0;
+  --danger: #ff6b73;
+  --danger-soft: rgba(255, 107, 115, 0.14);
+  --dusk-pink: #e57f8e;
+  --ok: #9fd3b0;
+  --bg-rgb: 31 37 48;
+}
