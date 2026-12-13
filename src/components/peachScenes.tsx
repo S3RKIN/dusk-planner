@@ -89,27 +89,27 @@ function orchard(): ReactElement[] {
   for (const x of [14, 40, 64, 136, 156]) tree(x, 50, 5);
   // велике дерево з гойдалкою
   const BX = 104;
-  for (let y = 31; y < 51; y++) for (let dx = -1; dx <= 1; dx++) set(BX + dx, y, dx === 1 ? '#6f5444' : '#8a6a58');
+  for (let y = 34; y < 51; y++) for (let dx = -1; dx <= 1; dx++) set(BX + dx, y, dx === 1 ? '#6f5444' : '#8a6a58');
   for (let i = 0; i < 18; i++) {
-    set(BX - 1 - i, 32 - Math.round(i * 0.15), '#8a6a58'); // гілка для гойдалки
-    set(BX - 1 - i, 33 - Math.round(i * 0.15), '#6f5444');
+    set(BX - 1 - i, 35 - Math.round(i * 0.15), '#8a6a58'); // гілка для гойдалки
+    set(BX - 1 - i, 36 - Math.round(i * 0.15), '#6f5444');
   }
-  for (let y = 18; y < 35; y++)
+  for (let y = 21; y < 38; y++)
     for (let x = BX - 24; x <= BX + 16; x++) {
-      const d = Math.min(Math.hypot((x - BX + 4) / 20, (y - 26) / 7), Math.hypot((x - BX - 8) / 9, (y - 28) / 6));
+      const d = Math.min(Math.hypot((x - BX + 4) / 20, (y - 28.5) / 6.5), Math.hypot((x - BX - 8) / 9, (y - 31) / 5.5));
       if (d > 1 - hash(x, y) * 0.12) continue;
-      if (y > 30 && x < BX - 6 && x > BX - 20) continue; // просвіт під гілкою
+      if (y > 33 && x < BX - 6 && x > BX - 20) continue; // просвіт під гілкою
       const n = hash(x * 5, y * 3);
-      set(x, y, n > 0.94 ? CORAL : n > 0.87 ? SALMON : x < BX - 4 && y < 26 ? LEAF : LEAF_DARK);
+      set(x, y, n > 0.94 ? CORAL : n > 0.87 ? SALMON : x < BX - 4 && y < 29 ? LEAF : LEAF_DARK);
     }
   // гойдалка: мотузки й сидіння — векторні, хитаються навколо гілки (.scene-swing)
   const PX = BX - 12;
-  const PY = 31.5;
+  const PY = 34.5;
   const swing = (
     <g key="swing" className="scene-swing" shapeRendering="geometricPrecision" style={{ transformBox: 'view-box', transformOrigin: `${PX}px ${PY}px` }}>
-      <rect x={PX - 4.3} y={PY} width={0.5} height={13} fill="#8a6a58" />
-      <rect x={PX + 3.8} y={PY} width={0.5} height={13} fill="#8a6a58" />
-      <rect x={PX - 5} y={PY + 13} width={10} height={1.3} fill={TERRACOTTA} />
+      <rect x={PX - 4.3} y={PY} width={0.5} height={11} fill="#8a6a58" />
+      <rect x={PX + 3.8} y={PY} width={0.5} height={11} fill="#8a6a58" />
+      <rect x={PX - 5} y={PY + 11} width={10} height={1.3} fill={TERRACOTTA} />
     </g>
   );
   // метелики, що пурхають
