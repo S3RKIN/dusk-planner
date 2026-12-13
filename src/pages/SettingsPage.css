@@ -32,7 +32,73 @@
   gap: 6px;
 }
 
-/* ── вибір теми ── */
+/* ── вибір теми: сім'ї, що розгортаються ── */
+.theme-families {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.theme-family {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elev);
+}
+.theme-family[data-open] {
+  border-color: var(--border-strong);
+}
+.theme-family__head {
+  display: grid;
+  grid-template-columns: 72px auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.theme-family__head .muted {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.theme-family__swatches {
+  display: flex;
+  height: 20px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.theme-family__swatches i {
+  flex: 1;
+}
+.theme-family__chevron {
+  color: var(--text-muted);
+  font-size: 18px;
+  transition: transform 0.15s;
+}
+.theme-family[data-open] .theme-family__chevron {
+  transform: rotate(90deg);
+}
+.theme-family .theme-grid {
+  padding: 0 12px 12px;
+}
+.theme-card__preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 6;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+}
+.theme-card__preview svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .theme-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -61,16 +127,6 @@
 }
 .theme-card .muted {
   font-size: 12px;
-}
-.theme-card__swatches {
-  display: flex;
-  width: 100%;
-  height: 26px;
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.theme-card__swatches i {
-  flex: 1;
 }
 .settings__toggle {
   margin-top: 12px;

@@ -8,7 +8,8 @@ import { repo, supabase } from '../data';
 import { localRepo } from '../data/localRepo';
 import { countItems, exportAll, importAll, parseBackup, type Backup } from '../lib/backup';
 import { notify } from '../lib/notify';
-import { setTheme, THEMES, useTheme } from '../lib/theme';
+import { ThemePicker } from '../components/ThemePicker';
+import { setTheme, useTheme } from '../lib/theme';
 import './SettingsPage.css';
 
 /** Віддає браузеру файл на збереження без сервера: Blob → тимчасове посилання → клік. */
@@ -75,25 +76,7 @@ export function SettingsPage() {
 
         <section className="card">
           <div className="card-head"><h3>Тема</h3></div>
-          <div className="theme-grid" role="radiogroup" aria-label="Тема">
-            {THEMES.map((t) => (
-              <button
-                key={t.id}
-                role="radio"
-                aria-checked={theme.theme === t.id}
-                className="theme-card"
-                onClick={() => setTheme({ theme: t.id })}
-              >
-                <span className="theme-card__swatches">
-                  {t.swatches.map((c) => (
-                    <i key={c} style={{ background: c }} />
-                  ))}
-                </span>
-                <b>{t.name}</b>
-                <span className="muted">{t.hint}</span>
-              </button>
-            ))}
-          </div>
+          <ThemePicker />
           <label className="row settings__toggle">
             <input type="checkbox" checked={theme.particles} onChange={(e) => setTheme({ particles: e.target.checked })} />
             Анімація частинок

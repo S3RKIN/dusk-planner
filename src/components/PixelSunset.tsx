@@ -422,8 +422,10 @@ const isDuskVariant = (t: ThemeId): t is `dusk-${DuskScene}` => t.startsWith('du
 const isWinterVariant = (t: ThemeId): t is `winter-${WinterScene}` => t.startsWith('winter-') && t !== 'winter-park';
 const isSakuraVariant = (t: ThemeId): t is `sakura-${SakuraScene}` => t.startsWith('sakura-');
 
-export function PixelSunset({ className }: { className?: string }) {
-  const { theme } = useTheme();
+/** Пейзаж шапки дня. theme — щоб показати пейзаж іншої теми (прев'ю в налаштуваннях), інакше поточна. */
+export function PixelSunset({ className, theme: forced }: { className?: string; theme?: ThemeId }) {
+  const current = useTheme().theme;
+  const theme = forced ?? current;
   if (isRainVariant(theme))
     return (
       <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>

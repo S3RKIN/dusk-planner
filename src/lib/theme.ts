@@ -92,6 +92,29 @@ export const THEMES: ThemeInfo[] = [
   { id: 'amber-meteor', name: 'Бурштин: метеори', hint: 'Пустеля, Чумацький шлях і метеори', barColor: '#05070d', swatches: ['#05070d', '#1d2b4f', '#6f7fae', '#fca311', '#ffffff'] },
 ];
 
+/** Сім'я тем: базова тема і її живі варіанти ("Зима", "Зима: парк", ...). */
+export interface ThemeFamily {
+  key: string;
+  name: string;
+  themes: ThemeInfo[];
+}
+
+/** До якої сім'ї належить тема: частина id до дефіса; обидва "Літа" — одна сім'я. */
+const familyKey = (id: ThemeId) => (id === 'summer2' || id === 'summerNight' ? 'summer' : id.split('-')[0]);
+
+/** Теми, згруповані в сім'ї, у порядку списку THEMES. Назва сім'ї — назва її першої (базової) теми. */
+export const THEME_FAMILIES: ThemeFamily[] = (() => {
+  const map = new Map<string, ThemeFamily>();
+  for (const t of THEMES) {
+    const key = familyKey(t.id);
+    if (!map.has(key)) map.set(key, { key, name: t.name.split(':')[0], themes: [] });
+    map.get(key)!.themes.push(t);
+  }
+  return [...map.values()];
+})();
+
+export const familyOf = (id: ThemeId) => THEME_FAMILIES.find((f) => f.themes.some((t) => t.id === id))!;
+
 export interface ThemeState {
   theme: ThemeId;
   /** анімація частинок (сніг, листя, пелюстки) у темах, де вона є */
