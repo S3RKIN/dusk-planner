@@ -157,7 +157,7 @@
 }
 
 /* Латте: світла кавова тема — вершки, карамель, кориця */
-[data-theme='latte'] {
+[data-theme^='latte'] {
   --bg: #f4ece4;
   --bg-elev: #f9f3ed;
   --surface: #fffaf5;

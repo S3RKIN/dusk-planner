@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -42,6 +42,10 @@ export const THEMES: ThemeInfo[] = [
   { id: 'deep-crystal', name: 'Глибина: кришталева печера', hint: 'Кристали, підземне озеро й краплі', barColor: '#191d30', swatches: ['#05030c', '#1d1236', '#7ff5e6', '#9b4dca', '#e3a6ff'] },
   { id: 'pastel', name: 'Пастель', hint: 'Світла: рожевий, лаванда, блакить', barColor: '#f8f1ff', swatches: ['#ffcbf2', '#ecbcfd', '#deaaff', '#d0d1ff', '#c0fdff'] },
   { id: 'latte', name: 'Латте', hint: 'Світла: вершки, карамель, кориця', barColor: '#f4ece4', swatches: ['#ede0d4', '#e6ccb2', '#ddb892', '#b08968', '#7f5539', '#9c6644'] },
+  { id: 'latte-cafe', name: 'Латте: кав\'ярня', hint: 'Вітрина, маркіза, гірлянда й пара над чашками', barColor: '#f4ece4', swatches: ['#f1dcc4', '#ffe3b0', '#b57d58', '#9c6644', '#3b2a1e'] },
+  { id: 'latte-dunes', name: 'Латте: дюни', hint: 'Карамельні дюни, низьке сонце й караван', barColor: '#f4ece4', swatches: ['#fbe6c8', '#e9c497', '#ddb085', '#b88a5f', '#3b2a1e'] },
+  { id: 'latte-wheat', name: 'Латте: пшениця', hint: 'Пшеничне поле, комора й копиці', barColor: '#f4ece4', swatches: ['#f8ecdc', '#e3bf73', '#c99744', '#a65a3d', '#7f5539'] },
+  { id: 'latte-room', name: 'Латте: затишна кімната', hint: 'Книжки, крісло з котом, торшер і сніг за вікном', barColor: '#f4ece4', swatches: ['#efe2d5', '#d9a07a', '#a85d43', '#2c3350', '#ffd58a'] },
   { id: 'sakura', name: 'Сакура', hint: 'Світла: ніжні рожеві відтінки й пелюстки', barColor: '#fff3f6', swatches: ['#ffe5ec', '#ffc2d1', '#ffb3c6', '#ff8fab', '#fb6f92'], particles: 'petals' },
   { id: 'mist', name: 'Туман', hint: 'Світла: сіро-зелений і ліловий попіл', barColor: '#e7eeeb', swatches: ['#c2d3cd', '#afbfc0', '#9fa4a9', '#847e89', '#56494c'] },
   { id: 'mist-moor', name: 'Туман: вересова пустка', hint: 'Верес, стоячі камені й самотнє дерево', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#c2d3cd', '#988fa0', '#6f6677', '#56494c'] },
