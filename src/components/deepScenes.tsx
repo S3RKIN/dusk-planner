@@ -323,68 +323,153 @@ function waves(): ReactElement[] {
 function crystal(): ReactElement[] {
   const g = canvas('#0b0718');
   const set = setter(g);
-  const LAKE = 46;
-  gradient(g, 0, LAKE, [
-    [0, '#05030c'],
-    [26, '#120b26'],
-    [LAKE, '#1d1236'],
-  ]);
-  // стіни печери з фактурою
+  const LAKE = 47;
+  // глибина печери: у центрі світліше — там світять кристали
   for (let y = 0; y < LAKE; y++)
-    for (let x = 0; x < W; x++) if (hash(x * 3, y * 5) > 0.93) set(x, y, mix(g[y][x], '#2a1e48', 0.6));
-  // сталактити згори (довгі — щоб їх було видно й на широкому екрані)
-  for (let x = 2; x < W; x += 5) {
-    const len = 18 + Math.round(hash(x, 1) * 10);
-    for (let y = 0; y < len; y++) {
-      const half = Math.max(0, Math.round((1 - y / len) * 2.2));
-      for (let dx = -half; dx <= half; dx++) set(x + dx, y, dx === half ? '#2a1e48' : '#150e2a');
+    for (let x = 0; x < W; x++) {
+      const d = Math.min(1, Math.hypot((x - 84) / 95, (y - 40) / 34));
+      g[y][x] = mix(mix('#2a1650', '#123848', Math.max(0, Math.min(1, (x - 40) / 100))), '#07040f', d);
+    }
+  // кам'яна арка: стеля з нерівним краєм і стіни, що сходяться донизу
+  const ROCK = ['#05030a', '#0e0a1c', '#1a1430'];
+  for (let x = 0; x < W; x++) {
+    const ceil = 9 + Math.round(Math.sin(x / 13) * 3 + hash(x, 2) * 2);
+    const wall = (x < 80 ? Math.max(0, 22 - x * 0.55) : Math.max(0, 22 - (W - 1 - x) * 0.55)) + (hash(x, 21) - 0.5) * 3;
+    for (let y = 0; y < LAKE; y++) {
+      const inRock = y < ceil || (wall > 0 && y > LAKE - 1 - wall * 1.9);
+      if (!inRock) continue;
+      const edge = y === ceil - 1;
+      set(x, y, edge ? ROCK[2] : hash(x * 7, y * 3) > 0.9 ? ROCK[1] : ROCK[0]);
     }
   }
-  // кристали: витягнуті призми з гострою верхівкою, світла грань ліворуч
+  // сталактити: нерівні, різної товщини, з крапелькою світла на кінчику
+  const tips: [number, number][] = [];
+  let x = 4;
+  while (x < W - 2) {
+    const w = 2 + Math.round(hash(x, 7) * 2);
+    const ceil = 9 + Math.round(Math.sin(x / 13) * 3 + hash(x, 2) * 2);
+    const len = 4 + Math.round(hash(x, 1) * (x > 50 && x < 120 ? 14 : 9));
+    for (let t = 0; t < len; t++) {
+      const half = Math.round(w * (1 - t / len));
+      for (let dx = -half; dx <= half; dx++) set(x + dx, ceil + t, dx === -half ? ROCK[2] : dx === half ? '#07050e' : '#120c22');
+    }
+    tips.push([x, ceil + len]);
+    x += 6 + Math.round(hash(x, 4) * 7);
+  }
+  // сталагміти й уступи біля води
+  for (const [sx, h] of [[18, 6], [58, 4], [96, 5], [140, 7]] as const)
+    for (let t = 0; t < h; t++) {
+      const half = Math.round(2 * (1 - t / h)) + 1;
+      for (let dx = -half; dx <= half; dx++) set(sx + dx, LAKE - 1 - t, dx === -half ? ROCK[2] : ROCK[1]);
+    }
+  for (let x = 0; x < W; x++) {
+    const ledge = Math.round(1.5 + Math.sin(x / 9) * 1.2 + hash(x, 9));
+    for (let y = LAKE - ledge; y < LAKE; y++) set(x, y, y === LAKE - ledge ? ROCK[2] : ROCK[1]);
+  }
+
+  // кристали: шестигранні призми під кутом, три грані (світла, середня, темна) + яскраве ребро
   const glowA = emptyGrid();
   const glowB = emptyGrid();
-  const prism = (cx: number, base: number, h: number, w: number, lean: number, light: string, mid: string, dark: string, gl: Grid) => {
-    for (let t = 0; t < h; t++) {
-      const y = base - t;
-      const tip = t > h - w;
-      const half = tip ? Math.max(0, w - (t - (h - w)) - 1) : w;
-      const x0 = cx + lean * t;
-      for (let dx = -half; dx <= half; dx++) set(x0 + dx, y, dx < 0 ? light : dx === 0 ? mid : dark);
+  const spark = emptyGrid();
+  const TEALS = [TEAL_LIGHT, '#3fe0cc', TEAL, TEAL_DARK] as const;
+  const PURPLES = ['#f0c8ff', '#c77dff', '#8a3fbf', '#4a1f6b'] as const;
+  type Pal = readonly [string, string, string, string];
+  const prism = (bx: number, by: number, len: number, w: number, angle: number, pal: Pal, gl: Grid, rgb: string) => {
+    const dx = Math.sin(angle);
+    const dy = -Math.cos(angle);
+    const tipLen = w * 1.6;
+    for (let t = 0; t <= len; t += 0.4) {
+      const half = t < len - tipLen ? w : w * ((len - t) / tipLen);
+      for (let s = -half; s <= half; s += 0.4) {
+        const px = bx + dx * t - dy * s;
+        const py = by + dy * t + dx * s;
+        const f = s / Math.max(w, 0.5);
+        const c = f < -0.75 ? pal[0] : f < -0.2 ? pal[1] : f < 0.35 ? pal[2] : pal[3];
+        set(px, py, c);
+      }
     }
-    // ореол — окремим шаром
-    for (let y = base - h - 3; y <= base + 1; y++)
-      for (let x = cx - w - 5; x <= cx + w + 5 + lean * h; x++) {
-        const d = Math.hypot((x - cx - lean * (base - y)) / (w + 5), (y - base + h / 2) / (h / 2 + 3));
-        if (d < 1 && y >= 0 && y < H && x >= 0 && x < W) gl[y][Math.round(x)] = `rgba(${light === TEAL_LIGHT ? '63, 245, 220' : '193, 142, 240'}, ${(0.15 * (1 - d)).toFixed(2)})`;
+    // блиск на гранях і на вістрі
+    set(bx + dx * (len - 1), by + dy * (len - 1), '#ffffff');
+    spark[Math.round(by + dy * len * 0.55)]?.splice(Math.round(bx + dx * len * 0.55 + dy * w * 0.6), 1, '#ffffff');
+    // ореол — окремим шаром, що "дихає"
+    const cx = bx + (dx * len) / 2;
+    const cy = by + (dy * len) / 2;
+    const r = len / 2 + 6;
+    for (let y = Math.floor(cy - r); y <= cy + r; y++)
+      for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+        const d = Math.hypot(x - cx, y - cy) / r;
+        if (d < 1 && y >= 0 && y < LAKE && x >= 0 && x < W) gl[y][x] = `rgba(${rgb}, ${(0.18 * (1 - d) ** 1.5).toFixed(3)})`;
       }
   };
-  const T = [TEAL_LIGHT, TEAL, TEAL_DARK] as const;
-  const P = ['#e3a6ff', '#9b4dca', '#4d194d'] as const;
-  prism(30, LAKE, 14, 2, -0.15, ...T, glowA);
-  prism(38, LAKE, 9, 2, 0.2, ...P, glowB);
-  prism(24, LAKE, 7, 1, -0.3, ...P, glowB);
-  prism(70, LAKE, 6, 1, 0.1, ...T, glowB);
-  prism(112, LAKE, 17, 3, 0.1, ...P, glowA);
-  prism(121, LAKE, 11, 2, 0.3, ...T, glowB);
-  prism(104, LAKE, 8, 1, -0.3, ...T, glowA);
-  prism(148, LAKE, 12, 2, -0.1, ...T, glowB);
-  // підземне озеро: відображення кристалів і сталактитів
-  for (let y = LAKE; y < H; y++)
+  const T = (bx: number, len: number, w: number, a: number, gl = glowA) => prism(bx, LAKE - 2, len, w, a, TEALS, gl, '63, 245, 220');
+  const P = (bx: number, len: number, w: number, a: number, gl = glowB) => prism(bx, LAKE - 2, len, w, a, PURPLES, gl, '199, 125, 255');
+  // ліва група (фіолетова)
+  P(30, 9, 1.6, -0.5);
+  P(34, 15, 2.2, -0.12);
+  T(38, 8, 1.3, 0.45);
+  P(27, 5, 1, -0.9);
+  // центральна група (бірюзова, найбільша)
+  T(80, 13, 2, -0.55);
+  P(91, 11, 1.8, 0.6);
+  T(85, 22, 3, 0.04);
+  T(89, 15, 2, 0.3);
+  P(78, 6, 1.1, -1);
+  // права група
+  T(124, 10, 1.6, -0.4);
+  P(129, 18, 2.6, 0.12);
+  T(135, 8, 1.3, 0.7);
+  // дрібні кристалики на уступах
+  for (const [bx, a] of [[10, -0.3], [52, 0.4], [66, -0.2], [108, 0.3], [150, -0.4]] as const)
+    (hash(bx, 3) > 0.5 ? T : P)(bx, 4 + Math.round(hash(bx, 5) * 2), 0.9, a);
+  // світло кристалів на стелі й стінах
+  for (let y = 0; y < LAKE; y++)
+    for (let x = 0; x < W; x++) {
+      const a = 1 - Math.min(1, Math.hypot(x - 86, y - 34) / 40);
+      const b = 1 - Math.min(1, Math.hypot(x - 33, y - 38) / 28);
+      if (a > 0 && g[y][x].startsWith('#1a1430')) g[y][x] = mix(g[y][x], '#2f8c8a', a * 0.6);
+      if (b > 0 && g[y][x].startsWith('#1a1430')) g[y][x] = mix(g[y][x], '#7a3fa0', b * 0.6);
+    }
+  // підземне озеро: розмите хвилясте відображення
+  for (let y = LAKE; y < H; y++) {
+    const k = (y - LAKE) / (H - LAKE);
     for (let x = 0; x < W; x++) {
       const my = LAKE - 1 - (y - LAKE);
-      const src = my >= 0 ? g[my][x + (y % 2)] ?? g[my][x] : '#0b0718';
-      set(x, y, mix(mix(src, '#0a0820', 0.55), '#05030c', (y - LAKE) / (H - LAKE) * 0.6));
+      const wob = Math.round(Math.sin(y * 1.7) * 1.2);
+      const src = my >= 0 ? g[my][Math.min(W - 1, Math.max(0, x + wob))] : '#0b0718';
+      g[y][x] = mix(mix(src, '#0a0a24', 0.5), '#04030a', k * 0.7);
     }
-  for (let x = 0; x < W; x++) set(x, LAKE, '#2a1e48');
-  // краплі: падають зі сталактитів у озеро (CSS: .scene-drip)
+  }
+  for (let x = 0; x < W; x++) set(x, LAKE, hash(x, 11) > 0.7 ? '#3a2e5e' : '#241a40');
+  // брижі, що мерехтять кольорами кристалів
+  const ripples = emptyGrid();
+  for (let y = LAKE + 2; y < H; y += 2)
+    for (let x = 0; x < W; x++)
+      if (hash(x * 3, y * 7) > 0.965) {
+        const near = Math.abs(x - 86) < 18 ? TEAL_LIGHT : Math.abs(x - 33) < 12 || Math.abs(x - 129) < 10 ? '#e3a6ff' : '#4a4a80';
+        ripples[y][x] = near;
+        if (x + 1 < W) ripples[y][x + 1] = near;
+      }
+  // краплі падають з кінчиків сталактитів (CSS: .scene-drip)
   const drips: ReactElement[] = [];
-  [47, 92, 132].forEach((x, k) => {
+  const picks = [tips[Math.floor(tips.length * 0.3)], tips[Math.floor(tips.length * 0.55)], tips[Math.floor(tips.length * 0.8)]];
+  picks.forEach(([dx0, dy0], k) => {
     const d = emptyGrid();
-    d[20][x] = TEAL_LIGHT;
-    d[21][x] = 'rgba(127, 245, 230, 0.5)';
+    if (dy0 + 1 < H) {
+      d[dy0][dx0] = TEAL_LIGHT;
+      d[dy0 + 1][dx0] = 'rgba(127, 245, 230, 0.5)';
+    }
     drips.push(layer(`d${k}`, `scene-drip scene-drip--${k}`, d));
   });
-  return [...toRects(g), layer('ga', 'scene-breathe', glowA), layer('gb', 'scene-breathe scene-breathe--late', glowB), ...drips];
+  // світні цятки на кінчиках сталактитів
+  for (const [tx, ty] of tips) if (hash(tx, 13) > 0.55) spark[ty]?.splice(tx, 1, hash(tx, 17) > 0.5 ? 'rgba(127, 245, 230, 0.8)' : 'rgba(227, 166, 255, 0.8)');
+  return [
+    ...toRects(g),
+    layer('ga', 'scene-breathe', glowA),
+    layer('gb', 'scene-breathe scene-breathe--late', glowB),
+    layer('rp', 'scene-shimmer', ripples),
+    layer('sp', 'scene-sparkle', spark),
+    ...drips,
+  ];
 }
 
 const PAINTERS: Record<DeepScene, () => ReactElement[]> = { fungi, sea, aurora, waves, crystal };
