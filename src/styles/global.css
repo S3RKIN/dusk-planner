@@ -470,31 +470,31 @@ select.input {
 /* Живі пейзажі ("Японія", "Літо: ніч"): сонце мерехтить на воді, ореол дихає,
    відблиски спалахують. steps() — щоб мерехтіння було "піксельним", без плавних переходів. */
 .scene-shimmer {
-  animation: scene-shimmer 1.8s steps(3, jump-none) infinite;
+  animation: scene-shimmer 3.6s steps(4, jump-none) infinite;
 }
 .scene-shimmer--late {
-  animation-duration: 2.3s;
-  animation-delay: -0.9s;
+  animation-duration: 4.7s;
+  animation-delay: -2s;
 }
 @keyframes scene-shimmer {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.15; }
+  50% { opacity: 0.6; }
 }
 .scene-sparkle {
-  animation: scene-sparkle 3.2s steps(4, jump-none) infinite;
+  animation: scene-sparkle 6s steps(5, jump-none) infinite;
 }
 @keyframes scene-sparkle {
-  0%, 100% { opacity: 0; }
-  30% { opacity: 1; }
-  45% { opacity: 0.2; }
-  70% { opacity: 0.9; }
+  0%, 100% { opacity: 0.1; }
+  35% { opacity: 0.45; }
+  60% { opacity: 0.2; }
+  80% { opacity: 0.4; }
 }
 .scene-breathe {
-  animation: scene-breathe 6s ease-in-out infinite;
+  animation: scene-breathe 9s ease-in-out infinite;
 }
 @keyframes scene-breathe {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.9; }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-shimmer, .scene-sparkle, .scene-breathe {
