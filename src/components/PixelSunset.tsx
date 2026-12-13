@@ -19,6 +19,7 @@ import { latteScene, type LatteScene } from './latteScenes';
 import { peachScene, type PeachScene } from './peachScenes';
 import { pastelScene, type PastelScene } from './pastelScenes';
 import { sakuraScene, type SakuraScene } from './sakuraScenes';
+import { winterScene, type WinterScene } from './winterScenes';
 
 const W = 160;
 const H = 60;
@@ -56,7 +57,7 @@ interface Park {
 }
 
 /** "Літо" і "Японія" малюються окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
-const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}` | `deep-${DeepScene}` | `sage-${SageScene}` | `mist-${MistScene}` | `latte-${LatteScene}` | `peach-${PeachScene}` | `pastel-${PastelScene}` | `sakura-${SakuraScene}`>, Scene> = {
+const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}` | `deep-${DeepScene}` | `sage-${SageScene}` | `mist-${MistScene}` | `latte-${LatteScene}` | `peach-${PeachScene}` | `pastel-${PastelScene}` | `sakura-${SakuraScene}` | `winter-${WinterScene}`>, Scene> = {
   dusk: {
     sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
     orb: ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'],
@@ -93,6 +94,21 @@ const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amb
     hillFront: '#9fbbe0',
     snowCap: '#e6f0ff',
     stars: true,
+  },
+  'winter-park': {
+    // той самий парк, що в "Осені": дерево під снігом, лавочка й теплий ліхтар у морозній ночі
+    sky: ['#070d1a', '#0f1f3a', '#1c3a66', '#2f5a8e'],
+    orb: ['#f4f9ff', '#e6f0ff', '#d6e6fb'],
+    orbX: 40,
+    orbBottom: 34,
+    orbR: 6,
+    stripes: false,
+    clouds: [[70, 26, 36, '#1f3560']],
+    hillBack: '#5f7fae',
+    hillFront: '#9fbbe0',
+    snowCap: '#e6f0ff',
+    stars: true,
+    park: { leaves: ['#ffffff', '#eef5ff', '#dbe8fb', '#c3d6f2', '#a9c2e6', '#8fa9d0'], trunk: '#2a2230', ground: '#c9dbf2', fallen: false, puddles: false },
   },
   deep: {
     sky: ['#191d30', '#272640', '#3e1f47', '#4d194d'],
@@ -397,10 +413,17 @@ const isLatteVariant = (t: ThemeId): t is `latte-${LatteScene}` => t.startsWith(
 const isPeachVariant = (t: ThemeId): t is `peach-${PeachScene}` => t.startsWith('peach-');
 const isPastelVariant = (t: ThemeId): t is `pastel-${PastelScene}` => t.startsWith('pastel-');
 
+const isWinterVariant = (t: ThemeId): t is `winter-${WinterScene}` => t.startsWith('winter-') && t !== 'winter-park';
 const isSakuraVariant = (t: ThemeId): t is `sakura-${SakuraScene}` => t.startsWith('sakura-');
 
 export function PixelSunset({ className }: { className?: string }) {
   const { theme } = useTheme();
+  if (isWinterVariant(theme))
+    return (
+      <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
+        {winterScene(theme.slice(7) as WinterScene)}
+      </svg>
+    );
   if (isSakuraVariant(theme))
     return (
       <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>

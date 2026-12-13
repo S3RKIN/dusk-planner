@@ -1,15 +1,15 @@
 /**
- * Чотири варіанти пейзажу для "Сакури" (світла тема: ніжні рожеві відтінки):
- * пагода в саду, річка з місточком, поїзд серед квітучих пагорбів і вечірня ханамі з ліхтариками.
+ * Три варіанти пейзажу для "Сакури" (світла тема: ніжні рожеві відтінки):
+ * пагода в саду, річка з місточком і поїзд серед квітучих пагорбів.
  * Як і решта живих сцен: растр 160×60 (pixelRaster.tsx) + шари, які анімує CSS.
  * Рух — плавними зсувами. Пелюстки падають частинками (тема має particles: 'petals').
  * На широкому екрані верхні ~19 рядків обрізаються, тож головне — нижче 21-го.
  */
 import type { ReactElement } from 'react';
-import { W, H, emptyGrid, hash, mix, ramp, toRects } from './pixelRaster';
+import { W, H, emptyGrid, hash, ramp, toRects } from './pixelRaster';
 import { canvas, gradient, layer, ridge, setter, type Set } from './sceneKit';
 
-export type SakuraScene = 'pagoda' | 'river' | 'train' | 'lanterns';
+export type SakuraScene = 'pagoda' | 'river' | 'train';
 
 const WHITE = '#ffffff';
 const BLUSH = '#ffe5ec';
@@ -59,17 +59,6 @@ function loopX(key: string, draw: (dx: number) => ReactElement[], className: str
       {draw(W)}
     </g>
   );
-}
-
-/** Паперовий ліхтарик: тіло, смужки, ниточка; світло — окремо. */
-function lantern(s: Set, x: number, y: number, body = '#ff6f91') {
-  s(x, y - 2, INK);
-  for (let dy = -1; dy <= 2; dy++) for (let dx = -1; dx <= 1; dx++) s(x + dx, y + dy, dy === 0 || dy === 1 ? body : mix(body, INK, 0.25));
-  s(x - 2, y, body);
-  s(x + 2, y, body);
-  s(x - 2, y + 1, body);
-  s(x + 2, y + 1, body);
-  s(x, y + 3, '#ffd36e'); // китичка
 }
 
 // ───────────────────────── 1. Пагода в саду ─────────────────────────
@@ -276,60 +265,7 @@ function train(): ReactElement[] {
   ];
 }
 
-// ───────────────────────── 4. Вечірня ханамі з ліхтариками ─────────────────────────
-function lanterns(): ReactElement[] {
-  const g = canvas('#f3c6dc');
-  const set = setter(g);
-  gradient(g, 0, H, [
-    [0, '#b9a2d9'],
-    [22, '#e6b3d4'],
-    [40, '#ffd6dd'],
-  ]);
-  // перший вечірній місяць і зорі
-  const halo = emptyGrid();
-  for (let y = 20; y < 40; y++)
-    for (let x = 116; x < 140; x++) {
-      const d = Math.hypot(x - 128, y - 28);
-      if (d < 4) set(x, y, '#fffaf2');
-      else if (d < 11) halo[y][x] = `rgba(255, 250, 242, ${(0.35 * (1 - (d - 4) / 7)).toFixed(3)})`;
-    }
-  for (let y = 0; y < 34; y++) for (let x = 0; x < W; x++) if (hash(x * 9, y * 13) > 0.997) set(x, y, '#fff6fb');
-  // галявина
-  for (let x = 0; x < W; x++) for (let y = ridge(x, 47, 2, 4); y < H; y++) set(x, y, y > 52 ? '#b6d1ae' : '#c5dcbd');
-  // ряд сакур, підсвічених знизу теплим
-  const warm = [BLUSH, '#ffd0d8', '#ffb3c0', '#ff94a8'];
-  for (const [x, r] of [[10, 9], [42, 8], [78, 9], [112, 8], [150, 10]] as const) sakuraTree(set, x, 50, r, warm);
-  // пледи на траві
-  for (const [px, col] of [[58, '#8fb4e3'], [128, '#f2c46b']] as const)
-    for (let y = 52; y < 56; y++) for (let x = px - 7; x <= px + 7; x++) set(x + (y - 52), y, (x + y) % 4 === 0 ? WHITE : col);
-  // гірлянди паперових ліхтариків між деревами: гойдаються, а світло мерехтить
-  const string = emptyGrid();
-  const ss = setter(string);
-  const glow = emptyGrid();
-  const COLORS = ['#ff6f91', '#ffb347', '#ff8fab', '#f25c7a'];
-  let k = 0;
-  for (const [ax, bx] of [[14, 44], [46, 80], [82, 114], [116, 148]] as const) {
-    for (let x = ax; x <= bx; x++) ss(x, Math.round(32 + Math.sin(((x - ax) / (bx - ax)) * Math.PI) * 4), '#7a5563');
-    for (let i = 1; i < 4; i++) {
-      const lx = Math.round(ax + ((bx - ax) * i) / 4);
-      const ly = Math.round(32 + Math.sin((i / 4) * Math.PI) * 4) + 3;
-      lantern(ss, lx, ly, COLORS[k++ % COLORS.length]);
-      for (let y = ly - 6; y <= ly + 7; y++)
-        for (let x = lx - 7; x <= lx + 7; x++) {
-          const d = Math.hypot(x - lx, y - ly) / 7;
-          if (d < 1 && !glow[y][x]) glow[y][x] = `rgba(255, 200, 120, ${(0.28 * (1 - d)).toFixed(3)})`;
-        }
-    }
-  }
-  return [
-    ...toRects(g),
-    layer('halo', 'scene-breathe', halo),
-    layer('glow', 'lamp-glow', glow),
-    layer('string', 'scene-sway', string),
-  ];
-}
-
-const PAINTERS: Record<SakuraScene, () => ReactElement[]> = { pagoda, river, train, lanterns };
+const PAINTERS: Record<SakuraScene, () => ReactElement[]> = { pagoda, river, train };
 const cache: Partial<Record<SakuraScene, ReactElement[]>> = {};
 export function sakuraScene(kind: SakuraScene): ReactElement[] {
   return (cache[kind] ??= PAINTERS[kind]());

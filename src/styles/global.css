@@ -717,6 +717,15 @@ select.input {
   from { transform: translate(0, 0); }
   to { transform: translate(160px, 0); }
 }
+.scene-lift {
+  animation: scene-lift 36s linear infinite;
+}
+.scene-lift--1 { animation-delay: -12s; }
+.scene-lift--2 { animation-delay: -24s; }
+@keyframes scene-lift {
+  from { transform: translate(-12px, 2.27px); }
+  to { transform: translate(164px, -30.98px); }
+}
 .scene-cruise {
   animation: scene-cruise 90s linear infinite;
   animation-delay: -30s;
@@ -750,7 +759,7 @@ select.input {
   100% { opacity: 0; transform: translate(-26px, 13px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate, .scene-steam, .scene-walk, .scene-snowfall, .scene-swing, .scene-sway, .scene-wave, .scene-flutter, .scene-swim, .scene-flowdown, .scene-cruise, .scene-train, .scene-current {
+  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate, .scene-steam, .scene-walk, .scene-snowfall, .scene-swing, .scene-sway, .scene-wave, .scene-flutter, .scene-swim, .scene-flowdown, .scene-cruise, .scene-train, .scene-current, .scene-lift {
     animation: none;
   }
   .scene-flow--1, .scene-flow--2, .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
@@ -809,6 +818,7 @@ select.input {
 [data-theme^='peach-'] .hero::before,
 [data-theme^='pastel-'] .hero::before,
 [data-theme^='sakura-'] .hero::before,
+[data-theme^='winter-'] .hero::before,
 [data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
@@ -823,6 +833,7 @@ select.input {
   [data-theme^='peach-'] .hero::before,
   [data-theme^='pastel-'] .hero::before,
   [data-theme^='sakura-'] .hero::before,
+  [data-theme^='winter-'] .hero::before,
   [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }

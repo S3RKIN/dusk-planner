@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'pastel-islands' | 'pastel-town' | 'pastel-night' | 'pastel-whale' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'sakura-pagoda' | 'sakura-river' | 'sakura-train' | 'sakura-lanterns' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'winter-park' | 'winter-cabin' | 'winter-rink' | 'winter-village' | 'winter-lift' | 'winter-fox' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'pastel-islands' | 'pastel-town' | 'pastel-night' | 'pastel-whale' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'sakura-pagoda' | 'sakura-river' | 'sakura-train' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -23,6 +23,12 @@ export interface ThemeInfo {
 export const THEMES: ThemeInfo[] = [
   { id: 'dusk', name: 'Захід', hint: 'Індиго, фіолетовий і тепле сонце', barColor: '#12112a', swatches: ['#12112a', '#1e1d42', '#5b4ef0', '#c0577f', '#ffc06e'] },
   { id: 'winter', name: 'Зима', hint: 'Морозна ніч, місяць і сніг', barColor: '#0d1624', swatches: ['#0d1624', '#172840', '#3f7fd6', '#9fd2ff', '#eaf3ff'], particles: 'snow' },
+  { id: 'winter-park', name: 'Зима: парк', hint: 'Засніжене дерево, лавочка й теплий ліхтар', barColor: '#0d1624', swatches: ['#0d1624', '#1c3a66', '#e6f0ff', '#b9cdea', '#ffd24d'], particles: 'snow' },
+  { id: 'winter-cabin', name: 'Зима: хатинка', hint: 'Хатинка в засніженому лісі, дим з димаря', barColor: '#0d1624', swatches: ['#0f1f3a', '#16303f', '#5a3a2e', '#ffd27a', '#e6f0ff'], particles: 'snow' },
+  { id: 'winter-rink', name: 'Зима: ковзанка', hint: 'Замерзле озеро, гірлянда й ковзанярі', barColor: '#0d1624', swatches: ['#0f1f3a', '#9cc3ea', '#ff8a8a', '#ffd27a', '#8ae0ff'], particles: 'snow' },
+  { id: 'winter-village', name: 'Зима: містечко', hint: 'Святкова площа з ялинкою, вогники у вікнах', barColor: '#0d1624', swatches: ['#0f1f3a', '#6b4a5e', '#1f5a46', '#ffd27a', '#ff6f7a'], particles: 'snow' },
+  { id: 'winter-lift', name: 'Зима: підйомник', hint: 'Нічні гори й кабінки підйомника', barColor: '#0d1624', swatches: ['#0f1f3a', '#3d5a85', '#e6f0ff', '#c8324a', '#ffd27a'], particles: 'snow' },
+  { id: 'winter-fox', name: 'Зима: лисиця', hint: 'Місячна галявина, берізки й лисиця', barColor: '#0d1624', swatches: ['#0f1f3a', '#4d6c99', '#e6f0ff', '#e9742f', '#e8e4dc'], particles: 'snow' },
   { id: 'summer2', name: 'Літо', hint: 'Світла: захід над озером і пікнік', barColor: '#fbf0f3', swatches: ['#a993d2', '#ee9fc2', '#ffbc8e', '#9aa062', '#3d5037', '#fbeef4'] },
   { id: 'summerNight', name: 'Літо: ніч', hint: 'Сутінки над озером, місяць, ліхтарик і світлячки', barColor: '#14163a', swatches: ['#14163a', '#3d2d6a', '#b4637c', '#ffc95c', '#e8e36a'], particles: 'fireflies' },
   { id: 'japan', name: 'Японія', hint: 'Гора на рожевому заході й пелюстки сакури', barColor: '#1f2530', swatches: ['#e9c6b8', '#f09b98', '#e57f8e', '#929bab', '#4d5867', '#2a313d'], particles: 'petals' },
@@ -54,7 +60,6 @@ export const THEMES: ThemeInfo[] = [
   { id: 'sakura-pagoda', name: 'Сакура: пагода', hint: 'Пагода в квітучому саду, кам’яні ліхтарі', barColor: '#fff3f6', swatches: ['#ffe5ec', '#ffb3c6', '#c84a5e', '#cfe8c9', '#ffd98a'], particles: 'petals' },
   { id: 'sakura-river', name: 'Сакура: річка', hint: 'Червоний місток, пелюстки пливуть за течією', barColor: '#fff3f6', swatches: ['#ffe5ec', '#ff8fab', '#c8324a', '#b6d3f5', '#cfe8c9'], particles: 'petals' },
   { id: 'sakura-train', name: 'Сакура: поїзд', hint: 'Поїзд їде віадуком серед квітучих пагорбів', barColor: '#fff3f6', swatches: ['#ffd6e2', '#ffc2d6', '#e8d3dd', '#fb6f92', '#d7e8cf'], particles: 'petals' },
-  { id: 'sakura-lanterns', name: 'Сакура: ханамі', hint: 'Вечірні ліхтарики між сакурами й місяць', barColor: '#fff3f6', swatches: ['#b9a2d9', '#e6b3d4', '#ffd6dd', '#ff6f91', '#ffb347'], particles: 'petals' },
   { id: 'mist', name: 'Туман', hint: 'Світла: сіро-зелений і ліловий попіл', barColor: '#e7eeeb', swatches: ['#c2d3cd', '#afbfc0', '#9fa4a9', '#847e89', '#56494c'] },
   { id: 'mist-moor', name: 'Туман: вересова пустка', hint: 'Верес, стоячі камені й самотнє дерево', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#c2d3cd', '#988fa0', '#6f6677', '#56494c'] },
   { id: 'mist-bridge', name: 'Туман: старий міст', hint: 'Кам\'яний міст над річкою і ліхтар', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#c2d3cd', '#847e89', '#56494c', '#ffd27a'] },
@@ -94,6 +99,7 @@ function read(): ThemeState {
     // першу літню тему прибрано — хто її обрав, отримує нову (id лишився summer2)
     if (saved.theme === 'summer') saved.theme = 'summer2';
     if (saved.theme === 'amber-synth') saved.theme = 'amber'; // варіант синтвейву прибрано
+    if ((saved.theme as string) === 'sakura-lanterns') saved.theme = 'sakura'; // варіант ханамі прибрано
     if ((saved.theme as string) === 'pastel-unicorn') saved.theme = 'pastel'; // варіант з єдинорогом прибрано
     const v: ThemeState = {
       theme: saved.theme ?? DEFAULT.theme,
