@@ -39,17 +39,23 @@ export interface ThemeState {
   theme: ThemeId;
   /** анімація частинок (сніг, листя, пелюстки) у темах, де вона є */
   particles: boolean;
+  /** частинки лише на фоні: за картками, панелями й шапкою дня, а не поверх них */
+  particlesBehind: boolean;
 }
 
 const KEY = 'dusk-planner:theme';
-const DEFAULT: ThemeState = { theme: 'dusk', particles: true };
+const DEFAULT: ThemeState = { theme: 'dusk', particles: true, particlesBehind: false };
 
 function read(): ThemeState {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     // раніше перемикач називався snow — переносимо старе значення
     if (saved.particles === undefined && saved.snow !== undefined) saved.particles = saved.snow;
-    const v: ThemeState = { theme: saved.theme ?? DEFAULT.theme, particles: saved.particles ?? DEFAULT.particles };
+    const v: ThemeState = {
+      theme: saved.theme ?? DEFAULT.theme,
+      particles: saved.particles ?? DEFAULT.particles,
+      particlesBehind: saved.particlesBehind ?? DEFAULT.particlesBehind,
+    };
     return THEMES.some((t) => t.id === v.theme) ? v : DEFAULT;
   } catch {
     return DEFAULT;
@@ -64,6 +70,9 @@ export function applyTheme(s: ThemeState = state) {
   const root = document.documentElement;
   if (s.theme === 'dusk') delete root.dataset.theme;
   else root.dataset.theme = s.theme;
+  // режим "частинки на фоні" вмикається CSS-правилами за цим атрибутом (global.css)
+  if (s.particlesBehind) root.dataset.particles = 'behind';
+  else delete root.dataset.particles;
   const bar = THEMES.find((t) => t.id === s.theme)!.barColor;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
 }

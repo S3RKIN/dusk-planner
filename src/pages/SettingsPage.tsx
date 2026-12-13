@@ -99,6 +99,16 @@ export function SettingsPage() {
             Анімація частинок
             <span className="muted">(сніг у «Зимі», листя в «Осені», дощ у «Дощі», пелюстки в «Сакурі»)</span>
           </label>
+          <label className="row settings__toggle settings__toggle--sub">
+            <input
+              type="checkbox"
+              checked={theme.particlesBehind}
+              disabled={!theme.particles}
+              onChange={(e) => setTheme({ particlesBehind: e.target.checked })}
+            />
+            Тільки на фоні
+            <span className="muted">(падають за картками й панелями, не поверх них)</span>
+          </label>
           <p className="muted settings__note">Тема зберігається окремо на кожному пристрої.</p>
         </section>
 

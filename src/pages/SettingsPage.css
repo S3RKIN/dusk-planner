@@ -81,3 +81,11 @@
   margin: 12px 0 0;
   font-size: 13px;
 }
+.settings__toggle--sub {
+  margin-top: 6px;
+  margin-left: 24px;
+}
+.settings__toggle--sub:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
