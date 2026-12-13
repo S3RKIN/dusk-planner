@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -53,6 +53,10 @@ export const THEMES: ThemeInfo[] = [
   { id: 'mist-harbor', name: 'Туман: гавань', hint: 'Пірс, вітрильник, маяк і чайки', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#c9d5d2', '#8f9da0', '#56494c', '#fff4c2'] },
   { id: 'mist-windmill', name: 'Туман: вітряк', hint: 'Лавандове поле і вітряк, що крутиться', barColor: '#e7eeeb', swatches: ['#e7eeeb', '#a3ad9f', '#a99bbf', '#7b6a96', '#56494c'] },
   { id: 'peach', name: 'Персик', hint: 'Світла: корал, персик, теплий крем', barColor: '#fbf1ee', swatches: ['#fec5bb', '#fcd5ce', '#f8edeb', '#d8e2dc', '#ffd7ba', '#fec89a'] },
+  { id: 'peach-orchard', name: 'Персик: сад', hint: 'Персикові дерева, гойдалка, метелики й пелюстки', barColor: '#fbf1ee', swatches: ['#fcd5ce', '#d8e2dc', '#9cbf8f', '#f7a58f', '#c0603f'], particles: 'petals' },
+  { id: 'peach-beach', name: 'Персик: пляж', hint: 'Кораловий захід, пальми, хвилі й чайки', barColor: '#fbf1ee', swatches: ['#f9c6b5', '#ffeedd', '#e9a593', '#fbe1c8', '#6f9e6b'] },
+  { id: 'peach-balloons', name: 'Персик: повітряні кулі', hint: 'Кулі над клаптиковими полями й хмари', barColor: '#fbf1ee', swatches: ['#fbd3c8', '#f8edeb', '#e07a5f', '#fec89a', '#d8e2dc'] },
+  { id: 'peach-lagoon', name: 'Персик: коралова лагуна', hint: 'Корали, рибки, промені крізь воду й бульбашки', barColor: '#fbf1ee', swatches: ['#d7efe9', '#93cbc6', '#e07a5f', '#fec5bb', '#fbe4cc'], particles: 'bubbles' },
   { id: 'amber', name: 'Бурштин', hint: 'Контрастна: нічний синій і помаранчевий', barColor: '#05070d', swatches: ['#000000', '#14213d', '#fca311', '#e5e5e5', '#ffffff'] },
   // варіанти "Бурштину" з живими пейзажами — щоб обрати, який лишити
   { id: 'amber-city', name: 'Бурштин: місто', hint: 'Нічне місто: вікна вмикаються, відблиски на воді', barColor: '#05070d', swatches: ['#05070d', '#0f1a33', '#fca311', '#ffe8b8', '#ff4f3a'] },

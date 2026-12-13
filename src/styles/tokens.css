@@ -233,7 +233,7 @@
 }
 
 /* Персик: світла тема — корал, персик, теплий крем; на персикових кнопках темний текст */
-[data-theme='peach'] {
+[data-theme^='peach'] {
   --bg: #fbf1ee;
   --bg-elev: #fdf7f5;
   --surface: #ffffff;
