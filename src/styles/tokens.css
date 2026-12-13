@@ -108,7 +108,7 @@
 }
 
 /* Пастель: світла тема — рожевий → лавандовий → блакитний; текст темно-фіолетовий */
-[data-theme='pastel'] {
+[data-theme^='pastel'] {
   --bg: #f8f1ff;
   --bg-elev: #fdf9ff;
   --surface: #ffffff;

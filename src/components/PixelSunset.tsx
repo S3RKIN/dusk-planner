@@ -17,6 +17,7 @@ import { sageScene, type SageScene } from './sageScenes';
 import { mistScene, type MistScene } from './mistScenes';
 import { latteScene, type LatteScene } from './latteScenes';
 import { peachScene, type PeachScene } from './peachScenes';
+import { pastelScene, type PastelScene } from './pastelScenes';
 
 const W = 160;
 const H = 60;
@@ -54,7 +55,7 @@ interface Park {
 }
 
 /** "Літо" і "Японія" малюються окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
-const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}` | `deep-${DeepScene}` | `sage-${SageScene}` | `mist-${MistScene}` | `latte-${LatteScene}` | `peach-${PeachScene}`>, Scene> = {
+const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}` | `deep-${DeepScene}` | `sage-${SageScene}` | `mist-${MistScene}` | `latte-${LatteScene}` | `peach-${PeachScene}` | `pastel-${PastelScene}`>, Scene> = {
   dusk: {
     sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
     orb: ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'],
@@ -393,9 +394,16 @@ const isSageVariant = (t: ThemeId): t is `sage-${SageScene}` => t.startsWith('sa
 const isMistVariant = (t: ThemeId): t is `mist-${MistScene}` => t.startsWith('mist-');
 const isLatteVariant = (t: ThemeId): t is `latte-${LatteScene}` => t.startsWith('latte-');
 const isPeachVariant = (t: ThemeId): t is `peach-${PeachScene}` => t.startsWith('peach-');
+const isPastelVariant = (t: ThemeId): t is `pastel-${PastelScene}` => t.startsWith('pastel-');
 
 export function PixelSunset({ className }: { className?: string }) {
   const { theme } = useTheme();
+  if (isPastelVariant(theme))
+    return (
+      <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
+        {pastelScene(theme.slice(7) as PastelScene)}
+      </svg>
+    );
   if (isPeachVariant(theme))
     return (
       <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>

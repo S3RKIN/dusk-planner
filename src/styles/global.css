@@ -695,6 +695,22 @@ select.input {
   from { transform: translate(40px, 0); }
   to { transform: translate(-180px, 0); }
 }
+/* водоспад: смуги зсуваються вниз на свій період (4 рядки) і починають знову */
+.scene-flowdown {
+  animation: scene-flowdown 0.7s linear infinite;
+}
+@keyframes scene-flowdown {
+  to { transform: translate(0, 4px); }
+}
+/* кит: дуже повільно перепливає небо зліва направо */
+.scene-cruise {
+  animation: scene-cruise 90s linear infinite;
+  animation-delay: -30s;
+}
+@keyframes scene-cruise {
+  from { transform: translate(-20px, 0); }
+  to { transform: translate(200px, 0); }
+}
 /* промінь маяка: то вліво, то вправо, з плавним наростанням */
 .scene-beam {
   animation: scene-beam 8s ease-in-out infinite;
@@ -720,7 +736,7 @@ select.input {
   100% { opacity: 0; transform: translate(-26px, 13px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate, .scene-steam, .scene-walk, .scene-snowfall, .scene-swing, .scene-sway, .scene-wave, .scene-flutter, .scene-swim {
+  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate, .scene-steam, .scene-walk, .scene-snowfall, .scene-swing, .scene-sway, .scene-wave, .scene-flutter, .scene-swim, .scene-flowdown, .scene-cruise {
     animation: none;
   }
   .scene-flow--1, .scene-flow--2, .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
@@ -777,6 +793,7 @@ select.input {
 [data-theme^='mist-'] .hero::before,
 [data-theme^='latte-'] .hero::before,
 [data-theme^='peach-'] .hero::before,
+[data-theme^='pastel-'] .hero::before,
 [data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
@@ -789,6 +806,7 @@ select.input {
   [data-theme^='mist-'] .hero::before,
   [data-theme^='latte-'] .hero::before,
   [data-theme^='peach-'] .hero::before,
+  [data-theme^='pastel-'] .hero::before,
   [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }
