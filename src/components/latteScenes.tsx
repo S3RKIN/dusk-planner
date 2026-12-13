@@ -335,14 +335,38 @@ function room(): ReactElement[] {
   for (let y = WY0 - 2; y <= WY1 + 3; y++)
     for (const [x0, x1] of [[WX0 - 6, WX0 - 1], [WX1 + 1, WX1 + 6]] as const)
       for (let x = x0; x <= x1; x++) set(x, y, (x + y) % 4 === 0 ? '#c98f6a' : '#d9a07a');
-  // сніг у вікні: три кадри, що по черзі змінюються
-  const snow = [0, 1, 2].map((k) => {
-    const s = emptyGrid();
-    for (let y = WY0; y < 40; y++)
-      for (let x = WX0; x <= WX1; x++)
-        if (x !== (WX0 + WX1) >> 1 && y !== (WY0 + WY1) >> 1 && hash(x * 7 + k * 3, y * 5 - k * 11) > 0.965) s[y][x] = '#ffffff';
-    return s;
-  });
+  // сніг у вікні: сніжинки — векторні квадратики, що плавно падають (CSS: .scene-snowfall).
+  // Шар сніжинок висотою T намальовано двічі, одна копія над іншою: коли шар зсувається
+  // рівно на T, картинка збігається з початковою — тож падіння безшовне й безкінечне.
+  // Обрізаємо його рамкою вікна (clipPath), а хрестовину рами малюємо поверх.
+  const T = WY1 - WY0 + 1;
+  const flakes = (seed: number, size: number, density: number) =>
+    [0, -T].flatMap((off) => {
+      const out: ReactElement[] = [];
+      for (let y = 0; y < T; y++)
+        for (let x = WX0; x <= WX1; x++)
+          if (hash(x * 7 + seed, y * 5 - seed * 3) > density)
+            out.push(<rect key={`${off}-${x}-${y}`} x={x + (1 - size) / 2} y={WY0 + y + off} width={size} height={size} fill="#ffffff" />);
+      return out;
+    });
+  const mullions = emptyGrid();
+  for (let y = WY0; y <= WY1; y++) mullions[y][(WX0 + WX1) >> 1] = L6;
+  for (let x = WX0; x <= WX1; x++) mullions[(WY0 + WY1) >> 1][x] = L6;
+  const snowfall = (
+    <g key="snow" clipPath="url(#latte-room-window)">
+      <defs>
+        <clipPath id="latte-room-window">
+          <rect x={WX0} y={WY0} width={WX1 - WX0 + 1} height={WY1 - WY0 + 1} />
+        </clipPath>
+      </defs>
+      <g className="scene-drift" shapeRendering="geometricPrecision">
+        <g className="scene-snowfall scene-snowfall--far" style={{ opacity: 0.6 }}>
+          {flakes(11, 0.7, 0.975)}
+        </g>
+        <g className="scene-snowfall">{flakes(3, 1, 0.982)}</g>
+      </g>
+    </g>
+  );
   // книжкова полиця ліворуч
   for (let y = 16; y < FLOOR; y++) for (let x = 14; x <= 40; x++) set(x, y, x === 14 || x === 40 ? L7 : L6);
   const BOOKS = ['#9c6644', '#c98f6a', '#6b8a4e', '#7a5c8a', '#d6b25e', '#b5503e', '#e6ccb2'];
@@ -361,9 +385,8 @@ function room(): ReactElement[] {
   for (let x = AX - 9; x <= AX + 9; x++) set(x, 42, '#c06c4f'); // подушка сидіння
   set(AX - 8, FLOOR - 2, L8);
   set(AX + 8, FLOOR - 2, L8);
-  // кіт, що спить на сидінні (дихає — .scene-bob)
-  const cat = emptyGrid();
-  const cs = setter(cat);
+  // кіт, що спить на сидінні (нерухомий — частина основної картинки)
+  const cs = set;
   for (let dx = -4; dx <= 3; dx++) cs(AX + dx, 40, '#4a3a33');
   for (let dx = -3; dx <= 2; dx++) cs(AX + dx, 39, '#4a3a33');
   cs(AX + 3, 39, '#4a3a33');
@@ -389,9 +412,9 @@ function room(): ReactElement[] {
   glowAround(glow, LX, 29, 30, '255, 213, 138', 0.35);
   return [
     ...toRects(g),
-    ...snow.map((s, k) => layer(`s${k}`, `scene-slow3${k ? ` scene-slow3--${k}` : ''}`, s)),
+    snowfall,
+    layer('mullions', '', mullions),
     layer('glow', 'lamp-glow', glow),
-    layer('cat', 'scene-bob', cat),
     ...steam([[TX - 1, 36]]),
   ];
 }

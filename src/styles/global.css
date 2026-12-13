@@ -627,6 +627,17 @@ select.input {
   25% { opacity: 0.9; }
   100% { opacity: 0; transform: translate(1px, -5px); }
 }
+/* сніг за вікном: шар зсувається вниз рівно на свою висоту (23 рядки) і починає знову */
+.scene-snowfall {
+  animation: scene-snowfall 9s linear infinite;
+}
+.scene-snowfall--far {
+  animation-duration: 15s;
+}
+@keyframes scene-snowfall {
+  from { transform: translate(0, 0); }
+  to { transform: translate(0, 23px); }
+}
 /* караван: повільно перетинає дюни зліва направо */
 .scene-walk {
   animation: scene-walk 80s linear infinite;
@@ -660,7 +671,7 @@ select.input {
   100% { opacity: 0; transform: translate(-26px, 13px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate, .scene-steam, .scene-walk {
+  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob, .scene-rotate, .scene-steam, .scene-walk, .scene-snowfall {
     animation: none;
   }
   .scene-flow--1, .scene-flow--2, .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
