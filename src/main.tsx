@@ -11,6 +11,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { repo } from './data';
 import { notify } from './lib/notify';
+import { applyTheme } from './lib/theme';
 import './styles/global.css';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -52,6 +53,8 @@ function DataProvider({ children }: { children: ReactNode }) {
     </PersistQueryClientProvider>
   );
 }
+
+applyTheme(); // до першого рендеру — щоб не блимали кольори теми за замовчуванням
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

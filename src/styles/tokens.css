@@ -29,7 +29,12 @@
   --danger-soft: rgba(242, 98, 122, 0.14);
   --dusk-pink: #c0577f;
   --ok: #4ade80;
-  --danger: #f2667a;
+  /* друга точка градієнтів (прогрес-бари, наведення на графіку) */
+  --accent-2: #8b7dff;
+  /* колір тексту на акцентних кнопках */
+  --on-accent: #fff;
+  /* --bg у вигляді "r g b" — для напівпрозорих підкладок: rgb(var(--bg-rgb) / 0.9) */
+  --bg-rgb: 18 17 42;
 
   /* шрифти */
   --font-pixel: 'Tiny5', ui-monospace, monospace;
@@ -43,4 +48,58 @@
   --sidebar-w: 280px;
   --header-h: 64px;
   --bottom-nav-h: 64px;
+}
+
+/*
+ * ── Теми ──
+ * Тема — це лише інші значення тих самих змінних. Вмикається атрибутом
+ * <html data-theme="..."> (див. src/lib/theme.ts). Шрифти й розміри спільні.
+ */
+
+/* Зима: нічне морозне небо, крижаний синій акцент, теплий "ліхтарний" час */
+[data-theme='winter'] {
+  --bg: #0d1624;
+  --bg-elev: #122036;
+  --surface: #172840;
+  --surface-hover: #1e3250;
+  --border: #253b5a;
+  --border-strong: #335078;
+  --text: #eaf3ff;
+  --text-muted: #a6bbd6;
+  --text-faint: #6b83a5;
+  --accent: #3f7fd6;
+  --accent-hover: #5592e6;
+  --accent-soft: rgba(63, 127, 214, 0.2);
+  --accent-2: #9fd2ff;
+  --sun: #ffd79a;
+  --sun-deep: #f0a86a;
+  --danger: #ff7088;
+  --danger-soft: rgba(255, 112, 136, 0.14);
+  --dusk-pink: #7fa8e0;
+  --ok: #6ee7b7;
+  --bg-rgb: 13 22 36;
+}
+
+/* Шавлія: приглушені сіро-зелені відтінки (Ash Grey → Charcoal Blue) */
+[data-theme='sage'] {
+  --bg: #1f2a30;
+  --bg-elev: #25333a;
+  --surface: #2f3e46;
+  --surface-hover: #354f52;
+  --border: #3c5357;
+  --border-strong: #52796f;
+  --text: #e8ede6;
+  --text-muted: #cad2c5;
+  --text-faint: #8a9c93;
+  --accent: #52796f;
+  --accent-hover: #5f8b80;
+  --accent-soft: rgba(132, 169, 140, 0.2);
+  --accent-2: #84a98c;
+  --sun: #dcc896;
+  --sun-deep: #c9a26b;
+  --danger: #e58a84;
+  --danger-soft: rgba(229, 138, 132, 0.14);
+  --dusk-pink: #84a98c;
+  --ok: #9cc9a3;
+  --bg-rgb: 31 42 48;
 }

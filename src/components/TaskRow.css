@@ -133,5 +133,5 @@
 }
 /* яскраві кольори (жовтий, зелений) під білою галочкою — трохи притемнюємо */
 .task-row--accent .task-row__check[aria-checked='true'] {
-  background: color-mix(in srgb, var(--accent-row) 72%, #12112a);
+  background: color-mix(in srgb, var(--accent-row) 72%, var(--bg));
 }

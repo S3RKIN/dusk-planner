@@ -131,7 +131,7 @@
   align-items: center;
   gap: 5px;
   padding: 2px 8px;
-  border: 1px solid rgba(255, 192, 110, 0.4);
+  border: 1px solid color-mix(in srgb, var(--sun) 40%, transparent);
   border-radius: 3px;
   background: transparent;
   color: var(--sun);
@@ -251,7 +251,7 @@
 }
 .task-row--done .step__repeat {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .step__schedule {
   display: block;

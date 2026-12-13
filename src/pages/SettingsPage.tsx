@@ -8,6 +8,7 @@ import { repo, supabase } from '../data';
 import { localRepo } from '../data/localRepo';
 import { countItems, exportAll, importAll, parseBackup, type Backup } from '../lib/backup';
 import { notify } from '../lib/notify';
+import { setTheme, THEMES, useTheme } from '../lib/theme';
 import './SettingsPage.css';
 
 /** Віддає браузеру файл на збереження без сервера: Blob → тимчасове посилання → клік. */
@@ -65,11 +66,42 @@ export function SettingsPage() {
   }
 
   const busy = progress !== null;
+  const theme = useTheme();
 
   return (
     <Page>
       <div className="settings">
         <h1 className="pixel">Налаштування</h1>
+
+        <section className="card">
+          <div className="card-head"><h3>Тема</h3></div>
+          <div className="theme-grid" role="radiogroup" aria-label="Тема">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                role="radio"
+                aria-checked={theme.theme === t.id}
+                className="theme-card"
+                onClick={() => setTheme({ theme: t.id })}
+              >
+                <span className="theme-card__swatches">
+                  {t.swatches.map((c) => (
+                    <i key={c} style={{ background: c }} />
+                  ))}
+                </span>
+                <b>{t.name}</b>
+                <span className="muted">{t.hint}</span>
+              </button>
+            ))}
+          </div>
+          {theme.theme === 'winter' && (
+            <label className="row settings__toggle">
+              <input type="checkbox" checked={theme.snow} onChange={(e) => setTheme({ snow: e.target.checked })} />
+              Падає сніг
+            </label>
+          )}
+          <p className="muted settings__note">Тема зберігається окремо на кожному пристрої.</p>
+        </section>
 
         <section className="card">
           <div className="card-head"><h3>Сховище</h3></div>

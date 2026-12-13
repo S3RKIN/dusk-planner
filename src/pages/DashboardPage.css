@@ -129,7 +129,7 @@
   background: var(--accent-hover);
 }
 .dash-bar.is-hover i {
-  background: #8f86ff;
+  background: var(--accent-2);
 }
 .dash-bar.is-hover {
   background: var(--surface);

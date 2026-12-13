@@ -4,6 +4,8 @@ import { repo } from '../data';
 import './AppShell.css';
 import { useNetwork } from '../hooks/useNetwork';
 import { Toasts } from './Toasts';
+import { Snowfall } from './Snowfall';
+import { useTheme } from '../lib/theme';
 import { IconChart, IconGear, IconPlan, IconProject, IconSun, IconTemplate } from './icons';
 
 /** Розділи застосунку. */
@@ -28,6 +30,7 @@ export function Logo() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const net = useNetwork();
+  const theme = useTheme();
   return (
     <div className="shell">
       <header className="topbar">
@@ -58,6 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="shell__main">{children}</main>
+      {theme.theme === 'winter' && theme.snow && <Snowfall />}
       <Toasts />
 
       <nav className="bottom-nav">

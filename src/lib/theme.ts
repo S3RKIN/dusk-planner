@@ -1,0 +1,71 @@
+/**
+ * Вибір теми. Тема — це атрибут <html data-theme="..."> (кольори в tokens.css)
+ * плюс налаштування снігу. Зберігається в localStorage — на кожному пристрої своя,
+ * бо, наприклад, сніг на слабкому телефоні можна захотіти вимкнути лише там.
+ */
+import { useSyncExternalStore } from 'react';
+
+export type ThemeId = 'dusk' | 'winter' | 'sage';
+
+export interface ThemeInfo {
+  id: ThemeId;
+  name: string;
+  hint: string;
+  /** колір смуги браузера / статус-бару телефона */
+  barColor: string;
+  /** кілька кольорів для прев'ю в налаштуваннях */
+  swatches: string[];
+}
+
+export const THEMES: ThemeInfo[] = [
+  { id: 'dusk', name: 'Захід', hint: 'Індиго, фіолетовий і тепле сонце', barColor: '#12112a', swatches: ['#12112a', '#1e1d42', '#5b4ef0', '#c0577f', '#ffc06e'] },
+  { id: 'winter', name: 'Зима', hint: 'Морозна ніч, місяць і сніг', barColor: '#0d1624', swatches: ['#0d1624', '#172840', '#3f7fd6', '#9fd2ff', '#eaf3ff'] },
+  { id: 'sage', name: 'Шавлія', hint: 'Приглушені сіро-зелені відтінки', barColor: '#1f2a30', swatches: ['#2f3e46', '#354f52', '#52796f', '#84a98c', '#cad2c5'] },
+];
+
+export interface ThemeState {
+  theme: ThemeId;
+  /** сніг у зимовій темі */
+  snow: boolean;
+}
+
+const KEY = 'dusk-planner:theme';
+const DEFAULT: ThemeState = { theme: 'dusk', snow: true };
+
+function read(): ThemeState {
+  try {
+    const v = { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    return THEMES.some((t) => t.id === v.theme) ? v : DEFAULT;
+  } catch {
+    return DEFAULT;
+  }
+}
+
+let state = read();
+const listeners = new Set<() => void>();
+
+/** Застосовує тему до сторінки. Викликається до першого рендеру, щоб не було "блимання" кольорів. */
+export function applyTheme(s: ThemeState = state) {
+  const root = document.documentElement;
+  if (s.theme === 'dusk') delete root.dataset.theme;
+  else root.dataset.theme = s.theme;
+  const bar = THEMES.find((t) => t.id === s.theme)!.barColor;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
+}
+
+export function setTheme(patch: Partial<ThemeState>) {
+  state = { ...state, ...patch };
+  localStorage.setItem(KEY, JSON.stringify(state));
+  applyTheme();
+  listeners.forEach((l) => l());
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+/** Поточна тема як React-стан: компонент перемальовується при зміні. */
+export function useTheme(): ThemeState {
+  return useSyncExternalStore(subscribe, () => state);
+}

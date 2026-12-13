@@ -36,7 +36,7 @@
 }
 .goal--done .goal__auto {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .goal__body {
   flex: 1;
@@ -65,7 +65,7 @@
   display: none;
 }
 .goal__status--ok {
-  color: #4ade80;
+  color: var(--ok);
 }
 .goal__status--miss {
   color: var(--danger);

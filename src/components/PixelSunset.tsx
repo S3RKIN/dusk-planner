@@ -1,76 +1,158 @@
 /**
- * Піксельний захід сонця, згенерований кодом (SVG з прямокутників).
- * Намальований з нуля в дусі сутінкової гами; без чужої графіки.
+ * Піксельний пейзаж у шапці дня, згенерований кодом (SVG з прямокутників).
+ * Намальований з нуля; без чужої графіки.
  * shape-rendering="crispEdges" не дає браузеру згладжувати краї — звідси "пікселі".
+ *
+ * Для кожної теми — своя палітра того самого пейзажу:
+ *  - "Захід": сонце на горизонті, рожеві хмари;
+ *  - "Зима": нічне небо, зорі, місяць, сніг на пагорбах;
+ *  - "Шавлія": туманне світанкове небо, бліде сонце, сіро-зелені пагорби.
  */
+import { useTheme, type ThemeId } from '../lib/theme';
+
 const W = 160;
 const H = 60;
 const HORIZON = 48;
 const PX = 2; // розмір "пікселя" у координатах viewBox
 
-const SUN_ROWS = ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'];
+interface Scene {
+  sky: [string, string, string, string];
+  /** рядки сонця/місяця згори вниз */
+  orb: string[];
+  /** центр і радіус; місяць висить у небі, сонце сідає за горизонт */
+  orbX: number;
+  orbBottom: number;
+  orbR: number;
+  /** true — сонце на горизонті (півдиск із ретро-смужками), false — місяць у небі (повне коло) */
+  stripes: boolean;
+  clouds: [number, number, number, string][]; // x, y, ширина, колір
+  hillBack: string;
+  hillFront: string;
+  /** сніг на верхівках пагорбів */
+  snowCap?: string;
+  stars?: boolean;
+}
 
-function sunRects() {
-  const r = 20;
-  const cx = 104;
+const SCENES: Record<ThemeId, Scene> = {
+  dusk: {
+    sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
+    orb: ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'],
+    orbX: 104,
+    orbBottom: HORIZON,
+    orbR: 20,
+    stripes: true,
+    clouds: [
+      [8, 18, 34, '#4a3a7a'],
+      [14, 20, 40, '#5a4185'],
+      [120, 12, 30, '#4a3a7a'],
+      [112, 14, 42, '#6a4a8a'],
+      [56, 30, 24, '#8c4f86'],
+      [0, 36, 46, '#a2577f'],
+      [128, 34, 32, '#a2577f'],
+    ],
+    hillBack: '#2a1f4d',
+    hillFront: '#1a1636',
+  },
+  winter: {
+    sky: ['#070d1a', '#0f1f3a', '#1c3a66', '#2f5a8e'],
+    orb: ['#f4f9ff', '#e6f0ff', '#d6e6fb'],
+    orbX: 122,
+    orbBottom: 40,
+    orbR: 7,
+    stripes: false,
+    clouds: [
+      [10, 22, 36, '#1f3560'],
+      [18, 24, 30, '#264275'],
+      [96, 34, 40, '#2c4c80'],
+    ],
+    // засніжені пагорби: у місячному світлі сніг блакитний, ближчий — світліший
+    hillBack: '#5f7fae',
+    hillFront: '#9fbbe0',
+    snowCap: '#e6f0ff',
+    stars: true,
+  },
+  sage: {
+    sky: ['#2f3e46', '#354f52', '#52796f', '#84a98c'],
+    orb: ['#eef1ea', '#e2e8dd', '#d6ddd0', '#cad2c5'],
+    orbX: 118,
+    orbBottom: HORIZON,
+    orbR: 14,
+    stripes: true,
+    clouds: [
+      [4, 16, 40, '#3e575a'],
+      [110, 12, 44, '#3e575a'],
+      [0, 34, 60, '#6f9580'],
+      [96, 38, 64, '#9cb9a2'],
+    ],
+    hillBack: '#3f5d5a',
+    hillFront: '#26363b',
+  },
+};
+
+function orbRects(s: Scene) {
+  const { orbR: r, orbX: cx } = s;
+  // Сонце сідає: видно верхню половину диска над лінією orbBottom.
+  // Місяць висить у небі: повне коло з центром на r вище за orbBottom.
+  const cy = s.stripes ? s.orbBottom : s.orbBottom - r;
+  const top = cy - r;
+  const bottom = s.stripes ? cy : cy + r;
   const rects = [];
-  for (let y = HORIZON - r; y < HORIZON; y += PX) {
-    const dy = HORIZON - y;
+  for (let y = top; y < bottom; y += PX) {
+    const dy = Math.abs(y + PX / 2 - cy);
+    if (dy >= r) continue;
     const half = Math.round(Math.sqrt(r * r - dy * dy) / PX) * PX;
-    // ретро-смужки на нижній частині сонця
-    if (dy < 9 && (dy === 6 || dy === 2)) continue;
-    const color = SUN_ROWS[Math.min(SUN_ROWS.length - 1, Math.floor(((y - (HORIZON - r)) / r) * SUN_ROWS.length))];
-    rects.push(<rect key={`s${y}`} x={cx - half} y={y} width={half * 2} height={PX} fill={color} />);
+    if (s.stripes && (bottom - y === 6 || bottom - y === 2)) continue; // ретро-смужки
+    const color = s.orb[Math.min(s.orb.length - 1, Math.floor(((y - top) / (bottom - top)) * s.orb.length))];
+    rects.push(<rect key={`o${y}`} x={cx - half} y={y} width={half * 2} height={PX} fill={color} />);
   }
   return rects;
 }
 
 /** Детермінований "шум" для силуету пагорбів — однаковий при кожному рендері. */
-function hills(base: number, amp: number, seed: number, color: string) {
+function hills(base: number, amp: number, seed: number, color: string, cap?: string) {
   const rects = [];
   for (let x = 0; x < W; x += 4) {
     const h = Math.round((Math.sin(x * 0.045 + seed) * 0.6 + Math.sin(x * 0.11 + seed * 2) * 0.4) * amp) + amp;
     const top = Math.round((base - h) / PX) * PX;
     rects.push(<rect key={`${seed}-${x}`} x={x} y={top} width={4} height={H - top} fill={color} />);
+    if (cap) rects.push(<rect key={`${seed}-${x}c`} x={x} y={top} width={4} height={PX} fill={cap} />);
   }
   return rects;
 }
 
-const CLOUDS: [number, number, number, string][] = [
-  // x, y, width, color
-  [8, 18, 34, '#4a3a7a'],
-  [14, 20, 40, '#5a4185'],
-  [120, 12, 30, '#4a3a7a'],
-  [112, 14, 42, '#6a4a8a'],
-  [56, 30, 24, '#8c4f86'],
-  [0, 36, 46, '#a2577f'],
-  [128, 34, 32, '#a2577f'],
-];
+/** Зорі: фіксовані псевдовипадкові точки у верхній частині неба. */
+function stars() {
+  const rects = [];
+  for (let i = 0; i < 26; i++) {
+    const x = Math.round((Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * (W / PX)) * PX;
+    const y = 16 + Math.round((Math.sin(i * 78.233) * 12345.678 % 1 + 1) % 1 * 10) * PX;
+    rects.push(<rect key={`st${i}`} x={x} y={y} width={1} height={1} fill="#ffffff" opacity={i % 3 === 0 ? 0.9 : 0.5} />);
+  }
+  return rects;
+}
 
 export function PixelSunset({ className }: { className?: string }) {
+  const { theme } = useTheme();
+  const s = SCENES[theme];
+  const id = `sky-${theme}`;
   return (
-    <svg
-      className={className}
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMidYMax slice"
-      shapeRendering="crispEdges"
-      aria-hidden
-    >
+    <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#14123a" />
-          <stop offset="0.45" stopColor="#3a2463" />
-          <stop offset="0.8" stopColor="#8c3f78" />
-          <stop offset="1" stopColor="#c0577f" />
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={s.sky[0]} />
+          <stop offset="0.45" stopColor={s.sky[1]} />
+          <stop offset="0.8" stopColor={s.sky[2]} />
+          <stop offset="1" stopColor={s.sky[3]} />
         </linearGradient>
       </defs>
-      <rect width={W} height={H} fill="url(#sky)" />
-      {CLOUDS.map(([x, y, w, c], i) => (
+      <rect width={W} height={H} fill={`url(#${id})`} />
+      {s.stars && stars()}
+      {s.clouds.map(([x, y, w, c], i) => (
         <rect key={`c${i}`} x={x} y={y} width={w} height={PX} fill={c} opacity={0.85} />
       ))}
-      {sunRects()}
-      {hills(HORIZON + 2, 4, 1.3, '#2a1f4d')}
-      {hills(H, 5, 4.1, '#1a1636')}
+      {orbRects(s)}
+      {hills(HORIZON + 2, 4, 1.3, s.hillBack, s.snowCap)}
+      {hills(H, 5, 4.1, s.hillFront, s.snowCap)}
     </svg>
   );
 }
