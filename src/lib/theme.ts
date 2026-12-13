@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'latte' | 'sakura' | 'mist' | 'peach' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -29,6 +29,10 @@ export const THEMES: ThemeInfo[] = [
   { id: 'autumn', name: 'Осінь', hint: 'Захід, ліхтар і жовте листя', barColor: '#1a100c', swatches: ['#ff4800', '#ff6d00', '#ff9100', '#ffaa00', '#ffb600'], particles: 'leaves' },
   { id: 'rain', name: 'Дощ', hint: 'Злива, калюжі й теплий ліхтар', barColor: '#011f38', swatches: ['#012a4a', '#01497c', '#2c7da0', '#61a5c2', '#a9d6e5'], particles: 'rain' },
   { id: 'sage', name: 'Шавлія', hint: 'Приглушені сіро-зелені відтінки', barColor: '#1f2a30', swatches: ['#2f3e46', '#354f52', '#52796f', '#84a98c', '#cad2c5'] },
+  { id: 'sage-forest', name: 'Шавлія: туманний ліс', hint: 'Ряди ялин, туман і бліде сонце', barColor: '#1f2a30', swatches: ['#354f52', '#52796f', '#86a394', '#a9bdb0', '#e6ebe2'] },
+  { id: 'sage-garden', name: 'Шавлія: дзен-сад', hint: 'Гравій, камені, кам\'яний ліхтар і бамбук', barColor: '#1f2a30', swatches: ['#2f3e46', '#52796f', '#84a98c', '#d9e0d4', '#ffd98a'], particles: 'sageLeaves' },
+  { id: 'sage-lake', name: 'Шавлія: озеро', hint: 'Гори в серпанку, човен і очерет', barColor: '#1f2a30', swatches: ['#2f3e46', '#52796f', '#7f9c8e', '#a3b8aa', '#c3cfc1'] },
+  { id: 'sage-falls', name: 'Шавлія: водоспад', hint: 'Скелі, ялини й вода, що спадає в чашу', barColor: '#1f2a30', swatches: ['#354f52', '#52796f', '#84a98c', '#cfded6', '#ffffff'] },
   { id: 'deep', name: 'Глибина', hint: 'Бірюзові глибини й фіолетова ніч', barColor: '#191d30', swatches: ['#006466', '#144552', '#212f45', '#3e1f47', '#4d194d'] },
   // варіанти "Глибини" з живими пейзажами — щоб обрати, які лишити
   { id: 'deep-fungi', name: 'Глибина: грибний ліс', hint: 'Гігантські світні гриби й спори в повітрі', barColor: '#191d30', swatches: ['#12081f', '#3e1f47', '#0b6e70', '#17c3b2', '#7ff5e6'], particles: 'spores' },

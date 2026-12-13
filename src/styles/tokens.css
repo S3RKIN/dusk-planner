@@ -84,7 +84,7 @@
 }
 
 /* Шавлія: приглушені сіро-зелені відтінки (Ash Grey → Charcoal Blue) */
-[data-theme='sage'] {
+[data-theme^='sage'] {
   --bg: #1f2a30;
   --bg-elev: #25333a;
   --surface: #2f3e46;

@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
  * Щоб не їсти батарею: ~25 кадрів/с, пауза у фоновій вкладці, а якщо в системі
  * увімкнено "зменшити рух" — частинок немає зовсім.
  */
-export type ParticleKind = 'snow' | 'leaves' | 'petals' | 'rain' | 'fireflies' | 'embers' | 'spores' | 'bubbles';
+export type ParticleKind = 'snow' | 'leaves' | 'petals' | 'rain' | 'fireflies' | 'embers' | 'spores' | 'bubbles' | 'sageLeaves';
 
 interface Look {
   colors: string[];
@@ -32,6 +32,7 @@ const LOOKS: Record<ParticleKind, Look> = {
   embers: { colors: ['#fca311', '#ffb703', '#ff7b00', '#ffd166'], density: 0.45, max: 40, speed: [0.35, 0.9], sway: 10, drift: 0.1, flutter: false, rise: true, size: [2, 3] },
   spores: { colors: ['#7ff5e6', '#17c3b2', '#c18ef0', '#9b4dca'], density: 0.5, max: 45, speed: [0.12, 0.4], sway: 16, drift: 0.05, flutter: false, rise: true, size: [2, 3] },
   bubbles: { colors: ['#bff7f2', '#8fe3e8', '#d9f6ff'], density: 0.4, max: 36, speed: [0.5, 1.3], sway: 4, drift: 0, flutter: false, rise: true, size: [2, 3] },
+  sageLeaves: { colors: ['#84a98c', '#52796f', '#a7c4a0', '#cad2c5'], density: 0.35, max: 30, speed: [0.35, 0.8], sway: 18, drift: 0.2, flutter: true, size: [3, 4] },
   petals: { colors: ['#ff8fab', '#fb6f92', '#ffb3c6', '#ff9fb8'], density: 0.6, max: 55, speed: [0.3, 0.8], sway: 22, drift: 0.35, flutter: true, size: [3, 4] },
 };
 

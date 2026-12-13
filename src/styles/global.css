@@ -572,6 +572,42 @@ select.input {
   30% { opacity: 1; transform: translate(0, 25px); }
   31%, 100% { opacity: 0; transform: translate(0, 25px); }
 }
+/* "Шавлія": туман повільно дрейфує вбік і назад */
+.scene-drift {
+  animation: scene-drift 18s ease-in-out infinite alternate;
+}
+.scene-drift--1 { animation-duration: 24s; animation-delay: -8s; }
+.scene-drift--2 { animation-duration: 21s; animation-delay: -14s; }
+@keyframes scene-drift {
+  from { transform: translate(-4px, 0); }
+  to { transform: translate(4px, 0); }
+}
+/* птахи: пролітають через небо, потім довга пауза */
+.scene-birds {
+  animation: scene-birds 26s linear infinite;
+  opacity: 0;
+}
+@keyframes scene-birds {
+  0% { opacity: 0; transform: translate(30px, 2px); }
+  3% { opacity: 1; }
+  35% { opacity: 1; }
+  40%, 100% { opacity: 0; transform: translate(-70px, -4px); }
+}
+/* човен погойдується на воді */
+.scene-bob {
+  animation: scene-bob 5s ease-in-out infinite alternate;
+}
+@keyframes scene-bob {
+  from { transform: translate(0, 0); }
+  to { transform: translate(1px, 1px); }
+}
+/* водоспад: три кадри смуг, що "течуть" униз */
+.scene-flow {
+  animation: scene-cycle3 0.9s steps(1, end) infinite;
+  opacity: 0;
+}
+.scene-flow--1 { animation-delay: -0.3s; }
+.scene-flow--2 { animation-delay: -0.6s; }
 /* промінь маяка: то вліво, то вправо, з плавним наростанням */
 .scene-beam {
   animation: scene-beam 8s ease-in-out infinite;
@@ -597,10 +633,10 @@ select.input {
   100% { opacity: 0; transform: translate(-26px, 13px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip {
+  .scene-windows, .scene-blink, .scene-beam, .scene-meteor, .scene-float, .scene-drip, .scene-drift, .scene-birds, .scene-bob {
     animation: none;
   }
-  .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
+  .scene-flow--1, .scene-flow--2, .scene-cycle3--1, .scene-cycle3--2, .scene-fade3--1, .scene-fade3--2, .scene-slow3--1, .scene-slow3--2 {
     animation: none;
   }
   .scene-cycle3--0, .scene-fade3--0, .scene-slow3--0 {
@@ -650,6 +686,7 @@ select.input {
 [data-theme='summerNight'] .hero::before,
 [data-theme^='amber-'] .hero::before,
 [data-theme^='deep-'] .hero::before,
+[data-theme^='sage-'] .hero::before,
 [data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
@@ -658,6 +695,7 @@ select.input {
   [data-theme='summerNight'] .hero::before,
   [data-theme^='amber-'] .hero::before,
   [data-theme^='deep-'] .hero::before,
+  [data-theme^='sage-'] .hero::before,
   [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }
