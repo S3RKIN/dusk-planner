@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ParticleKind } from '../components/Particles';
 
-export type ThemeId = 'dusk' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'winter-park' | 'winter-cabin' | 'winter-rink' | 'winter-village' | 'winter-lift' | 'winter-fox' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'pastel-islands' | 'pastel-town' | 'pastel-night' | 'pastel-whale' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'sakura-pagoda' | 'sakura-river' | 'sakura-train' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
+export type ThemeId = 'dusk' | 'dusk-sea' | 'dusk-road' | 'dusk-field' | 'dusk-roofs' | 'dusk-lake' | 'summer2' | 'summerNight' | 'japan' | 'autumn' | 'rain' | 'winter' | 'winter-park' | 'winter-cabin' | 'winter-rink' | 'winter-village' | 'winter-lift' | 'winter-fox' | 'sage' | 'sage-forest' | 'sage-garden' | 'sage-lake' | 'sage-falls' | 'deep' | 'pastel' | 'pastel-islands' | 'pastel-town' | 'pastel-night' | 'pastel-whale' | 'latte' | 'latte-cafe' | 'latte-dunes' | 'latte-wheat' | 'latte-room' | 'sakura' | 'sakura-pagoda' | 'sakura-river' | 'sakura-train' | 'mist' | 'mist-moor' | 'mist-bridge' | 'mist-harbor' | 'mist-windmill' | 'peach' | 'peach-orchard' | 'peach-beach' | 'peach-balloons' | 'peach-lagoon' | 'deep-fungi' | 'deep-sea' | 'deep-aurora' | 'deep-waves' | 'deep-crystal' | 'amber' | 'amber-city' | 'amber-fire' | 'amber-lighthouse' | 'amber-meteor';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -22,6 +22,11 @@ export interface ThemeInfo {
 
 export const THEMES: ThemeInfo[] = [
   { id: 'dusk', name: 'Захід', hint: 'Індиго, фіолетовий і тепле сонце', barColor: '#12112a', swatches: ['#12112a', '#1e1d42', '#5b4ef0', '#c0577f', '#ffc06e'] },
+  { id: 'dusk-sea', name: 'Захід: море', hint: 'Ретро-сонце над морем і вітрильник', barColor: '#12112a', swatches: ['#14123a', '#8c3f78', '#f38a5a', '#ffd890', '#1a0f2e'] },
+  { id: 'dusk-road', name: 'Захід: дорога', hint: 'Шосе, пальми й машина в ретро-заході', barColor: '#12112a', swatches: ['#3a2463', '#c0577f', '#ffc97a', '#e2556b', '#22142e'] },
+  { id: 'dusk-field', name: 'Захід: поле', hint: 'Висока трава, самотнє дерево й світлячки', barColor: '#12112a', swatches: ['#3a2463', '#8c3f78', '#f8935a', '#4a2350', '#1a0f2e'], particles: 'fireflies' },
+  { id: 'dusk-roofs', name: 'Захід: дахи', hint: 'Дахи міста, білизна на мотузці й кіт', barColor: '#12112a', swatches: ['#14123a', '#c0577f', '#ffc97a', '#5b4ef0', '#1a0f2e'] },
+  { id: 'dusk-lake', name: 'Захід: озеро', hint: 'Гори в озері, очерет і ключ птахів', barColor: '#12112a', swatches: ['#3a2463', '#5a2a62', '#f38a5a', '#ffd890', '#1a0f2e'] },
   { id: 'winter', name: 'Зима', hint: 'Морозна ніч, місяць і сніг', barColor: '#0d1624', swatches: ['#0d1624', '#172840', '#3f7fd6', '#9fd2ff', '#eaf3ff'], particles: 'snow' },
   { id: 'winter-park', name: 'Зима: парк', hint: 'Засніжене дерево, лавочка й теплий ліхтар', barColor: '#0d1624', swatches: ['#0d1624', '#1c3a66', '#e6f0ff', '#b9cdea', '#ffd24d'], particles: 'snow' },
   { id: 'winter-cabin', name: 'Зима: хатинка', hint: 'Хатинка в засніженому лісі, дим з димаря', barColor: '#0d1624', swatches: ['#0f1f3a', '#16303f', '#5a3a2e', '#ffd27a', '#e6f0ff'], particles: 'snow' },
