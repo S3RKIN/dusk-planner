@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
  * Щоб не їсти батарею: ~25 кадрів/с, пауза у фоновій вкладці, а якщо в системі
  * увімкнено "зменшити рух" — частинок немає зовсім.
  */
-export type ParticleKind = 'snow' | 'leaves' | 'petals' | 'rain';
+export type ParticleKind = 'snow' | 'leaves' | 'petals' | 'rain' | 'fireflies';
 
 interface Look {
   colors: string[];
@@ -19,6 +19,7 @@ interface Look {
   drift: number; // постійний знос вбік (вітер), px за кадр
   flutter: boolean; // листок/пелюстка обертається — малюємо то широким, то вузьким
   streak?: boolean; // крапля дощу: тонкий косий штрих, довжина залежить від швидкості
+  glow?: boolean; // світлячок: не падає, а блукає й повільно блимає
   size: [number, number]; // розмір "пікселя": далекі / близькі
 }
 
@@ -26,6 +27,7 @@ const LOOKS: Record<ParticleKind, Look> = {
   snow: { colors: ['#eef6ff'], density: 1, max: 90, speed: [0.25, 0.95], sway: 6, drift: 0, flutter: false, size: [2, 3] },
   leaves: { colors: ['#ffb600', '#ffaa00', '#ff9100', '#ff7900', '#ff6000', '#ffd24d'], density: 0.5, max: 45, speed: [0.45, 1.1], sway: 18, drift: 0.25, flutter: true, size: [3, 4] },
   rain: { colors: ['#a9d6e5', '#89c2d9', '#c8e7f2'], density: 3, max: 200, speed: [9, 16], sway: 0, drift: -2.2, flutter: false, streak: true, size: [1, 1] },
+  fireflies: { colors: ['#f5c400', '#c6e03a', '#ffb800'], density: 0.35, max: 34, speed: [0, 0], sway: 0, drift: 0, flutter: false, glow: true, size: [3, 4] },
   petals: { colors: ['#ff8fab', '#fb6f92', '#ffb3c6', '#ff9fb8'], density: 0.6, max: 55, speed: [0.3, 0.8], sway: 22, drift: 0.35, flutter: true, size: [3, 4] },
 };
 
@@ -86,6 +88,35 @@ export function Particles({ kind }: { kind: ParticleKind }) {
       last = t;
       ctx.clearRect(0, 0, w, h);
       for (const p of list) {
+        if (look.glow) {
+          // світлячок: повільно кружляє (два синуси з різними частотами дають "випадкову" траєкторію)
+          p.phase += 0.015 * dt;
+          p.x += Math.sin(p.phase * 1.3 + p.spin * 40) * 0.35 * dt;
+          p.y += (Math.cos(p.phase * 0.9 + p.spin * 70) * 0.25 - 0.03) * dt;
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10;
+          if (p.y > h + 10) p.y = -10;
+          // блимання: яскраво — згасає — пауза; у кожного свій ритм
+          const blink = Math.max(0, Math.sin(p.phase * 3 + p.spin * 90));
+          const x = Math.round(p.x);
+          const y = Math.round(p.y);
+          // м'яке сяйво довкола (два квадрати: ширший і блідіший + вужчий)
+          ctx.fillStyle = '#ffd84d';
+          ctx.globalAlpha = blink * 0.18;
+          ctx.fillRect(x - p.r * 1.5, y - p.r * 1.5, p.r * 4, p.r * 4);
+          ctx.globalAlpha = blink * 0.32;
+          ctx.fillRect(x - p.r * 0.5, y - p.r * 0.5, p.r * 2, p.r * 2);
+          // темніша облямівка — щоб світлячка було видно й на світлому фоні
+          ctx.fillStyle = '#6b5a10';
+          ctx.globalAlpha = 0.15 + blink * 0.35;
+          ctx.fillRect(x - 1, y - 1, p.r + 2, p.r + 2);
+          // яскрава серцевинка
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = 0.35 + blink * 0.65;
+          ctx.fillRect(x, y, p.r, p.r);
+          continue;
+        }
         p.y += p.vy * dt;
         p.x += look.drift * dt;
         p.phase += 0.02 * dt;
