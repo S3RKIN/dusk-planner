@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
  * Щоб не їсти батарею: ~25 кадрів/с, пауза у фоновій вкладці, а якщо в системі
  * увімкнено "зменшити рух" — частинок немає зовсім.
  */
-export type ParticleKind = 'snow' | 'leaves' | 'petals' | 'rain' | 'fireflies';
+export type ParticleKind = 'snow' | 'leaves' | 'petals' | 'rain' | 'fireflies' | 'embers';
 
 interface Look {
   colors: string[];
@@ -20,6 +20,7 @@ interface Look {
   flutter: boolean; // листок/пелюстка обертається — малюємо то широким, то вузьким
   streak?: boolean; // крапля дощу: тонкий косий штрих, довжина залежить від швидкості
   glow?: boolean; // світлячок: не падає, а блукає й повільно блимає
+  rise?: boolean; // іскра: летить угору, мерехтить і згасає з висотою
   size: [number, number]; // розмір "пікселя": далекі / близькі
 }
 
@@ -28,6 +29,7 @@ const LOOKS: Record<ParticleKind, Look> = {
   leaves: { colors: ['#ffb600', '#ffaa00', '#ff9100', '#ff7900', '#ff6000', '#ffd24d'], density: 0.5, max: 45, speed: [0.45, 1.1], sway: 18, drift: 0.25, flutter: true, size: [3, 4] },
   rain: { colors: ['#a9d6e5', '#89c2d9', '#c8e7f2'], density: 3, max: 200, speed: [9, 16], sway: 0, drift: -2.2, flutter: false, streak: true, size: [1, 1] },
   fireflies: { colors: ['#f5c400', '#c6e03a', '#ffb800'], density: 0.35, max: 34, speed: [0, 0], sway: 0, drift: 0, flutter: false, glow: true, size: [3, 4] },
+  embers: { colors: ['#fca311', '#ffb703', '#ff7b00', '#ffd166'], density: 0.45, max: 40, speed: [0.35, 0.9], sway: 10, drift: 0.1, flutter: false, rise: true, size: [2, 3] },
   petals: { colors: ['#ff8fab', '#fb6f92', '#ffb3c6', '#ff9fb8'], density: 0.6, max: 55, speed: [0.3, 0.8], sway: 22, drift: 0.35, flutter: true, size: [3, 4] },
 };
 
@@ -58,7 +60,7 @@ export function Particles({ kind }: { kind: ParticleKind }) {
       const depth = Math.random(); // 0 — далеко, 1 — близько
       return {
         x: Math.random() * (w + 80), // з запасом праворуч: дощ іде навскіс ліворуч
-        y: anyY ? Math.random() * h : -8,
+        y: anyY ? Math.random() * h : look.rise ? h + 8 : -8,
         r: depth > 0.6 ? look.size[1] : look.size[0],
         vy: look.speed[0] + depth * (look.speed[1] - look.speed[0]),
         phase: Math.random() * Math.PI * 2,
@@ -117,13 +119,14 @@ export function Particles({ kind }: { kind: ParticleKind }) {
           ctx.fillRect(x, y, p.r, p.r);
           continue;
         }
-        p.y += p.vy * dt;
+        p.y += (look.rise ? -p.vy : p.vy) * dt;
         p.x += look.drift * dt;
         p.phase += 0.02 * dt;
-        if (p.y > h + 8 || p.x > w + 20 || p.x < -40) Object.assign(p, make(false));
+        if (p.y > h + 8 || p.y < -8 || p.x > w + 20 || p.x < -40) Object.assign(p, make(false));
         const x = Math.round(p.x + Math.sin(p.phase) * look.sway);
         const y = Math.round(p.y);
-        ctx.globalAlpha = p.a;
+        // іскра тьмяніє, піднімаючись, і мерехтить
+        ctx.globalAlpha = look.rise ? p.a * Math.min(1, (p.y / h) * 1.4) * (0.6 + 0.4 * Math.abs(Math.sin(p.phase * 7 + p.spin * 50))) : p.a;
         ctx.fillStyle = p.color;
         if (look.streak) {
           // штрих уздовж напрямку руху: голова краплі в (x, y), "хвіст" тягнеться назад —

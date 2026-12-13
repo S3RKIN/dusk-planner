@@ -11,6 +11,7 @@
 import { useTheme, type ThemeId } from '../lib/theme';
 import { summerPhotoScene } from './summerPhotoScene';
 import { japanScene } from './japanScene';
+import { amberScene, type AmberScene } from './amberScenes';
 
 const W = 160;
 const H = 60;
@@ -48,7 +49,7 @@ interface Park {
 }
 
 /** "Літо" і "Японія" малюються окремо, растром (див. summerPhotoScene.tsx), тому тут його немає. */
-const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan'>, Scene> = {
+const SCENES: Record<Exclude<ThemeId, 'summer2' | 'summerNight' | 'japan' | `amber-${AmberScene}`>, Scene> = {
   dusk: {
     sky: ['#14123a', '#3a2463', '#8c3f78', '#c0577f'],
     orb: ['#ffe6a8', '#ffd890', '#ffc97a', '#ffb86a', '#ffa65e', '#f8935a', '#f38a5a'],
@@ -380,8 +381,17 @@ function stars() {
   return rects;
 }
 
+/** Тип-гард: TypeScript після нього знає, що це один із варіантів "Бурштину". */
+const isAmberVariant = (t: ThemeId): t is `amber-${AmberScene}` => t.startsWith('amber-');
+
 export function PixelSunset({ className }: { className?: string }) {
   const { theme } = useTheme();
+  if (isAmberVariant(theme))
+    return (
+      <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>
+        {amberScene(theme.slice(6) as AmberScene)}
+      </svg>
+    );
   if (theme === 'summer2' || theme === 'summerNight' || theme === 'japan')
     return (
       <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden>

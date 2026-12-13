@@ -496,6 +496,87 @@ select.input {
   0%, 100% { opacity: 0.6; }
   50% { opacity: 0.9; }
 }
+/* "Бурштин": вікна міста, що вмикаються й гаснуть */
+.scene-windows {
+  animation: scene-windows 11s steps(1, end) infinite;
+}
+.scene-windows--late {
+  animation-duration: 14s;
+  animation-delay: -6s;
+}
+@keyframes scene-windows {
+  0%, 100% { opacity: 1; }
+  40% { opacity: 0; }
+  70% { opacity: 1; }
+}
+/* вогник на антені: короткий спалах раз на 2 секунди */
+.scene-blink {
+  animation: scene-blink 2s steps(1, end) infinite;
+}
+@keyframes scene-blink {
+  0%, 100% { opacity: 0.15; }
+  10%, 30% { opacity: 1; }
+}
+/* полум'я: три кадри по черзі */
+.scene-cycle3 {
+  animation: scene-cycle3 0.6s steps(1, end) infinite;
+  opacity: 0;
+}
+.scene-cycle3--1 { animation-delay: -0.2s; }
+.scene-cycle3--2 { animation-delay: -0.4s; }
+@keyframes scene-cycle3 {
+  0% { opacity: 1; }
+  33.3%, 100% { opacity: 0; }
+}
+/* сітка синтвейву: чотири фази горизонтальних ліній по черзі — рух до глядача */
+.scene-cycle4 {
+  animation: scene-cycle4 1.6s steps(1, end) infinite;
+  opacity: 0;
+}
+.scene-cycle4--0 { animation-delay: -1.6s; }
+.scene-cycle4--1 { animation-delay: -1.2s; }
+.scene-cycle4--2 { animation-delay: -0.8s; }
+.scene-cycle4--3 { animation-delay: -0.4s; }
+@keyframes scene-cycle4 {
+  0% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+/* промінь маяка: то вліво, то вправо, з плавним наростанням */
+.scene-beam {
+  animation: scene-beam 8s ease-in-out infinite;
+}
+.scene-beam--late {
+  animation-delay: -4s;
+}
+@keyframes scene-beam {
+  0%, 55%, 100% { opacity: 0; }
+  15%, 35% { opacity: 1; }
+}
+/* метеор: пролітає навскіс і гасне, потім довга пауза */
+.scene-meteor {
+  animation: scene-meteor 9s linear infinite;
+  opacity: 0;
+}
+.scene-meteor--1 { animation-duration: 13s; animation-delay: -5s; }
+.scene-meteor--2 { animation-duration: 17s; animation-delay: -11s; }
+@keyframes scene-meteor {
+  0% { opacity: 0; transform: translate(0, 0); }
+  2% { opacity: 1; }
+  9% { opacity: 0; transform: translate(-26px, 13px); }
+  100% { opacity: 0; transform: translate(-26px, 13px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-windows, .scene-blink, .scene-beam, .scene-meteor {
+    animation: none;
+  }
+  .scene-cycle3--1, .scene-cycle3--2, .scene-cycle4--1, .scene-cycle4--2, .scene-cycle4--3 {
+    animation: none;
+  }
+  .scene-cycle3--0, .scene-cycle4--0 {
+    animation: none;
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .scene-shimmer, .scene-sparkle, .scene-breathe {
     animation: none;
@@ -536,12 +617,14 @@ select.input {
 /* "Літо": пейзаж — головне, тому підкладка під текстом легша, ніж в інших темах */
 [data-theme='summer2'] .hero::before,
 [data-theme='summerNight'] .hero::before,
+[data-theme^='amber-'] .hero::before,
 [data-theme='japan'] .hero::before {
   background: linear-gradient(90deg, rgb(var(--bg-rgb) / 0.72) 0%, rgb(var(--bg-rgb) / 0.3) 38%, rgb(var(--bg-rgb) / 0) 60%);
 }
 @media (max-width: 760px) {
   [data-theme='summer2'] .hero::before,
   [data-theme='summerNight'] .hero::before,
+  [data-theme^='amber-'] .hero::before,
   [data-theme='japan'] .hero::before {
     background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.55) 0%, rgb(var(--bg-rgb) / 0.15) 40%, rgb(var(--bg-rgb) / 0.6) 75%);
   }
